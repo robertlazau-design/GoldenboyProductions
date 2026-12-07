@@ -16,7 +16,7 @@ export const isTabShown = (tab: Tab) => !HIDDEN_TABS.includes(tab);
 export const TAB_ROUTES: Record<Tab, { path: string; title: string; description: string }> = {
   home: {
     path: '/',
-    title: 'Golden Boy Productions | Video Production & Websites in Portland, OR',
+    title: 'Golden Boy Productions | Video & Websites in Portland, OR',
     description:
       'Portland-area director and producer Robert Lazau makes commercials, short films and photos, and builds websites for Gresham and Portland small businesses.',
   },
