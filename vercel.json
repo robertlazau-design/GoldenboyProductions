@@ -23,6 +23,11 @@
       "permanent": true
     },
     {
+      "source": "/behind-the-scenes",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
       "source": "/favorite-movies",
       "destination": "/",
       "permanent": false
