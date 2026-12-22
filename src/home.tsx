@@ -15,7 +15,7 @@ import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
 
 const ART = '/home/wall/';
-type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
+export type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
 
 // ── The rolled-up sheet ────────────────────────────────────────────────────
 // The poster cut into strips, each hinged to the one above. Turning every hinge
@@ -66,7 +66,7 @@ type Phase = 'flat' | 'ready' | 'up' | 'down';
 export type Lift = { lift: () => void; drop: () => void };
 let openByTouch: (() => void) | null = null;
 
-function Poster({
+export function Poster({
   poster,
   link,
   sizes,
@@ -143,7 +143,7 @@ function Poster({
   }, [phase, drop]);
 
   const outside = /^https?:/.test(poster.to);
-  const to = outside ? { href: poster.to, target: '_blank', rel: 'noopener', onClick: undefined } : link(poster.to);
+  const to = poster.to.startsWith('#') ? { href: poster.to, onClick: undefined } : outside ? { href: poster.to, target: '_blank', rel: 'noopener', onClick: undefined } : link(poster.to);
   return (
     <figure ref={root} className={`poster is-${phase} ${className}`} style={{ '--ar': `${size.width} / ${size.height}` } as Vars}>
       <a
@@ -204,7 +204,7 @@ function Poster({
           srcSet={`${file(small)} ${small}w, ${file(big)} ${big}w`}
           sizes={sizes}
           {...size}
-          alt=""
+          alt={`${poster.title}, a poster by Golden Boy Productions`}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={first ? 'high' : undefined}
           decoding={first ? 'sync' : 'async'}
@@ -465,10 +465,26 @@ function Credits({ name }: { name: string }) {
 }
 
 // ── Website prices as tear-off flyers ──────────────────────────────────────
-const PAPERS = ['#ffe45c', '#fff6e2', '#ff9fc0'];
+export const PAPERS = ['#ffe45c', '#fff6e2', '#ff9fc0'];
+// The phone tabs along the bottom of a flyer; `torn` lists the ones already taken.
+// One real phone link per flyer; the other tabs are for show, and still dial.
+export function PhoneTabs({ label, torn, tabs = 7 }: { label: string; torn: number[]; tabs?: number }) {
+  return (
+    <span className="flyer-tabs" style={{ '--tabs': tabs } as Vars}>
+      {Array.from({ length: tabs }, (_, n) =>
+        torn.includes(n) ? (
+          <i key={n} />
+        ) : (
+          <a key={n} href={business.phoneHref} {...(n === 3 ? { 'aria-label': label } : { tabIndex: -1, 'aria-hidden': true })}>
+            <span>{business.phoneBare}</span>
+          </a>
+        ),
+      )}
+    </span>
+  );
+}
 function Flyers({ link }: { link: LinkTo }) {
   const packages = services.find(s => s.slug === 'web-design')?.packages ?? [];
-  const tab = business.phone.replace(/[()]/g, '');
   return (
     <ul className="flyers">
       {packages.map((pk, i) => {
@@ -482,22 +498,7 @@ function Flyers({ link }: { link: LinkTo }) {
               <span className="flyer-name">{pk.name}</span>
               <span className="block mt-2.5">{f.line}</span>
             </a>
-            {/* One real phone link per flyer; the other tabs are for show, and still dial. */}
-            <span className="flyer-tabs">
-              {Array.from({ length: 7 }, (_, n) =>
-                f.torn.includes(n) ? (
-                  <i key={n} />
-                ) : (
-                  <a
-                    key={n}
-                    href={business.phoneHref}
-                    {...(n === 3 ? { 'aria-label': `Call ${business.phone} about the ${pk.name} website` } : { tabIndex: -1, 'aria-hidden': true })}
-                  >
-                    <span>{tab}</span>
-                  </a>
-                ),
-              )}
-            </span>
+            <PhoneTabs label={`Call ${business.phoneBare} about the ${pk.name} website`} torn={f.torn} />
           </li>
         );
       })}
@@ -633,8 +634,8 @@ export function HomePage({ link, children }: { link: LinkTo; children?: React.Re
             Websites
           </h2>
           <p>
-            Where the film plays after opening night. Robert has built sites for Royal Brand Woodworking, Tow Guys, Pasture &amp; Paw and Kyree Films. Take a
-            number.
+            Your site is where the film plays after opening night. Robert designs and builds them for businesses in Portland and Gresham, including Royal
+            Brand Woodworking and Tow Guys. Take a number.
           </p>
         </div>
         <Flyers link={link} />
@@ -647,8 +648,8 @@ export function HomePage({ link, children }: { link: LinkTo; children?: React.Re
       {children}
 
       <section id="contact-cta" className="wall-sec wall-gap wall-close" data-spot="home-close" aria-label="Start a project">
-        <a href={business.phoneHref} className="wall-phone" aria-label={`Call ${business.phone}`}>
-          <span className="painted">{business.phone.replace(/[()]/g, '')}</span>
+        <a href={business.phoneHref} className="wall-phone" aria-label={`Call ${business.phoneBare}`}>
+          <span className="painted">{business.phoneBare}</span>
         </a>
         <div className="close-row">
           <p>

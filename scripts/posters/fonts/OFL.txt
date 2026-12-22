@@ -3,6 +3,13 @@ Climate Crisis: Copyright 2020 The Climate Crisis Project Authors (https://githu
 Interlope: Copyright (c) 2025, Gabriel Dubourg (www.gabriel.dubourg.fr|gje.dubourg@gmail.com), with Reserved Font Name Interlope.
 Cantique: Copyright 2018 Sébastien Hayez (https://gitlab.com/velvetyne/cantique)
 Trickster: Copyright Jean-Baptiste Morizot (https://gitlab.com/velvetyne/Trickster)
+Danfo: Copyright 2024 The Tac Project Authors (https://github.com/Afrotype/Danfo)
+Bodoni Moda: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+Blaka: Copyright 2019 The Blaka Project Authors (https://github.com/Gue3bara/Blaka)
+Gajraj One: Copyright 2022 The GajrajOne Project Authors (https://github.com/xconsau/gajrajone)
+Fruktur: Copyright 2022 The Fruktur Project Authors (https://github.com/SorkinType/Fruktur)
+Risque: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic, with Reserved Font Name "Risque"
+Jacquard 12: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquard)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

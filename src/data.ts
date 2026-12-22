@@ -33,6 +33,7 @@ import bts18 from '../assets/bts/IMG_1383.webp';
 // Service-area business: there is no street address, so don't add one.
 export const business = {
   phone: '(503) 863-8966',
+  phoneBare: '503 863-8966', // the way it's painted and printed on tabs; labels have to match it
   phoneHref: 'tel:+15038638966',
   googleProfile: 'https://maps.google.com/?cid=2653123704889832847',
   googleReview: 'https://g.page/r/CY91IOfzydEkECE/review',
@@ -56,23 +57,23 @@ export const biography = {
   year: "Portland, OR",
   title: "Early Vision",
   subtitle: "The Beginning of Golden Boy Productions",
-  text: "Robert started Golden Boy Productions to tell the stories happening in his own backyard. From a disaster-preparedness campaign for the City of Fairview to a profile of the EMOPI program in Gresham and a spotlight on Hayes Hustle's work with kids and animals, his films center real people and the communities they serve.\n\nHe directs, produces, and shoots, so the person you meet on day one is the same person behind the camera and in the edit. That keeps every project personal, nimble, and true to the people in it.",
+  text: "Robert Lazau is a director and producer in Portland, Oregon. He started Golden Boy Productions to film the stories happening in his own backyard: a disaster-preparedness campaign for the City of Fairview, a profile of the EMOPI program in Gresham, Hayes Hustle's work with kids and horses.\n\nHe directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit. He also designs and builds websites for small businesses in Portland and Gresham.",
   quote: "The best stories are the ones happening right around us.",
   image: robertPortrait
 };
 
 export const clientApproach = {
-  title: "How Robert Works",
-  subtitle: "Working Together",
-  text: "Every project starts with a conversation: who you are, who you need to reach, and what they should feel. Then Robert plans the shoot around that. A city PSA, a nonprofit spotlight, a website loop for a shop or a fashion visual, the goal is the same: a film that sounds like you and shows the people who do the work.",
+  title: "How Robert works",
+  subtitle: "Working together",
+  text: "Every project starts with a conversation: who you are, who you need to reach and what you want them to do. Robert plans the shoot around that. Whether it's a city PSA or a short film for a nonprofit, it should sound like you and show the people who do the work.",
   points: [
     {
       title: "Listen first",
-      desc: "A real conversation about your goals, your audience, and your story before any gear comes out."
+      desc: "A real conversation about your goals, your audience and your story before any gear comes out."
     },
     {
       title: "Plan the shoot",
-      desc: "Concept, shot list, locations, and schedule mapped out so the shoot runs smoothly and stays on budget."
+      desc: "Concept, shot list, locations and schedule, worked out ahead so the day runs smoothly and stays on budget."
     },
     {
       title: "Shoot and finish",
@@ -83,20 +84,20 @@ export const clientApproach = {
 
 export const consultingServices = [
   {
-    title: "Story & Script",
+    title: "Story & script",
     desc: "Turning your idea into a story with a clear beginning, middle and end before anything is shot."
   },
   {
-    title: "Look & Visual Direction",
-    desc: "Building a visual plan of references, color, lighting, and framing that fits your brand."
+    title: "Look & visual direction",
+    desc: "A visual plan for your project: references, color, lighting and framing."
   },
   {
-    title: "Production Planning",
-    desc: "Practical advice on crew, gear, locations, and scheduling for the scope and budget you have."
+    title: "Production planning",
+    desc: "Practical advice on crew, gear, locations and scheduling for the budget you have."
   },
   {
-    title: "Post-Production Guidance",
-    desc: "Feedback on edit, pacing, sound, and color to get your piece across the finish line."
+    title: "Post-production notes",
+    desc: "Notes on the edit, the pacing, the sound and the color, until it's done."
   }
 ];
 
@@ -112,8 +113,6 @@ export type Project = {
   image: string;
   description: string;
   video: string;
-  /** Short silent loop (public/work/clips) that plays on hover / when centered on phones. */
-  preview?: string;
 };
 
 // Clients Robert has confirmed. Only these may be named on the site; his own
@@ -140,7 +139,6 @@ export const finishedProjects: Project[] = [
     id: 7,
     title: "Matman Trucking",
     slug: "matman-trucking",
-    preview: "/work/clips/matman-trucking.mp4",
     client: "Matman Trucking",
     location: "Gresham, OR",
     type: "Commercial Film + Photo",
@@ -154,7 +152,6 @@ export const finishedProjects: Project[] = [
     id: 8,
     title: "Strain",
     slug: "strain",
-    preview: "/work/clips/strain.mp4",
     type: "Short Film · 48 Hour Film Project",
     year: "2026",
     role: "Director / Producer",
@@ -166,12 +163,11 @@ export const finishedProjects: Project[] = [
     id: 1,
     title: "Valentines Model Mash",
     slug: "valentines-model-mash",
-    preview: "/work/clips/valentines-model-mash.mp4",
-    type: "Commercial Event Visual",
+    type: "Event Film",
     year: "2026",
     role: "Production House / Director",
     image: "/projects/valentines-model-mash.webp",
-    description: "A Valentine's collaborative shoot that brought models, videographers, and photographers together to create fresh content for brand partners.",
+    description: "A Valentine's shoot that brought models, photographers and videographers together to make new photos and video for brand partners.",
     video: projVideo6
   },
   {
@@ -180,37 +176,37 @@ export const finishedProjects: Project[] = [
     slug: "disaster-preparedness",
     client: "City of Fairview",
     location: "Fairview, OR",
-    type: "PSA / Commercial Ad",
+    type: "PSA Campaign",
     year: "2025",
     role: "Producer / Director",
     image: "/projects/disaster-preparedness.webp",
-    description: "A public service campaign made with the City of Fairview to promote its disaster preparedness course and help residents get ready before an emergency.",
+    description: "A public service campaign for the City of Fairview. It promotes the city's disaster preparedness course and helps residents get ready before an emergency.",
     video: projVideo1
   },
   {
     id: 3,
-    title: "Hive Recovery Website Visual",
+    title: "Hive Recovery",
     slug: "hive-recovery",
     client: "Hive Recovery Collective",
     location: "Gresham, OR",
-    type: "Website Visual / Promo",
+    type: "Website Film",
     year: "2025",
     role: "Visual Director",
     image: "/projects/hive-recovery.webp",
-    description: "A website visual and promo loop for Hive Recovery Collective in Gresham, capturing the calm, hands-on feel of their space.",
+    description: "A website film and promo loop for Hive Recovery Collective in Gresham. It shows how calm and hands-on their space is.",
     video: projVideo4
   },
   {
     id: 4,
-    title: "EMOPI Video",
+    title: "EMOPI",
     slug: "emopi",
     client: "EMOPI",
     location: "Gresham, OR",
-    type: "Community Spotlight Video",
+    type: "Community Film",
     year: "2025",
     role: "Co-Director / Video Producer",
     image: "/projects/emopi.webp",
-    description: "A community profile of the people behind the EMOPI program in Gresham and the impact of their work.",
+    description: "A community profile of the people behind the EMOPI program in Gresham and the work they do.",
     video: projVideo2
   },
   {
@@ -218,24 +214,23 @@ export const finishedProjects: Project[] = [
     title: "Refined Kollective",
     slug: "refined-kollective",
     client: "Refined Kollective",
-    type: "Fashion Visual",
+    type: "Fashion Film",
     year: "2025",
     role: "Director / Cinematographer",
     image: "/projects/refined-kollective.webp",
-    description: "A stylized fashion visual showcasing Refined Kollective's latest collection.",
+    description: "A fashion film for a Refined Kollective collection.",
     video: projVideo5
   },
   {
     id: 6,
     title: "Hayes Hustle",
     slug: "hayes-hustle",
-    preview: "/work/clips/hayes-hustle.mp4",
     client: "Hayes Hustle",
-    type: "Nonprofit Spotlight Video",
+    type: "Nonprofit Film",
     year: "2025",
     role: "Production House / Director",
     image: "/projects/hayes-hustle.webp",
-    description: "A spotlight on Hayes Hustle, a nonprofit that connects kids with nature, horses, and wildlife while teaching hands-on skills like podcasting and sewing.",
+    description: "A film about Hayes Hustle, a nonprofit that gets kids around nature, horses and wildlife and teaches them hands-on skills like podcasting and sewing.",
     video: projVideo3
   }
 ];
@@ -287,10 +282,6 @@ export type RecentWork = {
   role: string;
   description: string;
   url: string;
-  photo?: string;
-  photoAlt?: string;
-  phone: string;
-  wide?: boolean;
 };
 
 export const recentWork: RecentWork[] = [
@@ -300,12 +291,8 @@ export const recentWork: RecentWork[] = [
     label: "Photo shoot + website",
     date: "Oct 2026",
     role: "Photo shoot / Website build",
-    description: "We photographed every step of a cabinet door in Robert Burlacu's Portland shop, then designed and built his new site around those photos.",
+    description: "Photographer Grant Pauli followed one cabinet door through Robert Burlacu's Portland shop. The new site is built around those photos.",
     url: "https://www.royalbrandwoodworking.com",
-    photo: "/work/royal-brand-shoot.webp",
-    photoAlt: "Sanding a cabinet door in the Royal Brand Woodworking shop",
-    phone: "/work/site-royal-brand.webp",
-    wide: true,
   },
   {
     title: "Maple Classic Guide",
@@ -315,37 +302,42 @@ export const recentWork: RecentWork[] = [
     role: "Creator / Developer",
     description: "A free, ad-free fan guide for MapleStory Classic World, built for players' phones. 1,309 visitors in the week of Oct 27.",
     url: "https://mapleclassicguide.com",
-    phone: "/work/site-maple-classic-guide.webp",
   },
   {
     title: "Kyree Films",
     kinds: ['website'],
-    label: "Website update",
+    label: "Website",
     date: "Nov 2026",
     role: "Web design & management",
-    description: "The portfolio site for Portland videographer Kyree Films. This month the sports and events pages got real film names.",
+    description: "The portfolio site for Portland videographer Kyree Films, with separate pages for weddings, events and sports.",
     url: "https://kyreefilms.com",
-    phone: "/work/site-kyree-films.webp",
   },
   {
     title: "Pasture & Paw",
     kinds: ['website'],
-    label: "Website update",
+    label: "Website",
     date: "Oct 2026",
     role: "Web design & management",
-    description: "A working farm and dog-training site in Enumclaw, WA. New this fall: a booking form that takes boarding dates.",
+    description: "The site for a working farm and dog-training academy in Enumclaw, WA, with a booking form that takes boarding dates.",
     url: "https://www.pasturepaw.com",
-    phone: "/work/site-pasture-and-paw.webp",
   },
   {
     title: "Tow Guys",
     kinds: ['website'],
-    label: "Website update",
+    label: "Website",
     date: "Oct 2026",
     role: "Web design & management",
-    description: "The 24/7 towing site for Gresham, with call and text buttons up top. In October it got faster loading and cleaner search titles.",
+    description: "A call-first site for a 24/7 towing company in Gresham, with a page for every service and every town it covers.",
     url: "https://www.towguysgresham.com",
-    phone: "/work/site-tow-guys.webp",
+  },
+  {
+    title: "FX4 Logistics",
+    kinds: ['website'],
+    label: "Website",
+    date: "Nov 2026",
+    role: "Web design & management",
+    description: "The site for a locally owned flatbed, step deck and dry van carrier in Wood Village, with pages for trucking, warehousing and driver jobs.",
+    url: "https://www.fx4logistics.com",
   },
 ];
 
@@ -536,20 +528,32 @@ export const behindTheScenes = [
 
 export const faqs = [
   {
-    question: "What cameras and lenses do you prefer for shooting?",
-    answer: "We pick cameras, lenses, and lighting to fit each project's look, budget, and schedule, from compact cinema setups to full rental packages."
+    question: "How much does a website cost?",
+    answer: "A new site starts at $950 for up to three pages. Most clients go with Standard at $1,500, which adds a page for every service, a quote or booking form and full local SEO. Signature is $3,800 and includes a half-day photo and video shoot."
   },
   {
-    question: "What does a typical project look like?",
-    answer: "It starts with a conversation about your goals. From there we put together a simple plan and quote, schedule the shoot, film, and then refine the edit with you until it's ready to share."
+    question: "How much does a video cost?",
+    answer: "It depends on the job: how many shoot days, how big a crew and how many versions you need. After a 15-minute call, Robert sends a written plan and price, so you know the number before anything is filmed."
   },
   {
-    question: "Where are you based?",
-    answer: "Golden Boy Productions is based in the Portland area and works throughout Gresham, Fairview, and the wider Pacific Northwest. Reach out about projects outside the area, too."
+    question: "What happens after I get in touch?",
+    answer: "Robert replies himself, within one business day. Then there's a 15-minute call about your goals, your customers and your timeline, and a written plan and price after that."
+  },
+  {
+    question: "Can you do the video and the website together?",
+    answer: "Yes. The Signature package is built for that: a half-day shoot with real photos and a short film of your crew, plus a site of up to 12 pages, for $3,800. Booked separately, the two cost $4,300."
+  },
+  {
+    question: "Where do you work?",
+    answer: "Golden Boy Productions is based in Portland and works in Gresham, Fairview, Tigard and across Oregon. Ask about jobs farther out, too."
+  },
+  {
+    question: "What cameras do you shoot on?",
+    answer: "Whatever fits the job. Robert picks the cameras, lenses and lighting for each project's look, budget and schedule, from a compact cinema setup to a full rental package."
   },
   {
     question: "Do you work with emerging filmmakers?",
-    answer: "Yes. We're always glad to connect with editors, camera operators, and production assistants who are building their craft. Reach out through the contact page with a link to your work."
+    answer: "Yes. Robert is always glad to meet editors, camera operators and production assistants who are building their craft. Send a link to your work through the contact page."
   }
 ];
 
@@ -785,20 +789,20 @@ export const services: Service[] = [
   {
     slug: "video-production",
     name: "Video Production",
-    title: "Video Production in Portland, OR | Golden Boy Productions",
+    title: "Portland Video Production Company | Golden Boy Productions",
     description:
-      "Commercials, PSAs, nonprofit spotlights and fashion films by Robert Lazau for businesses, nonprofits and cities in Portland, Gresham and Fairview.",
-    heading: "Video production for Portland-area brands, nonprofits and cities",
+      "Commercials, nonprofit films, PSAs and website videos in Portland, Gresham and Fairview. Robert Lazau directs, shoots and edits. Call (503) 863-8966.",
+    heading: "Video production in Portland for businesses, nonprofits and cities",
     intro: [
-      "Golden Boy Productions makes commercials, public service announcements, nonprofit and community spotlights, website visuals and fashion films. Robert Lazau directs and produces every project himself, from the first conversation to the final edit.",
-      "Recent work includes a disaster-preparedness campaign with the City of Fairview, a profile of the EMOPI program in Gresham, a website visual for Hive Recovery Collective and a spotlight on the Hayes Hustle nonprofit.",
+      "Golden Boy Productions is a video production company in Portland, Oregon. Robert Lazau directs and produces every job himself, from the first conversation to the final edit.",
+      "Recent work includes a disaster-preparedness campaign with the City of Fairview, a profile of the EMOPI program in Gresham, a website film for Hive Recovery Collective and a film about the nonprofit Hayes Hustle.",
     ],
     offerings: [
-      { title: "Commercials & brand films", desc: "Short films that show what your business does and why it matters, cut for your website, social media and ads." },
-      { title: "PSAs & city campaigns", desc: "Clear, watchable public service videos for cities and public agencies, like the City of Fairview's disaster-preparedness campaign." },
-      { title: "Nonprofit & community spotlights", desc: "Stories about the people behind an organization and the difference their work makes." },
-      { title: "Website visuals & promo loops", desc: "Short, atmospheric loops and promos that set the tone the moment someone lands on your site." },
-      { title: "Fashion visuals", desc: "Stylized films for collections, lookbooks and brand campaigns." },
+      { title: "Commercials & brand films", desc: "Short films that show what your business does and who does it, cut for your website, social media and ads." },
+      { title: "PSAs & city campaigns", desc: "Public service videos for cities and public agencies, like the City of Fairview's disaster-preparedness campaign." },
+      { title: "Nonprofit & community films", desc: "Nonprofit video production that puts the people behind the work on screen, like the films for Hayes Hustle and the EMOPI program." },
+      { title: "Website films & loops", desc: "Short films for the top of your homepage, like the one for Hive Recovery Collective." },
+      { title: "Fashion films", desc: "Films for collections, lookbooks and brand campaigns." },
     ],
     projectSlugs: ["disaster-preparedness", "emopi", "hayes-hustle", "hive-recovery", "refined-kollective", "valentines-model-mash"],
   },
@@ -807,11 +811,11 @@ export const services: Service[] = [
     name: "Media Consulting",
     title: "Media Consulting for Filmmakers & Brands | Robert Lazau",
     description:
-      "One-on-one media consulting from director Robert Lazau: story, visual direction, production planning and post-production feedback for filmmakers.",
+      "One-on-one media consulting with Portland director Robert Lazau: story, visual direction, production planning and edit notes for filmmakers and brands.",
     heading: "Media consulting, from first idea to final cut",
     intro: [
-      "Have a project and want a second set of eyes? Robert offers one-on-one guidance for filmmakers, creators, and organizations at any stage, from first idea to final cut.",
-      "The advice comes from hands-on production experience. Robert directs, produces and shoots his own projects, so his guidance is practical and built around the budget, crew and schedule you actually have.",
+      "Have a project and want a second set of eyes on it? Robert works one-on-one with filmmakers, creators and organizations at any stage, from the first idea to the final cut.",
+      "Robert directs, produces and shoots his own projects, so his advice is practical and fits the budget, crew and schedule you have.",
     ],
     offerings: consultingServices,
     projectSlugs: [],
@@ -819,33 +823,34 @@ export const services: Service[] = [
   {
     slug: "web-design",
     name: "Website Design",
-    title: "Website Design in Gresham & Portland, OR | Robert Lazau",
+    title: "Portland & Gresham Web Design | Golden Boy Productions",
     description:
-      "Mobile-first websites built and managed by Robert Lazau for Gresham and Portland small businesses: custom design, local SEO, booking forms and site care.",
-    heading: "Websites that bring in calls, bookings and clients",
+      "Web design for Portland and Gresham small businesses, from $950: custom design, local SEO, quote and booking forms, and care after launch. By Robert Lazau.",
+    heading: "Web design in Portland and Gresham that gets the phone ringing",
     intro: [
-      "Golden Boy Productions builds and manages websites for small businesses in Gresham, Portland and across East Multnomah County. Robert designs each site, writes it around the way your customers actually search, and keeps it fast, secure and up to date after launch.",
-      "Because the same studio shoots video and photos, your site can launch with real footage of your work instead of stock images. Current clients include a towing company in Gresham, a flatbed and dry van carrier in Wood Village, a working farm and dog-training academy in Enumclaw and a Portland videographer.",
+      "Golden Boy Productions designs, builds and looks after websites for small businesses in Portland, Gresham and across East Multnomah County. Robert plans each site around what your customers type into Google, then keeps it fast, secure and up to date after launch.",
+      "The same studio shoots video and photos, so your site can launch with real footage of your work instead of stock images. Clients include a cabinet maker in Portland, a towing company in Gresham, a flatbed and dry van carrier in Wood Village, a working farm and dog-training academy in Enumclaw and a Portland videographer.",
     ],
     offerings: [
       { title: "Custom design & build", desc: "A fast, mobile-first site designed around your business, with clear buttons to call, book or request a quote on every page." },
-      { title: "Local SEO", desc: "A page for each service and each town you serve, structured data, a sitemap and Google Search Console set up, so you show up when people nearby search." },
+      { title: "Local SEO", desc: "A page for each service and each town you serve, plus Google Search Console, a sitemap and structured data, so you show up when people nearby search." },
       { title: "Booking & lead forms", desc: "Booking requests, quote forms and tap-to-call buttons that send new leads straight to your inbox or phone." },
-      { title: "Real video & photos", desc: "Launch films, short website loops and photos shot by Golden Boy Productions, so your site looks like your business." },
+      { title: "Real video & photos", desc: "Launch films, short loops and photos of your own crew and work, so your site looks like your business." },
       { title: "Monthly site care", desc: "Updates, new pages, speed and security checks, and a regular look at your traffic and Google rankings." },
-      { title: "Fixes & redesigns", desc: "Already have a site? Robert finds what is holding it back on Google, fixes it and modernizes the design." },
+      { title: "Fixes & redesigns", desc: "Already have a site? Robert finds what's holding it back on Google, fixes it and updates the design." },
     ],
     projectSlugs: [],
     sites: [
+      { name: "Royal Brand Woodworking", type: "Custom cabinets & remodels", location: "Portland, OR", url: "https://www.royalbrandwoodworking.com", desc: "A site for Robert Burlacu's cabinet shop, built around photos of one door followed from the first cut to the finish.", result: "Went live in October 2026." },
       { name: "Tow Guys", type: "Towing & roadside assistance", location: "Gresham, OR", url: "https://www.towguysgresham.com", desc: "A call-first site for a 24/7 towing company, with its own page for every service and every town they cover, plus a regularly updated blog.", result: "Shows up on Google for its name and for local towing searches around Gresham, and brings in visitors from search every week." },
       { name: "FX4 Logistics", type: "Trucking & warehousing", location: "Wood Village, OR", url: "https://www.fx4logistics.com", desc: "A site for a locally owned flatbed, step deck and dry van carrier with warehouse storage off I-84, with its own pages for trucking, warehousing, the service area and driver jobs.", result: "Live since November 2026." },
       { name: "Pasture & Paw", type: "Farm, dog boarding & training", location: "Enumclaw, WA", url: "https://www.pasturepaw.com", desc: "A working farm and canine academy site with an online booking form for boarding and training, a dedicated dog boarding page and answers to common questions.", result: "Boarding requests started coming in through the site soon after launch." },
-      { name: "Kyree Films", type: "Videographer", location: "Portland, OR", url: "https://kyreefilms.com", desc: "A portfolio site for a Portland videographer, with separate pages for weddings, events and sports so each one can be found on Google.", result: "Every service page is indexed by Google." },
+      { name: "Kyree Films", type: "Videographer", location: "Portland, OR", url: "https://kyreefilms.com", desc: "A portfolio site for a Portland videographer, with separate pages for weddings, events and sports so each one can be found on Google.", result: "Weddings, events and sports each have their own page on Google." },
     ],
     steps: [
-      { title: "Listen First", desc: "A real conversation about your business, your customers and what the site needs to do: bring in calls, bookings or quote requests." },
-      { title: "Design & Build", desc: "Pages, copy, photos and SEO planned around how your customers search, then built fast and mobile-first." },
-      { title: "Launch & Manage", desc: "Search Console, analytics and forms set up at launch, then ongoing updates and a regular check on how the site is performing." },
+      { title: "Listen first", desc: "A real conversation about your business, your customers and what the site has to bring in: calls, bookings or quote requests." },
+      { title: "Design & build", desc: "Pages, words, photos and SEO planned around how your customers search, then built for the phone first." },
+      { title: "Launch & look after", desc: "Search Console, analytics and forms set up at launch, then updates and a regular check on how the site is doing." },
     ],
     packages: [
       {
@@ -923,10 +928,10 @@ export type Story = {
 
 export const trades = {
   kicker: "For the people who run Portland",
-  heading: "Films, photos and websites for trucking, towing and trade businesses",
+  heading: "Website design, film and photos for trucking, towing and the trades",
   intro: [
     "Golden Boy Productions works with the businesses that keep Portland and Gresham moving: haulers, tow operators, builders and remodelers. Their customers usually find them on a phone, in a hurry, so the site has to do the selling: the number up top, real photos of real trucks and crews, and a page for every service and town they cover.",
-    "The same small crew shoots and builds, so the photos and film on your site come from your own yard, shop or job site, not a stock library.",
+    "The same small crew shoots and builds, so the photos and film on your site come from your own yard, shop or job site.",
   ],
   needs: [
     { title: "Call first", desc: "Tap-to-call and text buttons at the top of every page, for customers searching on their phone." },
@@ -1016,9 +1021,9 @@ export const wallHero: Record<'golden' | 'strain' | 'jerry', WallPoster> = {
 };
 
 export const wallFilms: WallPoster[] = [
-  { art: 'hayes', under: 'hayes', clip: true, title: 'Hayes Hustle', meta: 'Nonprofit spotlight, 2025', cta: 'Watch the film', to: '/work/hayes-hustle', cursor: 'Watch' },
+  { art: 'hayes', under: 'hayes', clip: true, title: 'Hayes Hustle', meta: 'Nonprofit film, 2025', cta: 'Watch the film', to: '/work/hayes-hustle', cursor: 'Watch' },
   { art: 'emopi', under: 'emopi', clip: true, title: 'EMOPI', meta: 'Community profile, Gresham, 2025', cta: 'Watch the film', to: '/work/emopi', cursor: 'Watch' },
-  { art: 'val', under: 'val', clip: true, title: 'Valentines Model Mash', meta: 'Event visual, 2026', cta: 'Watch the film', to: '/work/valentines-model-mash', cursor: 'Watch' },
+  { art: 'val', under: 'val', clip: true, title: 'Valentines Model Mash', meta: 'Event film, 2026', cta: 'Watch the film', to: '/work/valentines-model-mash', cursor: 'Watch' },
   { art: 'dis', under: 'dis', clip: true, title: 'Disaster Preparedness', meta: 'Public service film, City of Fairview, 2025', cta: 'Watch the film', to: '/work/disaster-preparedness', cursor: 'Watch' },
   { art: 'hive', under: 'hive', clip: false, title: 'Hive Recovery Collective', meta: 'Website film, Gresham, 2025', cta: 'See the project', to: '/work/hive-recovery', cursor: 'View' },
 ];
@@ -1036,8 +1041,42 @@ export const wallDoor: WallPoster = {
   art: 'door', under: 'door', clip: false, title: 'Royal Brand Woodworking', meta: 'Photo shoot and website, Portland, 2026', cta: 'See the website', to: 'https://www.royalbrandwoodworking.com', cursor: 'View',
 };
 
+// One poster per job, in the order they hang on the Work page. The films reuse the
+// posters above; `slug` ties a poster to its project page, where the fence is painted
+// to match (`data-paint` in index.css) and the title is set in that film's typeface.
+// `em` is how wide the title is in that face, whole and by its longest word, in ems.
+export type JobPoster = WallPoster & { kinds: WorkKind[]; slug?: string; face?: string; em?: [number, number] };
+const job = (p: WallPoster, kinds: WorkKind[], more: Partial<JobPoster> = {}): JobPoster => ({ ...p, kinds, ...more });
+const film = (art: string) => wallFilms.find(p => p.art === art) as WallPoster;
+const site = (art: string, title: string, meta: string, to: string, under = art): JobPoster => ({
+  art, under, clip: false, title, meta, cta: 'Visit the site', to, cursor: 'View', kinds: ['website'],
+});
+export const wallWork: JobPoster[] = [
+  job(wallHero.strain, ['film'], { slug: 'strain', face: 'Exile', em: [3.8, 3.8] }),
+  job(wallDoor, ['photo', 'website']),
+  job(film('hayes'), ['film'], { slug: 'hayes-hustle', face: 'Savate', em: [6.2, 3.2] }),
+  site('kyree', 'Kyree Films', 'Website, Portland', 'https://kyreefilms.com'),
+  job(film('dis'), ['film'], { slug: 'disaster-preparedness', face: 'Barrio', em: [11, 6.5] }),
+  job(film('emopi'), ['film'], { slug: 'emopi', face: 'Climate Crisis', em: [4.8, 4.8] }),
+  site('paw', 'Pasture & Paw', 'Website, Enumclaw, WA', 'https://www.pasturepaw.com'),
+  job(film('val'), ['film'], { slug: 'valentines-model-mash', face: 'Interlope', em: [9.9, 4.2] }),
+  site('towguys', 'Tow Guys', 'Website, Gresham', 'https://www.towguysgresham.com'),
+  job(wallHero.jerry, ['film']),
+  { art: 'refined', under: 'refined', clip: false, title: 'Refined Kollective', meta: 'Fashion film, 2025', cta: 'Watch the film', to: '/work/refined-kollective', cursor: 'Watch', kinds: ['film'], slug: 'refined-kollective', face: 'Bodoni Moda', em: [9.3, 5.2] },
+  site('maple', 'Maple Classic Guide', 'Website, our own', 'https://mapleclassicguide.com'),
+  { art: 'matman', under: 'matman', clip: true, title: 'Matman Trucking', meta: 'Website film and photos, Gresham, 2026', cta: 'Watch the film', to: '/work/matman-trucking', cursor: 'Watch', kinds: ['film', 'photo'], slug: 'matman-trucking', face: 'Danfo', em: [9.3, 5] },
+  job(film('hive'), ['film'], { slug: 'hive-recovery', face: 'Cantique', em: [7.9, 4.8] }),
+  site('fx4', 'FX4 Logistics', 'Website, Wood Village', 'https://www.fx4logistics.com'),
+];
+export const posterOf = (slug: string) => wallWork.find(p => p.slug === slug);
+// Client websites, by address: the photo under the poster is the real homepage.
+export const posterOfSite = (url: string): JobPoster | undefined => {
+  const p = wallWork.find(w => w.to === url);
+  return p?.art === 'door' ? { ...p, under: 'royal', cta: 'Visit the site' } : p;
+};
+
 export const wallAbout =
-  "Only the star goes up there. Robert Lazau treats your business like the lead. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.";
+  "Only the star goes up there, and at Golden Boy Productions that's you. Robert Lazau runs a video production and web design studio in Portland, Oregon. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.";
 
 // Tear-off flyers, one per website package. Prices come from `packages` below.
 // `torn` lists the phone tabs already taken.
@@ -1108,15 +1147,11 @@ export const privacy: {
       links: [{ label: 'How Vercel counts visits', href: 'https://vercel.com/docs/analytics/privacy-policy' }],
     },
     {
-      title: 'Videos and screenshots',
+      title: 'Videos',
       text: [
         'Film pages load a player from YouTube or Google Drive. Google sees your IP address when that happens, and may set cookies and follow your activity on other sites. The YouTube players use its privacy-enhanced mode.',
-        'The website design page shows screenshots of client sites that load from WordPress.com, which sees your IP address too.',
       ],
-      links: [
-        { label: 'Google privacy policy', href: 'https://policies.google.com/privacy' },
-        { label: 'WordPress.com privacy policy', href: 'https://automattic.com/privacy/' },
-      ],
+      links: [{ label: 'Google privacy policy', href: 'https://policies.google.com/privacy' }],
     },
     {
       title: 'Ads and selling data',
