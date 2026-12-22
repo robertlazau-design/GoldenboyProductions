@@ -106,6 +106,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
   // "Get a quote" on a service page: open the contact form with that service picked.
   const QUOTE_TYPES: Record<string, string> = {
     'video-production': 'A video or commercial',
+    'nonprofit-video': 'A video or commercial',
     'web-design': 'A website',
     'media-consulting': 'Media consulting',
   };

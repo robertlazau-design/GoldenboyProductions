@@ -780,6 +780,9 @@ export type Service = {
   sites?: Array<{ name: string; type: string; location: string; url: string; desc: string; result?: string }>;
   steps?: Array<{ title: string; desc: string }>;
   packages?: Package[];
+  films?: string[]; // project slugs shown one by one, with their descriptions
+  offeringsHeading?: string;
+  faqs?: Array<{ question: string; answer: string }>;
   // "You'll always know where your project stands": the client hub, shown with
   // a screenshot of the made-up sample page (never a real client's page).
   hub?: { heading: string; text: string[]; image: string; alt: string; url: string; label: string };
@@ -805,6 +808,41 @@ export const services: Service[] = [
       { title: "Fashion films", desc: "Films for collections, lookbooks and brand campaigns." },
     ],
     projectSlugs: ["disaster-preparedness", "emopi", "hayes-hustle", "hive-recovery", "refined-kollective", "valentines-model-mash"],
+  },
+  {
+    slug: "nonprofit-video",
+    name: "Nonprofit Video",
+    title: "Nonprofit Video Production in Portland | Golden Boy",
+    description:
+      "Nonprofit video production in Portland: fundraising, event and program films. Robert Lazau directs, shoots and edits them himself. Call (503) 863-8966.",
+    heading: "Nonprofit video production in Portland",
+    intro: [
+      "Golden Boy Productions makes films for nonprofits and community programs in Portland, Gresham and across Oregon. Robert Lazau directs, shoots and edits. Your staff and the people you serve deal with the same person from the first call to the final cut.",
+      "He has filmed kids and horses at Hayes Hustle, the people behind the EMOPI program in Gresham, and a disaster preparedness campaign for the City of Fairview.",
+    ],
+    offeringsHeading: "Show donors what their money did",
+    offerings: [
+      { title: "Fundraising videos", desc: "A short film for your donation page, your year-end campaign or a grant application, built around one person or one day." },
+      { title: "Event and gala films", desc: "Something to play on the night, before anyone asks the room for money." },
+      { title: "Program stories", desc: "What a normal day looks like, told by the people who run it. The Hayes Hustle and EMOPI films are both this kind." },
+      { title: "Volunteer and hiring videos", desc: "Show people what they'd be signing up for." },
+      { title: "Short cuts for social", desc: "The same shoot, cut down for Instagram, Facebook and email." },
+    ],
+    projectSlugs: [],
+    films: ["hayes-hustle", "emopi", "disaster-preparedness"],
+    steps: [
+      { title: "Start with who you serve", desc: "A 15-minute call about who you help, what the film has to do and when you need it." },
+      { title: "Decide who's on camera", desc: "You and Robert agree on who to film, who to leave out and what shouldn't be shown, before anyone brings a camera." },
+      { title: "Film a real day", desc: "Robert films while the work is going on. Nobody has to act." },
+      { title: "Cut it for where it's going", desc: "Robert edits the main film and any shorter versions, and works on the cut with you until it's ready to share." },
+    ],
+    faqs: [
+      { question: "How much does a nonprofit video cost?", answer: "It depends on how many days of filming you need and how many versions. After a 15-minute call you get a written plan and price, so you have a real number to take to your board." },
+      { question: "Can you work from a grant budget?", answer: "Yes. Tell Robert what the grant allows for video and when it has to be spent, and he'll tell you what fits." },
+      { question: "Can we get more than one video from a shoot?", answer: "Usually. Say where you'll use it before the shoot, and Robert will film with each version in mind." },
+      { question: "What if some of the people we serve can't be shown?", answer: "Say so on the first call. The film can be built around staff, hands, places and voices." },
+      { question: "Do you film outside Portland?", answer: "Yes. Golden Boy Productions works in Gresham, Fairview, Tigard and across Oregon." },
+    ],
   },
   {
     slug: "media-consulting",
@@ -1068,6 +1106,10 @@ export const wallWork: JobPoster[] = [
   job(film('hive'), ['film'], { slug: 'hive-recovery', face: 'Cantique', em: [7.9, 4.8] }),
   site('fx4', 'FX4 Logistics', 'Website, Wood Village', 'https://www.fx4logistics.com'),
 ];
+// The poster on the nonprofit page. It isn't a job, so it stays out of wallWork.
+export const wallCause: WallPoster = {
+  art: 'cause', under: 'hayes', clip: true, title: 'Your Cause', meta: 'Starring the people who show up', cta: 'Start yours', to: '/contact', cursor: 'Start',
+};
 export const posterOf = (slug: string) => wallWork.find(p => p.slug === slug);
 // Client websites, by address: the photo under the poster is the real homepage.
 export const posterOfSite = (url: string): JobPoster | undefined => {

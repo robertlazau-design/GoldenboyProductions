@@ -154,6 +154,12 @@ const ORG = { '@type': 'Organization', name: 'Golden Boy Productions', url: `${S
 const PERSON = { '@type': 'Person', name: 'Robert Lazau', url: `${SITE_URL}/` };
 const AREA = ['Portland, OR', 'Gresham, OR', 'Fairview, OR', 'Pacific Northwest', 'Tigard, OR', 'Oregon'];
 
+const faqPage = (items: Array<{ question: string; answer: string }>) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map(f => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+});
+
 const breadcrumbs = (items: Array<[string, string]>) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -185,15 +191,7 @@ export const pageJsonLd = (page: Page): object[] => {
         ];
       }
       return page.tab === 'home'
-        ? [{
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: faqs.map(f => ({
-              '@type': 'Question',
-              name: f.question,
-              acceptedAnswer: { '@type': 'Answer', text: f.answer },
-            })),
-          }]
+        ? [faqPage(faqs)]
         : [];
     case 'about':
       return [
@@ -297,6 +295,7 @@ export const pageJsonLd = (page: Page): object[] => {
           },
         },
         breadcrumbs([['Home', '/'], [s.name, servicePath(s)]]),
+        ...(s.faqs ? [faqPage(s.faqs)] : []),
       ];
     }
     case 'recap': {

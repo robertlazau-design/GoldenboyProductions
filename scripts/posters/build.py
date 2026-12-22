@@ -12,8 +12,8 @@ import press as P, pasteup as U, genres as G, sites as S
 OUT=P.HERE.parent.parent/'public/home/wall'; OUT.mkdir(parents=True,exist_ok=True)
 # name: (seed for creases and tears, print width in pixels)
 WALL=dict(golden=(11,1000),strain=(18,820),jerry=(25,820),hayes=(32,820),emopi=(39,820),val=(46,820),hive=(53,820),dis=(60,820),door=(67,820),portland=(98,820),
-          matman=(105,820),refined=(112,820),towguys=(119,820),fx4=(126,820),paw=(133,820),kyree=(140,820),maple=(147,820))
-Q=dict(golden=70,val=62,door=66,drama=68,western=72,refined=60,towguys=60,kyree=62,matman=70)   # fine halftone weighs more, so it is packed harder
+          matman=(105,820),refined=(112,820),towguys=(119,820),fx4=(126,820),paw=(133,820),kyree=(140,820),maple=(147,820),cause=(161,820))
+Q=dict(golden=70,val=62,door=66,drama=68,western=72,refined=60,towguys=60,kyree=62,matman=70,cause=62)   # fine halftone weighs more, so it is packed harder
 SEED=77   # the genre posters for "Put yours up" share one seed, so one crease layer fits them all
 def save(name,im,sizes,q=80):
     for w in sizes:

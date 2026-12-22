@@ -123,6 +123,7 @@ All in `src/pages.tsx`, except Contact (`src/App.tsx`, because it holds the form
 | `/work/<slug>` | The fence is painted in the film's color (`data-paint`, one block per poster in `index.css`), and the title is set in the film's typeface (`face` and `em` in `wallWork`; `em` is the title's width in ems, whole and by its longest word). Then the poster, the player, a slip of facts, photos, more films |
 | `/services/web-design` | A poster per client site with the real homepage underneath, then the packages as full flyers with phone tabs |
 | `/services/video-production` | What Robert makes on slips, then six posters |
+| `/services/nonprofit-video` | The "Your Cause" poster, then three films with what they're about, kinds of films on slips, and a sheet of questions |
 | `/services/media-consulting` | A script page marked up in red pencil |
 | `/trucking-towing-trades` | Five client posters, needs on slips, two stories with prints |
 | `/about` | Robert's portrait as a pasted print, his quote painted across the boards, the sun painted big |
@@ -138,7 +139,7 @@ All in `src/pages.tsx`, except Contact (`src/App.tsx`, because it holds the form
 ### Adding or swapping a poster
 
 1. Put the picture in `scripts/posters/src/` (museum pictures in `src/museum/`, with a line in `SOURCES.md`), plus a matte if someone is cut out. Real films and real facts only.
-2. Write a `p_<name>()` in `scripts/posters/press.py` (films) or `sites.py` (Matman, Refined Kollective and client websites) and add it to `WALL` in `build.py` with a new seed (the seed sets the creases and tears).
+2. Write a `p_<name>()` in `scripts/posters/press.py` (films) or `sites.py` (Matman, Refined Kollective, client websites and Your Cause) and add it to `WALL` in `build.py` with a new seed (the seed sets the creases and tears).
 3. Run `python3 scripts/posters/build.py <name>` (needs Pillow, numpy and opencv-python). It writes the two sizes to `public/home/wall/`.
 4. Cut the clip for underneath: single clean shots, no burned-in titles, no audio, 2 to 9 s, `film-<name>.mp4` plus a first-frame `.webp`. For a photo, `under-<name>.webp`.
 5. Add the job to `wallWork` in `data.ts`. For the homepage, add it to `wallFilms` too and place it with a `.film-<name>` rule in `index.css`.
@@ -157,7 +158,7 @@ To change a genre poster, edit its `g_<name>()` in `scripts/posters/genres.py` a
 | League Gothic | Credits and small print |
 | Danfo, Bodoni Moda, Interlope, Cantique, Climate Crisis | Film titles on their own pages: Matman, Refined Kollective, Valentines, Hive Recovery, EMOPI. Each loads only there |
 
-The lettering on every poster is part of the picture. Fonts used only there (Trickster, Blaka, Gajraj One, Fruktur, Risque, Jacquard 12) are in `scripts/posters/fonts/`. Font files are the original, unmodified releases, because at least one has a reserved font name.
+The lettering on every poster is part of the picture. Fonts used only there (Trickster, Blaka, Gajraj One, Fruktur, Risque, Jacquard 12, Gasoek One, Playwrite US Trad) are in `scripts/posters/fonts/`. Font files are the original, unmodified releases, because at least one has a reserved font name.
 
 ## Effects in `src/effects.tsx`
 
@@ -173,6 +174,7 @@ Robert asked for an SEO pass with the redesign: "make sure all the right things 
 | --- | --- |
 | `/` | golden boy productions, Portland video and web design |
 | `/services/video-production` | portland video production (170), video production portland (140), video production company portland (90) |
+| `/services/nonprofit-video` | nonprofit video production (590, difficulty 14), nonprofit video production company (320), video production for nonprofits (140), fundraising video production (140) |
 | `/services/web-design` | portland web design (1,000), web design portland (880), web design gresham oregon (40, the easiest) |
 | `/trucking-towing-trades` | trucking website design (140), towing website design (110) |
 
@@ -180,6 +182,7 @@ Robert asked for an SEO pass with the redesign: "make sure all the right things 
 - Say "film" or "video", never "visual". Say "Robert", not "we", for what he does himself.
 - No em dashes, no small label above every heading, no "showcasing" or "capturing the feel of".
 - Homepage questions (`faqs`) are what a customer asks first: cost, what happens next, where. Prices in them have to match `packages`.
+- The nonprofit page (`nonprofit-video` in `services`) names only Hayes Hustle as a nonprofit. EMOPI is "the EMOPI program in Gresham" and Fairview is a city. No discounts, prices or results on that page unless Robert gives them. Its `faqs` also print as FAQPage JSON-LD, and `films` picks which jobs get a poster with a description.
 - `WebSite` in `index.html` is named "Golden Boy Productions" so Google can show that above the results instead of "robertlazau.com".
 
 ## Known to-dos
