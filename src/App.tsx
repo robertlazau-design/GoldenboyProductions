@@ -70,8 +70,8 @@ export default function App({ initialPath }: { initialPath?: string }) {
   const tabLink = (tab: Tab) => link(TAB_ROUTES[tab].path);
   useCardGlow();
 
-  // Homepage header: it sits over the film letters at the top. Once you scroll,
-  // it slides away going down (so the films get the whole screen) and comes
+  // Homepage header: a strip of paper over the top of the wall. Once you scroll,
+  // it slides away going down (so the posters get the whole screen) and comes
   // back the moment you scroll up, anywhere on the page. State lives in
   // data-state ("top" | "shown" | "hidden"); styles: .home-header in index.css.
   const headerRef = useRef<HTMLElement>(null);
@@ -353,7 +353,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
   };
 
   return (
-    <div className={`relative min-h-screen overflow-x-clip text-ink font-sans selection:bg-sun selection:text-on-sun ${activeTab === 'home' ? 'theme-dark bg-night' : 'bg-ground'}`}>
+    <div className={`relative min-h-screen overflow-x-clip text-ink font-sans selection:bg-sun selection:text-on-sun ${activeTab === 'home' ? 'theme-dark bg-fence' : 'bg-ground'}`}>
 
       {/* Custom Mouse Cursor (Desktop Only) */}
       {isDesktop && isCursorVisible && (
@@ -402,9 +402,9 @@ export default function App({ initialPath }: { initialPath?: string }) {
 
       <div className="relative z-10">
         {/* Navigation Header */}
-        {/* On the homepage the header sits over the film letters, hides as you scroll down and comes back when you scroll up. */}
+        {/* On the homepage the header is a strip of paper on the wall; it hides as you scroll down and comes back when you scroll up. */}
         <header ref={headerRef} className={activeTab === 'home' ? 'home-header' : undefined}>
-        <nav className={`w-full max-w-[1400px] mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row justify-between items-center border-b gap-6 ${activeTab === 'home' ? 'border-transparent' : 'border-line'}`} aria-label="Main navigation">
+        <nav className={`w-full max-w-[1400px] mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row justify-between items-center border-b gap-6 ${activeTab === 'home' ? 'paper' : 'border-line'}`} aria-label="Main navigation">
           <a 
             {...tabLink('home')}
             className="flex items-center gap-3 font-display text-ink text-xl select-none cursor-pointer hover:text-accent transition-colors group"
@@ -496,12 +496,11 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* "Through the O": films inside the letters (src/home.tsx) */}
+                {/* "The wall": every job is a film poster (src/home.tsx) */}
                 <HomePage link={link}>
-                  <section id="faq" className="py-28 px-4 max-w-4xl mx-auto border-t border-line scroll-mt-12" aria-label="Frequently Asked Questions">
-                    <span className="home-mono text-aluminum mb-3 block">Questions</span>
-                    <h2 className="font-display text-4xl md:text-6xl mb-16 text-ink">FAQ</h2>
-                    <div className="space-y-4">
+                  <section id="faq" className="paper faq-sheet scroll-mt-12" aria-label="Frequently Asked Questions">
+                    <h2>Questions</h2>
+                    <div>
                       {faqs.map((faq, index) => (
                         <FAQItem key={index} question={faq.question} answer={faq.answer} />
                       ))}

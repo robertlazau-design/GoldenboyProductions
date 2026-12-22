@@ -1,700 +1,661 @@
-// The homepage, "Through the O" (Nov 2026). Robert's films play inside giant
-// letters, and scrolling flies the camera through the hole in one letter (its
-// counter) and into the film. Robert asked to break from the brand book here,
-// so this page has its own look; styles are under .home in index.css, words
-// and files in data.ts (homeHero, homeFilms, homeMore, homeMake, homeAbout).
+// The homepage, "The wall" (Dec 2026). Every job is a film poster pasted on a
+// fence; lift one and the film plays under it, click it and the project opens.
+// Robert picked this over "Through the O", and asked for the client to be the
+// star: visitors put their own name on a poster, and the credits are theirs.
+// Words, prices and files are in data.ts (wall*), styles under .wall in
+// index.css, and the posters are printed by scripts/posters.
 //
 // Motion rules still hold: transform and opacity only, every bit of text is in
-// the prerendered HTML, and with reduce motion (or no JavaScript) the page sits
-// still with everything in view. Videos load only near the screen.
+// the prerendered HTML, and with reduce motion the poster just steps aside for a
+// still. Nothing under a poster downloads until it's lifted.
 import React from 'react';
-import { ArrowDown, ArrowRight } from 'lucide-react';
-import { biography, business, homeAbout, homeFilms, homeHero, homeMake, homeMore, type HomeFilm } from './data';
-import { finePointer, reducedMotion, saveData } from './effects';
+import { ArrowRight } from 'lucide-react';
+import { business, replyPromise, services, wallAbout, wallCredits, wallDoor, wallFilms, wallFlyers, wallHero, wallSoon, type WallPoster } from './data';
+import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
-import robertBackground from '../assets/robert_background.jpg';
 
-type Fit = React.CSSProperties & { '--fit': number };
-const fit = (n: number): Fit => ({ '--fit': n });
+const ART = '/home/wall/';
+type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
 
-// A word with one letter marked as the way through.
-function Word({ word, target }: { word: string; target?: number }) {
-  if (target === undefined) return <>{word}</>;
+// ── The rolled-up sheet ────────────────────────────────────────────────────
+// The poster cut into strips, each hinged to the one above. Turning every hinge
+// a little rolls the whole sheet up like paper. The back of the paper is the
+// same shape as the front (masked with it) and is lit as it turns.
+const STRIPS = 12;
+const TURN = 23; // degrees per hinge, after the first two strips
+const paperBack = (i: number) => {
+  const a = (Math.max(0, i - 1) * TURN * Math.PI) / 180;
+  const v = Math.min(1, 0.52 + (a > 0.95 ? 0.48 * Math.max(0, Math.sin(a - 0.95)) ** 0.8 : 0));
+  return `rgb(${Math.round(244 * v)} ${Math.round(235 * v)} ${Math.round(214 * v)})`;
+};
+
+function Roll({ src }: { src: string }) {
+  let below: React.ReactNode = null;
+  for (let i = STRIPS - 1; i >= 0; i--) {
+    const at = `0 ${((i / (STRIPS - 1)) * 100).toFixed(3)}%`;
+    const image = `url("${src}")`;
+    below = (
+      <span className="roll-strip" style={{ '--i': i } as Vars}>
+        <span className="roll-front" style={{ backgroundImage: image, backgroundPosition: at }} />
+        <span
+          className="roll-back"
+          style={{
+            background: `linear-gradient(${paperBack(i)}, ${paperBack(i + 1)})`,
+            WebkitMaskImage: image,
+            maskImage: image,
+            WebkitMaskPosition: at,
+            maskPosition: at,
+          }}
+        />
+        {below}
+      </span>
+    );
+  }
   return (
-    <>
-      {word.slice(0, target)}
-      <span data-target>{word[target]}</span>
-      {word.slice(target + 1)}
-    </>
+    <span className="roll" aria-hidden="true">
+      {below}
+    </span>
   );
 }
 
-function Zoom({
-  kind,
-  id,
-  label,
-  spot,
-  height,
-  video,
-  knock,
-  frame,
-  hint,
-  after,
+// ── A poster ───────────────────────────────────────────────────────────────
+// Mouse: it lifts while you're on it, and a click opens the project.
+// Touch: the first tap lifts it, the second opens the project.
+// Keyboard: it lifts on focus, and Enter opens the project.
+type Phase = 'flat' | 'ready' | 'up' | 'down';
+export type Lift = { lift: () => void; drop: () => void };
+let openByTouch: (() => void) | null = null;
+
+function Poster({
+  poster,
+  link,
+  sizes,
+  widths = [912, 480],
+  className = '',
+  eager = false,
+  first = false,
+  handle,
+  onTouched,
 }: {
-  kind: 'hero' | 'chapter';
-  id?: string;
-  label: string;
-  spot: string;
-  height: string;
-  video: React.ReactNode;
-  knock: React.ReactNode;
-  frame: React.ReactNode;
-  hint: string;
-  after: React.ReactNode;
+  poster: WallPoster;
+  link: LinkTo;
+  sizes: string;
+  widths?: [number, number];
+  className?: string;
+  eager?: boolean;
+  first?: boolean; // the biggest picture on the first screen
+  handle?: React.RefObject<Lift | null>;
+  onTouched?: () => void;
 }) {
+  const [phase, setPhase] = React.useState<Phase>('flat');
+  const [src, setSrc] = React.useState('');
+  const root = React.useRef<HTMLElement>(null);
+  const img = React.useRef<HTMLImageElement>(null);
+  const film = React.useRef<HTMLVideoElement>(null);
+  const timer = React.useRef(0);
+  const touch = React.useRef(false);
+  const [big, small] = widths;
+  const file = (w: number) => `${ART}${poster.art}-${w}.webp`;
+  const size = poster.art === 'golden' ? { width: 1092, height: 1592 } : { width: 912, height: 1322 };
+
+  const drop = React.useCallback(() => {
+    window.clearTimeout(timer.current);
+    if (openByTouch === drop) openByTouch = null;
+    film.current?.pause();
+    if (reducedMotion()) {
+      setPhase('flat');
+      return;
+    }
+    setPhase(p => (p === 'flat' || p === 'ready' ? 'flat' : 'down'));
+    timer.current = window.setTimeout(() => setPhase(p => (p === 'down' ? 'flat' : p)), 1150);
+  }, []);
+  const lift = React.useCallback(() => {
+    if (!poster.under) return;
+    window.clearTimeout(timer.current);
+    setSrc(img.current?.currentSrc || img.current?.src || '');
+    if (reducedMotion()) {
+      setPhase('up');
+      return;
+    }
+    // The strips go in first and land exactly over the poster; then they roll.
+    setPhase(p => (p === 'flat' ? 'ready' : 'up'));
+    if (!saveData()) film.current?.play().catch(() => {}); // caught on its way down
+    timer.current = window.setTimeout(() => setPhase('up'), 50);
+  }, [poster.under]);
+  React.useImperativeHandle(handle, () => ({ lift, drop }), [lift, drop]);
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const open = phase !== 'flat';
+  React.useEffect(() => {
+    const v = film.current;
+    if (!open || !v || reducedMotion() || saveData()) return;
+    v.muted = true;
+    v.play().catch(() => {});
+  }, [open]);
+  // A poster lifted by touch comes back down once it's off the screen.
+  React.useEffect(() => {
+    if (phase !== 'up' || !touch.current || !root.current || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) drop();
+    });
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, [phase, drop]);
+
+  const outside = /^https?:/.test(poster.to);
+  const to = outside ? { href: poster.to, target: '_blank', rel: 'noopener', onClick: undefined } : link(poster.to);
   return (
-    <section
-      id={id}
-      className={`zoom zoom-${kind}`}
-      data-zoom={kind}
-      data-spot={spot}
-      aria-label={label}
-      style={{ '--zoom-h': height } as React.CSSProperties}
-    >
-      <div className="zoom-stage">
-        {video}
-        <div className="zoom-frame">
-          <div className="zoom-knock" aria-hidden="true">
-            {knock}
+    <figure ref={root} className={`poster is-${phase} ${className}`} style={{ '--ar': `${size.width} / ${size.height}` } as Vars}>
+      <a
+        {...to}
+        className="poster-sheet"
+        data-cursor={poster.cursor}
+        aria-label={`${poster.title}. ${poster.meta}. ${poster.cta}`}
+        onPointerDown={e => {
+          touch.current = e.pointerType !== 'mouse';
+        }}
+        onPointerEnter={e => {
+          if (e.pointerType !== 'mouse') return;
+          touch.current = false;
+          onTouched?.();
+          lift();
+        }}
+        onPointerLeave={e => {
+          if (e.pointerType === 'mouse') drop();
+        }}
+        onFocus={e => {
+          if (!touch.current && e.currentTarget.matches(':focus-visible')) {
+            onTouched?.();
+            lift();
+          }
+        }}
+        onBlur={() => {
+          if (!touch.current) drop();
+        }}
+        onClick={e => {
+          if (poster.under && touch.current && phase !== 'up') {
+            e.preventDefault();
+            onTouched?.();
+            if (openByTouch !== drop) openByTouch?.();
+            openByTouch = drop;
+            lift();
+            return;
+          }
+          to.onClick?.(e);
+        }}
+      >
+        {open && (
+          <span className="poster-under" aria-hidden="true">
+            {poster.clip ? (
+              <video ref={film} src={`${ART}film-${poster.under}.mp4`} poster={`${ART}film-${poster.under}.webp`} muted loop playsInline preload={reducedMotion() || saveData() ? 'none' : 'auto'} tabIndex={-1} />
+            ) : (
+              <img src={`${ART}under-${poster.under}.webp`} alt="" />
+            )}
+            <span className="poster-shade" />
+            <span className="poster-cta">
+              {poster.cta} <ArrowRight size={17} aria-hidden="true" />
+            </span>
+          </span>
+        )}
+        <img
+          ref={img}
+          className="poster-flat"
+          src={file(small)}
+          srcSet={`${file(small)} ${small}w, ${file(big)} ${big}w`}
+          sizes={sizes}
+          {...size}
+          alt=""
+          loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={first ? 'high' : undefined}
+          decoding={first ? 'sync' : 'async'}
+        />
+        {open && src && !reducedMotion() && <Roll src={src} />}
+      </a>
+      <figcaption aria-hidden="true">
+        <b>{poster.title}</b>
+        {poster.meta}
+      </figcaption>
+    </figure>
+  );
+}
+
+// ── "Now put yours up": the visitor's name on a poster ─────────────────────
+// The name stays in the browser: it's never sent or saved (see the privacy page).
+type Genre = {
+  label: string;
+  face: string;
+  size: number; // button text, px
+  art: string;
+  ink: string[]; // line one, line two
+  small: string; // the small print
+  two: Array<[number, number]>; // two lines: [top, height] as shares of the sheet
+  one: [number, number];
+  stretch: number; // how tall the letters may be pulled
+  width: number;
+  tilt?: number;
+  shadow?: string;
+  front?: boolean; // part of the picture stands in front of the name
+  foot?: React.CSSProperties; // where the small print goes, if not centered
+  scene: string; // what the picture shows, for screen readers
+};
+// The pictures are public-domain museum pieces, not frames from anyone's film
+// (scripts/posters/src/museum/SOURCES.md), printed by scripts/posters/genres.py.
+const GENRES: Genre[] = [
+  { label: 'Drama', face: 'Sprat Condensed', size: 28, art: 'drama', ink: ['#ffdcc4', '#ffdcc4'], small: '#ffdcc4', two: [[0.625, 0.115], [0.755, 0.09]], one: [0.65, 0.19], stretch: 1.9, width: 0.82, scene: 'an old man with wild white hair and a pencil behind his ear' },
+  { label: 'Western', face: 'Savate', size: 24, art: 'western', ink: ['#fff0cf', '#fff0cf'], small: '#fff0cf', two: [[0.06, 0.1], [0.172, 0.088]], one: [0.07, 0.17], stretch: 1.9, width: 0.82, front: true, scene: 'a cowboy on a bucking horse, holding a coffee to go' },
+  { label: 'Monster movie', face: 'Matemasie', size: 23, art: 'monster', ink: ['#ff4a12', '#ff4a12'], small: '#e3ff8a', two: [[0.06, 0.108], [0.177, 0.098]], one: [0.07, 0.19], stretch: 2, width: 0.8, tilt: -4, shadow: '.05em .055em 0 #230b4a', front: true, scene: 'a giant rhinoceros over a small downtown, with a traffic cone on its horn' },
+  { label: 'Dark comedy', face: 'Exile', size: 26, art: 'comedy', ink: ['#160d1c', '#160d1c'], small: '#fff4dc', two: [[0.05, 0.104], [0.161, 0.106]], one: [0.055, 0.205], stretch: 2.7, width: 0.84, front: true, foot: { left: '49.5%', right: '7%', bottom: '5.4%', fontSize: '3.05cqw' }, scene: 'a skeleton waiting at a counter with a sign that says back in 5 minutes' },
+  { label: 'Disaster', face: 'Barrio', size: 27, art: 'disaster', ink: ['#fff3d6', '#fff3d6'], small: '#fff3d6', two: [[0.065, 0.13], [0.205, 0.125]], one: [0.08, 0.2], stretch: 1.9, width: 0.82, foot: { left: '7%', right: '37%' }, scene: 'an erupting volcano behind a wet floor sign' },
+];
+
+// Two lines, as even as they can be.
+const splitName = (name: string) => {
+  const words = name.split(/\s+/);
+  let best = [name];
+  let longest = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+    const n = Math.max(pair[0].length, pair[1].length);
+    if (n < longest) {
+      longest = n;
+      best = pair;
+    }
+  }
+  return best;
+};
+
+// Letter measurements at 1px. "Your Name" in the first typeface is measured
+// ahead of time, so the poster is right before any JavaScript runs.
+type Metrics = { w: number; asc: number; fa: number; fd: number };
+const MEASURED: Record<string, Metrics> = {
+  'Sprat Condensed|Your': { w: 2.366, asc: 0.7, fa: 1.02, fd: 0.33 },
+  'Sprat Condensed|Name': { w: 2.795, asc: 0.7, fa: 1.02, fd: 0.33 },
+};
+let pen: CanvasRenderingContext2D | null = null;
+const measure = (face: string, text: string, live: boolean): Metrics => {
+  if (live) {
+    pen ??= document.createElement('canvas').getContext('2d');
+    if (pen) {
+      pen.font = `100px "${face}"`;
+      const m = pen.measureText(text);
+      return {
+        w: (m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 100 || 1,
+        asc: m.actualBoundingBoxAscent / 100 || 0.7,
+        fa: m.fontBoundingBoxAscent / 100 || 0.8,
+        fd: m.fontBoundingBoxDescent / 100 || 0.2,
+      };
+    }
+  }
+  return MEASURED[`${face}|${text}`] ?? { w: text.length * 0.5, asc: 0.7, fa: 0.8, fd: 0.2 };
+};
+
+// Where each line of the name goes, in cqw (hundredths of the sheet's width).
+const SHEET = (100 * 1322) / 912;
+const setName = (g: Genre, name: string, live: boolean) => {
+  const lines = splitName(name);
+  const slots = lines.length > 1 ? g.two : [g.one];
+  return lines.map((text, i) => {
+    const m = measure(g.face, text, live);
+    const height = SHEET * slots[i][1];
+    const size = Math.min((g.width * 100) / m.w, height / m.asc);
+    const pull = Math.max(1, Math.min(g.stretch, height / (size * m.asc)));
+    const base = size * (0.5 + (m.fa - m.fd) / 2); // the baseline, from the top of the line
+    return { text, size, pull, base, top: SHEET * (slots[i][0] + slots[i][1]) - base, ink: g.ink[i] };
+  });
+};
+
+function YourPoster({ name, setName: onName, link }: { name: string; setName: (v: string) => void; link: LinkTo }) {
+  const [at, setAt] = React.useState(0);
+  const [live, setLive] = React.useState(false); // fonts are in, measure for real
+  const [, again] = React.useReducer((n: number) => n + 1, 0);
+  const box = React.useRef<HTMLDivElement>(null);
+  const g = GENRES[at];
+  const shown = name.trim() || 'Your Name';
+
+  // Bring in the five typefaces as the section gets close.
+  React.useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === 'undefined' || !document.fonts) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        GENRES.forEach(x =>
+          document.fonts.load(`100px "${x.face}"`).then(() => {
+            setLive(true);
+            again();
+          }),
+        );
+      },
+      { rootMargin: '900px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const sheet = (n: string) => ({
+    src: `${ART}${n}-480.webp`,
+    srcSet: `${ART}${n}-480.webp 480w, ${ART}${n}-912.webp 912w`,
+    sizes: '(max-width: 760px) 94vw, 46vw',
+    width: 912,
+    height: 1322,
+    loading: 'lazy' as const,
+  });
+  // Fetch the other pictures once someone reaches for the form, so a change of
+  // genre changes the picture and the name together.
+  const warmed = React.useRef(false);
+  const warm = () => {
+    if (warmed.current || saveData()) return;
+    warmed.current = true;
+    GENRES.forEach(x =>
+      [x.art, ...(x.front ? [`${x.art}-front`] : [])].forEach(n => {
+        const { src, srcSet, sizes } = sheet(`genre-${n}`);
+        Object.assign(new Image(), { sizes, srcset: srcSet, src });
+      }),
+    );
+  };
+  return (
+    <div ref={box} className="yours">
+      <div className="yours-sheet" role="img" aria-label={`A film poster: ${shown}, a ${g.label.toLowerCase()}. It shows ${g.scene}.`}>
+        <img {...sheet(`genre-${g.art}`)} alt="" />
+        {setName(g, shown, live).map((l, i) => (
+          <span
+            key={i}
+            className="yours-line"
+            style={{ top: `${l.top.toFixed(2)}cqw`, color: l.ink, fontFamily: `"${g.face}"`, transform: g.tilt ? `rotate(${g.tilt}deg)` : undefined }}
+          >
+            <span style={{ fontSize: `${l.size.toFixed(2)}cqw`, transform: `scaleY(${l.pull.toFixed(3)})`, transformOrigin: `50% ${l.base.toFixed(2)}cqw`, textShadow: g.shadow }}>
+              {l.text}
+            </span>
+          </span>
+        ))}
+        {g.front && <img {...sheet(`genre-${g.art}-front`)} alt="" />}
+        <span className="yours-small" style={{ color: g.small, ...g.foot }}>
+          <span>
+            <small>with</small> EVERYONE ON YOUR PAYROLL
+          </span>
+          <span>
+            <small>based on</small> YOUR TRUE STORY <small>directed by</small> ROBERT LAZAU
+          </span>
+        </span>
+        <img src={`${ART}creases-456.webp`} alt="" width={456} height={661} loading="lazy" />
+      </div>
+      <div className="yours-side">
+        <h2 id="yours-h" className="painted text-[clamp(72px,8.9vw,146px)]">
+          Now put yours up
+        </h2>
+        <div className="paper yours-slip" onPointerEnter={warm} onFocus={warm}>
+          <label htmlFor="your-name" className="block font-medium">
+            Your business, or just you
+          </label>
+          <input
+            id="your-name"
+            type="text"
+            maxLength={26}
+            value={name}
+            onChange={e => onName(e.target.value)}
+            placeholder="Type it here"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          <div role="group" aria-label="Pick a kind of film" className="flex flex-wrap gap-2.5 mt-6">
+            {GENRES.map((x, i) => (
+              <button key={x.label} type="button" aria-pressed={i === at} onClick={() => setAt(i)} style={{ fontFamily: `"${x.face}"`, fontSize: x.size }}>
+                {x.label}
+              </button>
+            ))}
           </div>
-          {frame}
-          <p className="zoom-hint zoom-fade home-serif" aria-hidden="true">
-            {hint} &darr;
+          <p className="mt-6">
+            Pictures from the Cleveland Museum of Art, the Library of Congress and the Wellcome Collection. Yours would have you in it.{' '}
+            <a {...link('/contact')} className="font-medium underline underline-offset-4">
+              Start yours
+            </a>
           </p>
         </div>
-        <div className="zoom-shade" />
-        <div className="zoom-after">{after}</div>
       </div>
-    </section>
+    </div>
   );
 }
 
-function Chapter({ film, link }: { film: HomeFilm; link: LinkTo }) {
-  const letter = film.word[film.target];
+// ── The credits, set full width ────────────────────────────────────────────
+// Advance widths of League Gothic from space to ~, in thousandths of an em, so
+// every line can be sized to the sheet in CSS with nothing to measure.
+const ADVANCE =
+  '154 177 260 614 306 500 423 151 274 274 331 518 151 217 157 352 354 240 363 352 351 342 342 307 340 342 177 177 517 517 517 343 426 389 364 358 372 327 301 363 380 188 212 375 295 484 395 358 352 358 357 338 332 368 362 512 374 358 316 263 387 263 538 591 500 320 304 299 320 301 234 345 314 161 168 304 161 471 309 299 304 304 237 300 232 309 293 437 301 301 296 336 174 336 603'
+    .split(' ')
+    .map(Number);
+const advance = (text: string) => [...text].reduce((sum, ch) => sum + (ADVANCE[ch.charCodeAt(0) - 32] ?? 360), 0) / 1000;
+const SMALL = 0.5; // the small words are half the size of the big ones
+
+function CreditLine({ parts }: { parts: string[]; key?: React.Key }) {
+  const words = parts.map((text, i) => ({ text, big: i % 2 === 1 })).filter(w => w.text);
+  const fit = words.reduce((sum, w) => sum + advance(w.text) * (w.big ? 1 : SMALL), 0) + advance(' ') * (words.length - 1);
   return (
-    <Zoom
-      kind="chapter"
-      label={film.title}
-      spot={`home-${film.word.split(' ')[0].toLowerCase()}`}
-      height="180vh"
-      video={
-        <video
-          className="zoom-reel"
-          data-src={film.loop}
-          poster={film.poster}
-          muted
-          loop
-          playsInline
-          preload="none"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-      }
-      knock={
-        <span className="zoom-word" style={fit(film.fit)}>
-          <Word word={film.word} target={film.target} />
-        </span>
-      }
-      frame={
-        <>
-          <p className="zoom-kicker zoom-fade home-mono">{film.kicker}</p>
-          <div className="zoom-lede zoom-fade">
-            <p className="zoom-lede-line home-serif">{film.lede}</p>
-          </div>
-        </>
-      }
-      hint={`through the ${letter}`}
-      after={
-        <>
-          <div>
-            <p className="zoom-who home-serif">{film.who}</p>
-            <h2 className="zoom-title">{film.title}</h2>
-            <p className="zoom-text">{film.text}</p>
-          </div>
-          <a {...link(film.to)} className="home-btn" data-cursor={film.cursor}>
-            {film.cta} <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </>
-      }
-    />
+    <span className="credit" style={{ '--fit': fit.toFixed(3) } as Vars}>
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && ' '}
+          {w.big ? w.text : <small>{w.text}</small>}
+        </React.Fragment>
+      ))}
+    </span>
   );
 }
 
-// ── Find the hole in a letter (its counter) to fly through ────────────────
-// Draws the letter on a canvas, floods the outside from the edges, and takes
-// the middle of the largest enclosed white area. Returns its centre in the
-// letter's own box, and its size, in CSS pixels.
-function counterOf(el: HTMLElement) {
-  const cs = getComputedStyle(el);
-  const fs = 300;
-  const canvas = document.createElement('canvas');
-  const g = canvas.getContext('2d', { willReadFrequently: true });
-  if (!g) return null;
-  const font = `700 ${fs}px ${cs.fontFamily}`;
-  g.font = font;
-  const m = g.measureText(el.textContent ?? '');
-  const W = Math.ceil(m.width) + 4;
-  const H = Math.ceil(m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) + 4;
-  canvas.width = W;
-  canvas.height = H;
-  g.font = font;
-  g.fillStyle = '#fff';
-  g.fillRect(0, 0, W, H);
-  g.fillStyle = '#000';
-  g.textBaseline = 'alphabetic';
-  g.fillText(el.textContent ?? '', 0, m.fontBoundingBoxAscent);
-  const d = g.getImageData(0, 0, W, H).data;
-  const ink = new Uint8Array(W * H);
-  for (let i = 0; i < W * H; i++) ink[i] = d[i * 4] < 128 ? 1 : 0;
-  const seen = new Uint8Array(W * H);
-  const flood = (sx: number, sy: number) => {
-    const stack = [sy * W + sx];
-    const pts: number[] = [];
-    while (stack.length) {
-      const k = stack.pop()!;
-      if (seen[k] || ink[k]) continue;
-      seen[k] = 1;
-      pts.push(k);
-      const x = k % W;
-      const y = (k / W) | 0;
-      if (x > 0) stack.push(k - 1);
-      if (x < W - 1) stack.push(k + 1);
-      if (y > 0) stack.push(k - W);
-      if (y < H - 1) stack.push(k + W);
-    }
-    return pts;
-  };
-  for (let x = 0; x < W; x++) {
-    flood(x, 0);
-    flood(x, H - 1);
-  }
-  for (let y = 0; y < H; y++) {
-    flood(0, y);
-    flood(W - 1, y);
-  }
-  let best: number[] = [];
-  for (let i = 0; i < W * H; i++) {
-    if (!seen[i] && !ink[i]) {
-      const pts = flood(i % W, (i / W) | 0);
-      if (pts.length > best.length) best = pts;
-    }
-  }
-  if (!best.length) return null;
-  let sx = 0;
-  let sy = 0;
-  for (const k of best) {
-    sx += k % W;
-    sy += (k / W) | 0;
-  }
-  const r = parseFloat(cs.fontSize) / fs;
-  return { x: (sx / best.length) * r, y: (sy / best.length) * r, size: Math.sqrt(best.length) * r };
+function Credits({ name }: { name: string }) {
+  const typed = name.trim();
+  const fill = (lines: string[][], blank: string) =>
+    lines.map(l => l.map(t => t.replace('{name}', (typed || blank).toUpperCase()).replace('{self}', typed ? 'ITSELF' : 'YOURSELF')));
+  const wide = fill(wallCredits.wide, 'Your name');
+  return (
+    <div className="paper credits">
+      <p className="sr-only">{wide.map(l => l.filter(Boolean).join(' ')).join('. ')}.</p>
+      <div className="credits-wide" aria-hidden="true">
+        {wide.map((l, i) => (
+          <CreditLine key={i} parts={l} />
+        ))}
+      </div>
+      <div className="credits-narrow" aria-hidden="true">
+        {fill(wallCredits.narrow, 'Your name').map((l, i) => (
+          <CreditLine key={i} parts={l} />
+        ))}
+      </div>
+    </div>
+  );
 }
 
-// ── Scroll: fly through the letter, then bring up the words ───────────────
-function useThroughTheO(root: React.RefObject<HTMLDivElement | null>) {
-  React.useEffect(() => {
-    const host = root.current;
-    if (!host) return;
-    const motionOk = window.matchMedia('(prefers-reduced-motion: no-preference)');
-    const zooms = [...host.querySelectorAll<HTMLElement>('[data-zoom]')].map(sec => ({
-      sec,
-      hero: sec.dataset.zoom === 'hero',
-      knock: sec.querySelector<HTMLElement>('.zoom-knock')!,
-      target: sec.querySelector<HTMLElement>('[data-target]')!,
-      fades: [...sec.querySelectorAll<HTMLElement>('.zoom-fade')],
-      after: sec.querySelector<HTMLElement>('.zoom-after')!,
-      shade: sec.querySelector<HTMLElement>('.zoom-shade')!,
-      maxScale: 40,
-      shown: 0,
-    }));
-    type Z = (typeof zooms)[number];
-    let frame = 0;
-    let live = false;
-    // A mouse wheel moves in steps; ease toward each step so the zoom glides.
-    // Touch scrolling is already smooth, so phones follow the finger directly.
-    const glide = finePointer();
-    let last = 0;
-
-    const clear = () => {
-      for (const z of zooms) {
-        for (const el of [z.knock, z.after, z.shade, ...z.fades]) {
-          el.style.transform = '';
-          el.style.opacity = '';
-        }
-      }
-    };
-
-    // How far through its section the page is scrolled, 0 to 1.
-    const progress = (z: Z) => {
-      const travel = z.sec.offsetHeight - window.innerHeight;
-      // A screen taller than the section (or a crawler's tall window): show the finished state.
-      return travel > 0 ? Math.min(1, Math.max(0, -z.sec.getBoundingClientRect().top / travel)) : 1;
-    };
-    const draw = (z: Z, p: number) => {
-      const start = z.hero ? 0.06 : 0.1;
-      const len = z.hero ? 0.6 : 0.56;
-      const q = p < start ? 0 : Math.min(1, (p - start) / len);
-      // Zoom at an even rate (equal scroll = equal zoom), easing in and out of the letter.
-      const e = q * q * (3 - 2 * q);
-      z.knock.style.transform = `scale(${Math.pow(z.maxScale + 1, e)})`;
-      z.knock.style.opacity = q >= 0.999 ? '0' : '1';
-      const fade = String(Math.max(0, 1 - q * 3));
-      for (const el of z.fades) el.style.opacity = fade;
-      const a = Math.max(0, Math.min(1, (p - (start + len * 0.95)) / 0.14));
-      z.after.style.opacity = String(a);
-      z.after.style.transform = `translateY(${(1 - a) * 24}px)`;
-      z.shade.style.opacity = String(a);
-    };
-    const snap = () => {
-      for (const z of zooms) draw(z, (z.shown = progress(z)));
-    };
-    const update = (now: number) => {
-      frame = 0;
-      const dt = last ? Math.min(50, now - last) : 16;
-      let moving = false;
-      for (const z of zooms) {
-        const p = progress(z);
-        // Big jumps (a link to #work, the keyboard's End key) land straight away.
-        if (!glide || Math.abs(p - z.shown) > 0.35) z.shown = p;
-        else {
-          z.shown += (p - z.shown) * (1 - Math.exp(-dt / 90));
-          if (Math.abs(p - z.shown) < 0.0004) z.shown = p;
-          else moving = true;
-        }
-        draw(z, z.shown);
-      }
-      last = moving ? now : 0;
-      if (moving) frame = requestAnimationFrame(update);
-    };
-    const onScroll = () => {
-      if (live && !frame) frame = requestAnimationFrame(update);
-    };
-
-    // Aim each zoom at the middle of its letter's hole.
-    const aim = () => {
-      live = motionOk.matches;
-      if (!live) {
-        clear();
-        return;
-      }
-      for (const z of zooms) {
-        z.knock.style.transform = 'none';
-        const kr = z.knock.getBoundingClientRect();
-        const tr = z.target.getBoundingClientRect();
-        const c = counterOf(z.target) ?? { x: tr.width / 2, y: tr.height / 2, size: tr.width / 3 };
-        z.knock.style.transformOrigin = `${tr.left - kr.left + c.x}px ${tr.top - kr.top + c.y}px`;
-        z.maxScale = (Math.hypot(window.innerWidth, window.innerHeight) / Math.max(8, c.size)) * 1.9;
-      }
-      snap();
-    };
-
-    let resizeTimer = 0;
-    const onResize = () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(aim, 150);
-    };
-    let cancelled = false;
-    document.fonts.ready.then(() => {
-      if (!cancelled) aim();
-    });
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
-    motionOk.addEventListener('change', aim);
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      window.clearTimeout(resizeTimer);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
-      motionOk.removeEventListener('change', aim);
-      clear();
-    };
-  }, [root]);
-}
-
-// ── Videos: play only near the screen; never with reduce motion or Save-Data ──
-function useFilms(root: React.RefObject<HTMLDivElement | null>) {
-  React.useEffect(() => {
-    const host = root.current;
-    if (!host || typeof IntersectionObserver === 'undefined') return;
-    const videos = [...host.querySelectorAll<HTMLVideoElement>('video.zoom-reel, video.make-film')];
-    const still = () => reducedMotion() || saveData();
-    const io = new IntersectionObserver(
-      entries => {
-        for (const e of entries) {
-          const v = e.target as HTMLVideoElement;
-          if (e.isIntersecting && !still()) {
-            v.muted = true;
-            if (v.dataset.src && !v.getAttribute('src')) v.src = v.dataset.src;
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        }
-      },
-      { rootMargin: '300px 0px' },
-    );
-    videos.forEach(v => io.observe(v));
-    return () => io.disconnect();
-  }, [root]);
-}
-
-// ── The hero caption names the film on screen ─────────────────────────────
-function useHeroCaption(video: React.RefObject<HTMLVideoElement | null>, caption: React.RefObject<HTMLSpanElement | null>) {
-  React.useEffect(() => {
-    const v = video.current;
-    const out = caption.current;
-    if (!v || !out) return;
-    let frame = 0;
-    let shown = '';
-    const tick = () => {
-      const f = Math.floor(v.currentTime * 24);
-      let name = homeHero.cuts[0][1];
-      for (const [start, film] of homeHero.cuts) if (f >= start) name = film;
-      if (name !== shown) out.textContent = shown = name;
-      frame = v.paused ? 0 : requestAnimationFrame(tick);
-    };
-    const run = () => {
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-    v.addEventListener('playing', run);
-    v.addEventListener('seeked', run);
-    if (!v.paused) run();
-    return () => {
-      cancelAnimationFrame(frame);
-      v.removeEventListener('playing', run);
-      v.removeEventListener('seeked', run);
-    };
-  }, [video, caption]);
-}
-
-// ── More work: a clip or photo follows the mouse over each row ─────────────
-function useMoreWorkPeek(list: React.RefObject<HTMLUListElement | null>, peek: React.RefObject<HTMLDivElement | null>) {
-  React.useEffect(() => {
-    const rows = list.current;
-    const box = peek.current;
-    const inner = box?.firstElementChild as HTMLElement | null;
-    if (!rows || !box || !inner || !finePointer()) return;
-    const show = (src: string) => {
-      inner.replaceChildren();
-      if (/\.mp4$/.test(src) && !reducedMotion() && !saveData()) {
-        const v = document.createElement('video');
-        Object.assign(v, { src, muted: true, loop: true, playsInline: true, autoplay: true });
-        inner.append(v);
-      } else if (!/\.mp4$/.test(src)) {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = '';
-        inner.append(img);
-      } else {
-        return;
-      }
-      inner.classList.add('on');
-    };
-    const hide = () => {
-      inner.classList.remove('on');
-      inner.querySelector('video')?.pause();
-    };
-    const move = (e: PointerEvent) => {
-      box.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-    };
-    const enter = (e: Event) => {
-      const a = (e.currentTarget as HTMLElement).dataset.peek;
-      if (a) show(a);
-    };
-    const anchors = [...rows.querySelectorAll<HTMLAnchorElement>('a[data-peek]')];
-    anchors.forEach(a => {
-      a.addEventListener('pointerenter', enter);
-      a.addEventListener('pointerleave', hide);
-    });
-    rows.addEventListener('pointermove', move, { passive: true });
-    return () => {
-      anchors.forEach(a => {
-        a.removeEventListener('pointerenter', enter);
-        a.removeEventListener('pointerleave', hide);
-      });
-      rows.removeEventListener('pointermove', move);
-      hide();
-    };
-  }, [list, peek]);
-}
-
-// ── LET'S MAKE ___: the last word changes once a second while it's on screen ──
-// The page is built with the first word only; the others join after load, and
-// never with reduce motion. Screen readers get one sentence with every word.
-function useCloseWords(slot: React.RefObject<HTMLSpanElement | null>, count: number) {
-  const [cycling, setCycling] = React.useState(false);
-  const [at, setAt] = React.useState(0);
-  React.useEffect(() => {
-    const el = slot.current;
-    if (!el || count < 2 || reducedMotion() || typeof IntersectionObserver === 'undefined') return;
-    setCycling(true);
-    let timer = 0;
-    let seen = false;
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = 0;
-    };
-    const start = () => {
-      if (!timer && seen && !document.hidden) timer = window.setInterval(() => setAt(i => (i + 1) % count), 1000);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (seen) start();
-      else stop();
-    });
-    io.observe(el);
-    const visibility = () => (document.hidden ? stop() : start());
-    document.addEventListener('visibilitychange', visibility);
-    return () => {
-      io.disconnect();
-      stop();
-      document.removeEventListener('visibilitychange', visibility);
-    };
-  }, [slot, count]);
-  return { cycling, at };
+// ── Website prices as tear-off flyers ──────────────────────────────────────
+const PAPERS = ['#ffe45c', '#fff6e2', '#ff9fc0'];
+function Flyers({ link }: { link: LinkTo }) {
+  const packages = services.find(s => s.slug === 'web-design')?.packages ?? [];
+  const tab = business.phone.replace(/[()]/g, '');
+  return (
+    <ul className="flyers">
+      {packages.map((pk, i) => {
+        const f = wallFlyers[pk.name];
+        if (!f) return null;
+        return (
+          <li key={pk.name} className="paper flyer" style={{ '--paper': PAPERS[i % PAPERS.length] } as Vars}>
+            <a {...link('/services/web-design#packages')} className="flyer-body" data-cursor="View">
+              <img src={f.site} alt={f.alt} loading="lazy" style={{ objectPosition: f.pos }} />
+              <span className="flyer-price">${pk.price.toLocaleString('en-US')}</span>
+              <span className="flyer-name">{pk.name}</span>
+              <span className="block mt-2.5">{f.line}</span>
+            </a>
+            {/* One real phone link per flyer; the other tabs are for show, and still dial. */}
+            <span className="flyer-tabs">
+              {Array.from({ length: 7 }, (_, n) =>
+                f.torn.includes(n) ? (
+                  <i key={n} />
+                ) : (
+                  <a
+                    key={n}
+                    href={business.phoneHref}
+                    {...(n === 3 ? { 'aria-label': `Call ${business.phone} about the ${pk.name} website` } : { tabIndex: -1, 'aria-hidden': true })}
+                  >
+                    <span>{tab}</span>
+                  </a>
+                ),
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 export function HomePage({ link, children }: { link: LinkTo; children?: React.ReactNode }) {
-  const root = React.useRef<HTMLDivElement>(null);
-  const heroVideo = React.useRef<HTMLVideoElement>(null);
-  const heroCaption = React.useRef<HTMLSpanElement>(null);
-  const moreList = React.useRef<HTMLUListElement>(null);
-  const peek = React.useRef<HTMLDivElement>(null);
-  const closeSlot = React.useRef<HTMLSpanElement>(null);
-  useThroughTheO(root);
-  useFilms(root);
-  useHeroCaption(heroVideo, heroCaption);
-  useMoreWorkPeek(moreList, peek);
-  const close = useCloseWords(closeSlot, homeMake.close.words.length);
-  // "film, art, ads, photos, reels, websites and stories."
-  const closeWords = homeMake.close.words.map(w => w.replace('.', '').toLowerCase());
-  const closeSentence = `${closeWords.slice(0, -1).join(', ')} and ${closeWords[closeWords.length - 1]}.`;
+  const [name, setName] = React.useState('');
+  const golden = React.useRef<Lift | null>(null);
+  const touched = React.useRef(false);
+  const timer = React.useRef(0);
+  const onTouched = React.useCallback(() => {
+    touched.current = true;
+    window.clearTimeout(timer.current);
+  }, []);
+  // Another poster was picked: the middle one comes down if it was showing off.
+  const onOther = React.useCallback(() => {
+    onTouched();
+    golden.current?.drop();
+  }, [onTouched]);
+  const show = React.useCallback(() => {
+    golden.current?.lift();
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => golden.current?.drop(), 3600);
+  }, []);
+  // Once per visit, the middle poster lifts by itself to show how it works.
+  React.useEffect(() => {
+    if (reducedMotion() || saveData()) return;
+    const wait = document.documentElement.classList.contains('intro-seen') ? 1600 : 3000;
+    timer.current = window.setTimeout(() => {
+      if (!touched.current && window.scrollY < 200) show();
+    }, wait);
+    return () => window.clearTimeout(timer.current);
+  }, [show]);
 
-  const external = (to: string) => /^https?:/.test(to);
-  const go = (to: string) => (external(to) ? { href: to, target: '_blank', rel: 'noopener' } : link(to));
-
+  const half = '(max-width: 760px) 48vw, ';
   return (
-    <div ref={root} className="home">
-      {/* Hero: the reel inside GOLDEN BOY; scroll flies through the O */}
-      <Zoom
-        kind="hero"
-        label="Golden Boy Productions"
-        spot="hero"
-        height="285vh"
-        video={
-          <video
-            ref={heroVideo}
-            className="zoom-reel"
-            poster={homeHero.poster}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden="true"
-            tabIndex={-1}
-          >
-            <source src={homeHero.loop} type="video/mp4" media="(orientation: landscape)" />
-            <source src={homeHero.loopPortrait} type="video/mp4" />
-          </video>
-        }
-        knock={homeHero.word.map((w, i) => (
-          <span key={w} className="zoom-word" style={fit(homeHero.fit)}>
-            <Word word={w} target={i === 0 ? homeHero.target : undefined} />
-          </span>
-        ))}
-        frame={
-          <>
-            <img className="zoom-face zoom-fade" src={robertBackground} alt="" width={1008} height={1024} fetchPriority="high" />
-            <div className="zoom-lede zoom-fade">
-              <h1 className="zoom-lede-line home-serif">
-                Robert Lazau makes films, photos and websites for the people who run Portland.
-              </h1>
-              <p className="zoom-cap home-mono">
-                In the letters: <span ref={heroCaption}>{homeHero.cuts[0][1]}</span>
-              </p>
-            </div>
-          </>
-        }
-        hint="scroll to go through the O"
-        after={
-          <>
-            <div>
-              <p className="zoom-who home-serif">A Golden Boy production.</p>
-              <p className="zoom-title">Films, photos and websites for the people who run Portland.</p>
-              <p className="zoom-meta home-mono">{homeHero.films.join(' / ')}</p>
-            </div>
-            <a href="#work" className="home-btn">
-              See the work <ArrowDown size={16} aria-hidden="true" />
+    <div className="wall">
+      <section className="wall-hero" data-spot="hero" aria-label="Golden Boy Productions">
+        <h1 className="snipe">Robert Lazau makes films, photos and websites for the people who run Portland.</h1>
+        <Poster poster={wallHero.golden} link={link} className="hero-main" widths={[1092, 640]} sizes="(max-width: 760px) 98vw, 40vw" eager first handle={golden} onTouched={onTouched} />
+        <Poster poster={wallHero.strain} link={link} className="hero-left" sizes={`${half}30vw`} eager onTouched={onOther} />
+        <Poster poster={wallHero.jerry} link={link} className="hero-right" sizes={`${half}30vw`} eager onTouched={onOther} />
+        <button type="button" className="sticker" onClick={() => { onTouched(); show(); }}>
+          Lift a poster
+        </button>
+      </section>
+
+      <section id="about" className="wall-sec wall-lead" data-spot="home-about" aria-labelledby="lead-h">
+        <h2 id="lead-h" className="painted text-[clamp(54px,12.4vw,196px)]">
+          Your name <br />
+          above the title
+        </h2>
+        <div className="lead-text">
+          <p>{wallAbout}</p>
+          <p className="flex flex-wrap items-center gap-x-7 gap-y-4 mt-6">
+            <a href="#yours" className="wall-btn">
+              Put your poster up
             </a>
-          </>
-        }
-      />
-
-      <h2 id="work" className="home-rule home-mono scroll-mt-4">
-        The work / {String(homeFilms.length).padStart(2, '0')} films
-      </h2>
-      {homeFilms.map(film => (
-        <React.Fragment key={film.word}>
-          <Chapter film={film} link={link} />
-        </React.Fragment>
-      ))}
-
-      <section aria-labelledby="more-work" data-spot="home-more-work">
-        <h2 id="more-work" className="home-rule home-mono">
-          More work
-        </h2>
-        <ul ref={moreList} className="home-index">
-          {homeMore.map((m, i) => (
-            <li key={m.title}>
-              <a {...go(m.to)} data-peek={m.peek} data-cursor={m.cursor}>
-                <span className="home-mono text-aluminum">{String(homeFilms.length + i + 1).padStart(2, '0')}</span>
-                <span className="home-index-t">{m.title}</span>
-                <span className="home-index-m home-mono">{m.meta}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div ref={peek} className="home-peek" aria-hidden="true">
-          <div className="home-peek-in" />
+            <a {...link('/about')} className="wall-link">
+              More about Robert
+            </a>
+          </p>
         </div>
       </section>
 
-      <section aria-labelledby="make" data-spot="home-make">
-        <h2 id="make" className="home-rule home-mono">
-          What I make
+      <section id="work" className="wall-sec wall-films" data-spot="home-work" aria-labelledby="work-h">
+        <h2 id="work-h" className="sr-only">
+          The work
         </h2>
-        <div className="home-make">
-          <div className="make-item">
-            <div className="make-word">
-              <div className="make-media">
-                <video
-                  className="make-film"
-                  data-src={homeMake.films.loop}
-                  poster={homeMake.films.poster}
-                  muted
-                  loop
-                  playsInline
-                  preload="none"
-                  aria-hidden="true"
-                  tabIndex={-1}
-                />
-              </div>
-              <span className="make-k" style={fit(homeMake.films.fit)} aria-hidden="true">
-                FILMS
-              </span>
-            </div>
-            <p className="make-note">
-              <span className="home-serif">{homeMake.films.note}</span>
-              <a {...link(homeMake.films.to)} className="home-mono">
-                01 / Films <span aria-hidden="true">&rarr;</span>
-              </a>
-            </p>
-          </div>
-          <div className="make-item">
-            <div className="make-word">
-              <div className="make-media make-photos">
-                {homeMake.photos.images.map(img => (
-                  <img key={img.src} src={img.src} alt={img.alt} loading="lazy" style={{ objectPosition: img.pos }} />
-                ))}
-              </div>
-              <span className="make-k" style={fit(homeMake.photos.fit)} aria-hidden="true">
-                PHOTOS
-              </span>
-            </div>
-            <p className="make-note">
-              <span className="home-serif">{homeMake.photos.note}</span>
-              <a {...link(homeMake.photos.to)} className="home-mono">
-                02 / Photos <span aria-hidden="true">&rarr;</span>
-              </a>
-            </p>
-          </div>
-          <div className="make-item">
-            <div className="make-word">
-              <div className="make-media">
-                <div className="make-strip">
-                  {homeMake.websites.images.map(img => (
-                    <img key={img.src} src={img.src} alt={img.alt} loading="lazy" />
-                  ))}
-                </div>
-              </div>
-              <span className="make-k" style={fit(homeMake.websites.fit)} aria-hidden="true">
-                WEBSITES
-              </span>
-            </div>
-            <p className="make-note">
-              <span className="home-serif">{homeMake.websites.note}</span>
-              <a {...link(homeMake.websites.to)} className="home-mono">
-                03 / Websites <span aria-hidden="true">&rarr;</span>
-              </a>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="about" className="home-about" aria-label="About Robert" data-spot="home-about">
-        <img src={robertBackground} alt="Robert Lazau in profile" width={1008} height={1024} loading="lazy" />
-        <div className="max-w-[34ch]">
-          <p className="home-about-quote home-serif">{biography.quote}</p>
-          <p className="mt-5 text-lg leading-relaxed text-overcast">{homeAbout}</p>
-          <p className="home-mono text-aluminum mt-6">Robert Lazau / Director &amp; Producer / Portland, OR</p>
-          <a {...link('/about')} className="home-mono inline-flex items-center gap-2 mt-6 text-sun hover:text-overcast transition-colors">
-            More about Robert <ArrowRight size={13} aria-hidden="true" />
+        {wallFilms.map(p => (
+          <React.Fragment key={p.art}>
+            <Poster poster={p} link={link} className={`film-${p.art}`} sizes={p.art === 'hayes' ? '(max-width: 760px) 96vw, 44vw' : `${half}40vw`} />
+          </React.Fragment>
+        ))}
+        <p className="films-more">
+          <a {...link('/work')} className="wall-link">
+            See all the work
           </a>
+          <a {...link('/services/video-production')} className="wall-link">
+            Video production
+          </a>
+        </p>
+      </section>
+
+      <section id="coming-soon" className="wall-sec wall-gap wall-soon" data-spot="home-soon" aria-labelledby="soon-h">
+        <div className="soon-side">
+          <h2 id="soon-h" className="painted text-[clamp(84px,12.6vw,196px)]">
+            Coming <br />
+            soon
+          </h2>
+          {wallSoon.map(({ art, title, about, to, ask }) => (
+            <div key={art} className="soon-note">
+              <h3>{title}</h3>
+              <p>{about}</p>
+              <a {...link(to)} className="wall-link">
+                {ask}
+              </a>
+            </div>
+          ))}
         </div>
+        <div className="soon-posters">
+          {wallSoon.map(p => (
+            <React.Fragment key={p.art}>
+              <Poster poster={p} link={link} sizes="(max-width: 760px) 96vw, 46vw" />
+            </React.Fragment>
+          ))}
+        </div>
+      </section>
+
+      <section id="yours" className="wall-sec wall-gap" data-spot="home-yours" aria-labelledby="yours-h">
+        <YourPoster name={name} setName={setName} link={link} />
+      </section>
+
+      <section id="photos" className="wall-sec wall-gap wall-photos" data-spot="home-photos" aria-labelledby="photos-h">
+        <Poster poster={wallDoor} link={link} className="photo-door" sizes="(max-width: 760px) 96vw, 42vw" />
+        <div className="photo-side">
+          <h2 id="photos-h" className="painted text-[clamp(84px,14vw,216px)]">
+            Photos
+          </h2>
+          <p>
+            One cabinet door at Royal Brand Woodworking, followed from the first cut to the finish. Photos by Grant Pauli. Book photos with a film day, or
+            on their own.
+          </p>
+          <img src={`${ART}print-saw-640.webp`} srcSet={`${ART}print-saw-640.webp 640w, ${ART}print-saw-1232.webp 1232w`} sizes="(max-width: 760px) 100vw, 58vw" width={1232} height={852} alt="A hand guides a board past a saw blade at Royal Brand Woodworking" loading="lazy" />
+        </div>
+      </section>
+
+      <section id="websites" className="wall-sec wall-gap" data-spot="home-websites" aria-labelledby="sites-h">
+        <div className="sites-top">
+          <h2 id="sites-h" className="painted text-[clamp(72px,12.4vw,190px)]">
+            Websites
+          </h2>
+          <p>
+            Where the film plays after opening night. Robert has built sites for Royal Brand Woodworking, Tow Guys, Pasture &amp; Paw and Kyree Films. Take a
+            number.
+          </p>
+        </div>
+        <Flyers link={link} />
+      </section>
+
+      <section className="wall-sec wall-gap" aria-label="The credits, starring you">
+        <Credits name={name} />
       </section>
 
       {children}
 
-      <section id="contact-cta" className="home-close" aria-label="Start a project" data-spot="home-close">
-        <div className="make-word">
-          <div className="make-media">
-            <video
-              className="make-film"
-              data-src={homeMake.close.loop}
-              poster={homeMake.close.poster}
-              muted
-              loop
-              playsInline
-              preload="none"
-              aria-hidden="true"
-              tabIndex={-1}
-            />
-          </div>
-          <span className="sr-only">Let&rsquo;s make {closeSentence}</span>
-          <span className="make-k" style={fit(homeMake.close.fit)} aria-hidden="true">
-            LET&rsquo;S MAKE{' '}
-            <span ref={closeSlot} className={`close-slot${close.cycling ? ' is-cycling' : ''}`}>
-              {homeMake.close.words.map((w, i) =>
-                i === 0 || close.cycling ? (
-                  <span key={w} className={`close-w${i === close.at ? ' on' : ''}`}>
-                    {w}
-                  </span>
-                ) : null,
-              )}
-            </span>
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-3.5 mt-7">
-          <a href={business.phoneHref} className="home-close-phone">
-            <span className="sr-only">Call </span>
-            {business.phone}
-          </a>
-          <a {...link('/contact')} className="home-btn">
-            Start a project <ArrowRight size={16} aria-hidden="true" />
-          </a>
-          <a {...link('/work')} className="home-btn home-btn-ghost">
-            See all work
+      <section id="contact-cta" className="wall-sec wall-gap wall-close" data-spot="home-close" aria-label="Start a project">
+        <a href={business.phoneHref} className="wall-phone" aria-label={`Call ${business.phone}`}>
+          <span className="painted">{business.phone.replace(/[()]/g, '')}</span>
+        </a>
+        <div className="close-row">
+          <p>
+            {replyPromise} Then a 15-minute call, and a written plan and price.
+          </p>
+          <a {...link('/contact')} className="wall-btn">
+            Start a project
           </a>
         </div>
       </section>

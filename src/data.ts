@@ -991,123 +991,92 @@ export const sunStar = {
   ],
 };
 
-// ── The homepage, "Through the O" (src/home.tsx) ───────────────────────────
-// Each film plays inside its own name, and scrolling flies the camera through
-// one letter: `target` is the index in `word` of a letter with a hole in it
-// (A, D, O, P). `fit` is the word's width at a 1px font size in Golden Boy
-// Gothic Expanded, measured once, so CSS can size it to the screen with no
-// JavaScript; re-measure it if the word changes. Loops and posters live in
-// public/home. Lines come from the project text or from Robert, nothing made up.
-export type HomeFilm = {
-  word: string;
-  target: number;
-  fit: number;
-  loop: string;
-  poster: string;
-  kicker: string;
-  lede: string;
-  who: string;
+// ── The homepage, "The wall" (src/home.tsx) ────────────────────────────────
+// Every job is a film poster pasted on a fence. Lifting one shows the film under
+// it, and a click opens the project. Posters are printed by scripts/posters into
+// public/home/wall as <art>-<width>.webp; the clip or photo under each is
+// film-<under>.mp4 + .webp, or under-<under>.webp. Titles and facts come from
+// finishedProjects and clientNames, nothing made up.
+export type WallPoster = {
+  art: string;
+  under?: string; // left out: the poster stays pasted down and is just a link
+  clip: boolean; // a film under the poster, or a photo
   title: string;
-  text: string;
-  cta: string;
+  meta: string;
+  cta: string; // shows once the poster is lifted
   to: string;
-  cursor?: string;
+  cursor: string; // the word in the custom cursor
 };
 
-export const homeHero = {
-  word: ['GOLDEN', 'BOY'],
-  target: 1,
-  fit: 4.96,
-  loop: '/home/hero.mp4',
-  loopPortrait: '/home/hero-portrait.mp4',
-  poster: '/home/hero.webp',
-  // The reel is cut from these films; the caption names the one on screen.
-  // [first frame at 24 fps, film]
-  cuts: [
-    [0, 'Matman Trucking'], [28, 'Hayes Hustle'], [62, 'Armadas Exterior'], [77, 'EMOPI'],
-    [106, 'Matman Trucking'], [117, 'Strain'], [144, 'Hayes Hustle'], [174, 'Matman Trucking'],
-    [201, 'Armadas Exterior'], [223, 'City of Fairview'], [234, 'EMOPI'], [262, 'Matman Trucking'],
-    [284, 'Strain'], [307, 'Armadas Exterior'], [341, 'Hayes Hustle'], [366, 'EMOPI'],
-    [396, 'Matman Trucking'], [421, 'Armadas Exterior'], [449, 'EMOPI'], [479, 'Matman Trucking'],
-    [496, 'Strain'],
-  ] as Array<[number, string]>,
-  films: ['Matman Trucking', 'EMOPI', 'Armadas Exterior', 'Hayes Hustle', 'Strain', 'City of Fairview'],
+export const wallHero: Record<'golden' | 'strain' | 'jerry', WallPoster> = {
+  golden: { art: 'golden', under: 'reel', clip: true, title: 'Golden Boy', meta: 'Films, photos and websites by Robert Lazau', cta: 'See all the work', to: '/work', cursor: 'Watch' },
+  strain: { art: 'strain', under: 'strain', clip: true, title: 'Strain', meta: 'Short film, made in 48 hours, 2026', cta: 'Watch the film', to: '/work/strain', cursor: 'Watch' },
+  // No project page yet, so this one goes to Contact.
+  jerry: { art: 'jerry', under: 'jerry', clip: true, title: 'Cousin Jerry vs. the gutter', meta: 'Commercial, Armadas Exterior', cta: 'Get a commercial', to: '/contact', cursor: 'Watch' },
 };
 
-// Two films to fly through: Matman and Armadas (Robert, Nov 18: more makes the
-// scroll too long, so Hayes Hustle moved down to More work). The rest is in homeMore.
-export const homeFilms: HomeFilm[] = [
-  {
-    word: 'MATMAN', target: 1, fit: 5.61,
-    loop: '/home/matman.mp4', poster: '/home/matman.webp',
-    kicker: '01 / Commercial film + photo / Gresham, OR / 2026',
-    lede: "Oregon's first natural gas garbage transfer trucks, on film.",
-    who: 'A Golden Boy production.',
-    title: 'Matman Trucking, Gresham, 2026.',
-    text: "A website film and photo set for Matman Trucking, which runs Oregon's first natural gas garbage transfer trucks. Photo and video shot together in Gresham.",
-    cta: 'Watch the film', to: '/work/matman-trucking', cursor: 'Watch',
-  },
-  {
-    word: 'ARMADAS', target: 4, fit: 6.23,
-    loop: '/home/armadas.mp4', poster: '/home/armadas.webp',
-    kicker: '02 / Commercial / Armadas Exterior',
-    lede: 'Cousin Jerry versus the gutter.',
-    who: 'A Golden Boy production.',
-    title: 'Armadas Exterior.',
-    text: 'A short commercial for Armadas Exterior. Cousin Jerry fumbles the tools, and the gutter wins.',
-    cta: 'Start a project', to: '/contact',
-  },
+export const wallFilms: WallPoster[] = [
+  { art: 'hayes', under: 'hayes', clip: true, title: 'Hayes Hustle', meta: 'Nonprofit spotlight, 2025', cta: 'Watch the film', to: '/work/hayes-hustle', cursor: 'Watch' },
+  { art: 'emopi', under: 'emopi', clip: true, title: 'EMOPI', meta: 'Community profile, Gresham, 2025', cta: 'Watch the film', to: '/work/emopi', cursor: 'Watch' },
+  { art: 'val', under: 'val', clip: true, title: 'Valentines Model Mash', meta: 'Event visual, 2026', cta: 'Watch the film', to: '/work/valentines-model-mash', cursor: 'Watch' },
+  { art: 'dis', under: 'dis', clip: true, title: 'Disaster Preparedness', meta: 'Public service film, City of Fairview, 2025', cta: 'Watch the film', to: '/work/disaster-preparedness', cursor: 'Watch' },
+  { art: 'hive', under: 'hive', clip: false, title: 'Hive Recovery Collective', meta: 'Website film, Gresham, 2025', cta: 'See the project', to: '/work/hive-recovery', cursor: 'View' },
 ];
 
-// "More work": a row each, with a clip or photo that follows the mouse.
-export const homeMore = [
-  { title: 'Hayes Hustle', meta: 'Nonprofit spotlight / 2025', to: '/work/hayes-hustle', peek: '/work/clips/hayes-hustle.mp4', cursor: 'Watch' },
-  { title: 'Strain', meta: 'Short film / 48 Hour Film Project / 2026', to: '/work/strain', peek: '/work/clips/strain.mp4', cursor: 'Watch' },
-  { title: 'EMOPI', meta: 'Community profile / Gresham, OR / 2025', to: '/work/emopi', peek: '/home/emopi-peek.mp4', cursor: 'Watch' },
-  { title: 'City of Fairview', meta: 'Disaster preparedness PSA / Fairview, OR / 2025', to: '/work/disaster-preparedness', peek: '/home/fairview.mp4', cursor: 'Watch' },
-  { title: 'Royal Brand Woodworking', meta: 'Photo shoot + website / Portland, OR / 2026', to: 'https://www.royalbrandwoodworking.com', peek: '/work/royal-brand-shoot.webp', cursor: 'View' },
-  { title: 'Refined Kollective', meta: 'Fashion visual / 2025', to: '/work/refined-kollective', peek: '/projects/refined-kollective.webp', cursor: 'Watch' },
+// Coming soon: jobs that aren't out yet. Add one here and its poster and note
+// show up by themselves. Only projects Robert has said can be announced.
+export const wallSoon: Array<WallPoster & { about: string; ask: string }> = [
+  {
+    art: 'portland', clip: false, title: 'The People Who Run Portland', meta: 'Documentary, 2027', cta: 'Ask about it', to: '/contact', cursor: 'Ask',
+    about: 'A documentary about the people who keep Portland running and get taken for granted.',
+    ask: 'Ask Robert about it',
+  },
 ];
-
-// "What I make": three words with the work inside them.
-export const homeMake = {
-  films: { fit: 3.69, loop: '/home/films.mp4', poster: '/home/films.webp', note: 'Commercials, short films and community spotlights.', to: '/services/video-production' },
-  photos: {
-    fit: 4.94,
-    note: 'Photo sets on film days, and shoots of their own.',
-    to: '/work',
-    images: [
-      { src: '/home/photos/matman-175.webp', alt: 'A Matman crew member in hi-vis working on a trailer, looking up', pos: '50% 38%' },
-      { src: '/home/photos/royal-26.webp', alt: 'Red-gloved hands feeding a board into a machine at Royal Brand Woodworking', pos: '50% 55%' },
-      { src: '/work/matman-147.webp', alt: 'The Matman Trucking logo on a truck door, framed by fall leaves', pos: '50% 50%' },
-      { src: '/home/photos/royal-38.webp', alt: 'A hand guiding a board past a saw blade at Royal Brand Woodworking', pos: '50% 50%' },
-      { src: '/home/photos/matman-153.webp', alt: 'A Matman crew member in a hi-vis hoodie walking to a truck', pos: '50% 45%' },
-    ],
-  },
-  websites: {
-    fit: 6.29,
-    note: 'Built to show the work, and to get the call.',
-    to: '/services/web-design',
-    images: [
-      { src: '/work/site-royal-brand.webp', alt: 'The Royal Brand Woodworking website' },
-      { src: '/work/site-tow-guys.webp', alt: 'The Tow Guys website' },
-      { src: '/work/site-pasture-and-paw.webp', alt: 'The Pasture & Paw website' },
-      { src: '/work/site-kyree-films.webp', alt: 'The Kyree Films website' },
-    ],
-  },
-  // LET'S MAKE / FILM. The second line cycles through what Robert makes, one word a
-  // second. fit is the wider of "LET'S MAKE" and the longest word, so nothing moves.
-  // Before adding a word, measure it: COMMERCIALS. (9.5) would shrink the whole line.
-  close: {
-    fit: 7.1,
-    words: ['FILM.', 'ART.', 'ADS.', 'PHOTOS.', 'REELS.', 'WEBSITES.', 'STORIES.'],
-    loop: '/home/close.mp4',
-    poster: '/home/close.webp',
-  },
+export const wallDoor: WallPoster = {
+  art: 'door', under: 'door', clip: false, title: 'Royal Brand Woodworking', meta: 'Photo shoot and website, Portland, 2026', cta: 'See the website', to: 'https://www.royalbrandwoodworking.com', cursor: 'View',
 };
 
-export const homeAbout =
-  'Robert started Golden Boy Productions to tell the stories happening in his own backyard. He directs, produces, and shoots, so the person you meet on day one is the same person behind the camera and in the edit.';
+export const wallAbout =
+  "Only the star goes up there. Robert Lazau treats your business like the lead. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.";
+
+// Tear-off flyers, one per website package. Prices come from `packages` below.
+// `torn` lists the phone tabs already taken.
+export const wallFlyers = {
+  Starter: { site: '/work/site-pasture-and-paw.webp', alt: 'The Pasture & Paw website', pos: '50% 0', line: 'Up to 3 pages.', torn: [2] },
+  Standard: { site: '/work/site-royal-brand.webp', alt: 'The Royal Brand Woodworking website', pos: '50% 0', line: 'Most clients start here.', torn: [1, 4, 5] },
+  Signature: { site: '/work/site-kyree-films.webp', alt: 'The Kyree Films website', pos: '50% 50%', line: 'Adds a half-day shoot.', torn: [6] },
+} as Record<string, { site: string; alt: string; pos: string; line: string; torn: number[] }>;
+
+// The credits belong to the client. Each line is [small, BIG, small, BIG, ...];
+// {name} is the name typed under "Now put yours up", or YOU.
+export const wallCredits: { wide: string[][]; narrow: string[][] } = {
+  wide: [
+    ['Golden Boy Productions presents', '{name}', 'as', '{self}'],
+    ['with', "THE ONE WHO'S BEEN THERE SINCE DAY ONE", 'and introducing', 'THE NEW HIRE'],
+    ['', 'YOUR FIRST CUSTOMER', 'as the one who', 'TOLD EVERYBODY'],
+    ['also starring', 'THE DOG BEHIND THE COUNTER', 'as', 'HIMSELF'],
+    ['lighting by', '5 A.M.', 'stunts by', 'WHOEVER GETS THE LADDER', 'catering by', 'THE PLACE NEXT DOOR'],
+    ['wardrobe', 'WHAT YOU WORE TO WORK', 'hair and makeup', 'A HAT', 'directed by', 'ROBERT LAZAU'],
+    ['', 'COMING SOON', 'to', 'YOUR WEBSITE'],
+  ],
+  narrow: [
+    ['Golden Boy Productions presents'],
+    ['', '{name}'],
+    ['with the one who has been there'],
+    ['', 'SINCE DAY ONE'],
+    ['and introducing', 'THE NEW HIRE'],
+    ['', 'YOUR FIRST CUSTOMER'],
+    ['as the one who', 'TOLD EVERYBODY'],
+    ['', 'THE DOG BEHIND THE COUNTER'],
+    ['as', 'HIMSELF', 'lighting by', '5 A.M.'],
+    ['stunts by', 'WHOEVER GETS THE LADDER'],
+    ['wardrobe', 'WHAT YOU WORE TO WORK'],
+    ['hair and makeup', 'A HAT'],
+    ['directed by', 'ROBERT LAZAU'],
+    ['', 'COMING SOON'],
+    ['to', 'YOUR WEBSITE'],
+  ],
+};
 
 
 // The privacy page (/privacy). It has to match what the site really does: update it in the
@@ -1117,7 +1086,7 @@ export const privacy: {
   intro: string;
   sections: Array<{ title: string; text: string[]; links?: Array<{ label: string; href: string }>; contact?: boolean }>;
 } = {
-  updated: 'December 21, 2026',
+  updated: 'December 22, 2026',
   intro: 'What robertlazau.com collects, who else sees it, and how to have it fixed or deleted.',
   sections: [
     {
@@ -1134,6 +1103,7 @@ export const privacy: {
         "Vercel hosts this site, so its servers see your IP address when they send you a page. Vercel also counts visits for Robert: the page, the site that sent you, your city, your device and your browser, plus how fast the page loaded. The count uses no cookies, and Vercel says it drops a visitor's session after 24 hours.",
         'Taps on the phone, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
         "Your browser remembers that the opening title has played so you don't see it twice. That stays on your device and clears when you close the tab.",
+        "The name you type on the homepage poster stays on your screen. It isn't sent or saved anywhere, and it's gone when you leave the page.",
       ],
       links: [{ label: 'How Vercel counts visits', href: 'https://vercel.com/docs/analytics/privacy-policy' }],
     },
