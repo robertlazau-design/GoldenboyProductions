@@ -43,6 +43,7 @@ export const TAB_ROUTES: Record<Tab, { path: string; title: string; description:
 export const ABOUT_PATH = '/about';
 export const WORK_PATH = '/work';
 export const TRADES_PATH = '/trucking-towing-trades';
+export const PRIVACY_PATH = '/privacy';
 export const projectPath = (p: Project) => `/work/${p.slug}`;
 export const servicePath = (s: Service) => `/services/${s.slug}`;
 export const recapPath = (r: Recap) => `/recaps/${r.slug}`;
@@ -52,6 +53,7 @@ export type Page =
   | { kind: 'about' }
   | { kind: 'work' }
   | { kind: 'trades' }
+  | { kind: 'privacy' }
   | { kind: 'project'; project: Project }
   | { kind: 'service'; service: Service }
   | { kind: 'recap'; recap: Recap };
@@ -63,6 +65,7 @@ export const pageFromPath = (pathname: string): Page => {
   if (path === ABOUT_PATH) return { kind: 'about' };
   if (path === WORK_PATH) return { kind: 'work' };
   if (path === TRADES_PATH) return { kind: 'trades' };
+  if (path === PRIVACY_PATH) return { kind: 'privacy' };
   const project = finishedProjects.find(p => projectPath(p) === path);
   if (project) return { kind: 'project', project };
   const service = services.find(s => servicePath(s) === path);
@@ -84,6 +87,7 @@ export const ALL_PATHS: string[] = [
   ...(isTabShown('recaps') ? [TAB_ROUTES.recaps.path, ...recaps.map(recapPath)] : []),
   TAB_ROUTES.contact.path,
   ...(isTabShown('movies') ? [TAB_ROUTES.movies.path] : []),
+  PRIVACY_PATH,
 ];
 
 // The first option that fits within max characters (the last one if none does).
@@ -123,6 +127,13 @@ export const pageMeta = (page: Page): { path: string; title: string; description
         description: fit(155,
           'Websites, films and photos for trucking, towing and trade businesses in Portland and Gresham, by Robert Lazau: Matman Trucking, Tow Guys, FX4 and more.',
           'Websites, films and photos for trucking, towing and trade businesses in Portland and Gresham, by Robert Lazau of Golden Boy Productions.'),
+      };
+    case 'privacy':
+      return {
+        path: PRIVACY_PATH,
+        title: 'Privacy | Golden Boy Productions',
+        description:
+          'What robertlazau.com collects when you visit or send a message, who else sees it, and how to have your information corrected or deleted.',
       };
     case 'service':
       return { path: servicePath(page.service), title: page.service.title, description: page.service.description };
@@ -252,6 +263,8 @@ export const pageJsonLd = (page: Page): object[] => {
         },
         breadcrumbs([['Home', '/'], ['Trucking, Towing & Trades', TRADES_PATH]]),
       ];
+    case 'privacy':
+      return [breadcrumbs([['Home', '/'], ['Privacy', PRIVACY_PATH]])];
     case 'service': {
       const s = page.service;
       return [
