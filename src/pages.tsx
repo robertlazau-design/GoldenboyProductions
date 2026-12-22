@@ -2,7 +2,7 @@
 // (/services/<slug>) and /about. Styled to match the tabs in App.tsx.
 import React from 'react';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
-import { biography, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, recentWork, replyPromise, services, sunStar, trades, type Package, type Project, type RecentWork, type Service, type Story, type WorkKind } from './data';
+import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, privacy, recentWork, replyPromise, services, sunStar, trades, type Package, type Project, type RecentWork, type Service, type Story, type WorkKind } from './data';
 import { ABOUT_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
@@ -625,6 +625,41 @@ export function AboutPage({ link }: { link: LinkTo }) {
       </nav>
 
       <ContactCta link={link} heading="Work with Robert" />
+    </article>
+  );
+}
+
+// What the site collects and who sees it (privacy in data.ts). Keep it true to the code.
+export function PrivacyPage() {
+  const linkClass = 'text-accent underline underline-offset-4 hover:text-ink transition-colors';
+  return (
+    <article className="py-16 max-w-5xl mx-auto">
+      <header className="pb-14">
+        <Kicker>Updated {privacy.updated}</Kicker>
+        <h1 className="font-display text-4xl md:text-6xl text-ink tracking-tight mb-6">Privacy</h1>
+        <p className="max-w-2xl text-base md:text-lg text-ink-muted leading-relaxed">{privacy.intro}</p>
+      </header>
+      {privacy.sections.map(s => (
+        <section key={s.title} className="py-10 border-t border-line grid grid-cols-1 md:grid-cols-12 gap-x-12 gap-y-4">
+          <h2 className="md:col-span-4 font-display text-xl text-ink leading-tight">{s.title}</h2>
+          <div className="md:col-span-8 max-w-2xl space-y-4 text-base text-ink-muted leading-relaxed">
+            {s.text.map(p => <p key={p}>{p}</p>)}
+            {s.contact && (
+              <p className="flex flex-wrap gap-x-8 gap-y-3">
+                <a href="mailto:robertlazau@gmail.com" className={linkClass}>robertlazau@gmail.com</a>
+                <a href={business.phoneHref} className={linkClass}><span className="sr-only">Call </span>{business.phone}</a>
+              </p>
+            )}
+            {s.links && (
+              <p className="flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
+                {s.links.map(l => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener" className={linkClass}>{l.label}</a>
+                ))}
+              </p>
+            )}
+          </div>
+        </section>
+      ))}
     </article>
   );
 }

@@ -50,7 +50,7 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | --- | --- |
 | `src/App.tsx` | App shell, header, routes, contact form and custom cursor |
 | `src/home.tsx` | The homepage, "Through the O" |
-| `src/pages.tsx` | Work, project, service, trades and about pages |
+| `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
 | `src/effects.tsx` | Motion effects |
@@ -162,20 +162,26 @@ Robert asked to break from the brand book for the homepage ("go pure creative") 
 - The contact form (`handleContactSubmit` in `src/App.tsx`) sends `Form Sent` (page + project type) when Web3Forms accepts it, and `Form Error` (page) when it doesn't or the access key is missing.
 - Two properties per event at most (Pro's limit). Never put names, emails or messages in an event.
 
-## Google Ads tracking
+## Privacy page (`/privacy`)
+
+- Content is `privacy` in `src/data.ts`; the page is `PrivacyPage` in `src/pages.tsx`. It's linked in the footer and under the contact form's button.
+- It describes what the site really does: the contact form (Web3Forms), Vercel Web Analytics and Speed Insights, lead events, YouTube and Google Drive players, WordPress.com screenshots on the web design page, and the `gb-intro` note in session storage.
+- **Any PR that adds a form field, a tracker, an embed or an outside image host updates this page and its `updated` date too.** Same when one is removed.
+- It makes promises for Robert (what he does with messages, that he doesn't sell data, that he'll delete on request). Change those only when he says so.
+
+## Google Ads tracking (removed Dec 21, 2026)
+
+Robert stopped the campaign in December 2026, and the Google tag was still sending every visitor to Google's remarketing. The tag, `trackAdsConversion` and both conversion calls came out in the PR that added the privacy page. No page should load `googletagmanager.com` or `doubleclick.net` now.
+
+If he runs ads again, revert that part of the PR and use the same values:
 
 | What | Value |
 | --- | --- |
 | Google tag (in `index.html`, right after `<head>`) | `GTM-NVZ26P6K` |
 | Google Ads account | `AW-18579845176` |
-| Contact form conversion label | `AW-18579845176/6tqtCK2U9rkdELjgx5tF` |
-| Phone tap conversion label | `AW-18579845176/hNhLCLCU9rkdELjgx5tF` |
+| Contact form conversion label (fired once, after Web3Forms accepts the message) | `AW-18579845176/6tqtCK2U9rkdELjgx5tF` |
+| Phone tap conversion label (fired on every `tel:` tap) | `AW-18579845176/hNhLCLCU9rkdELjgx5tF` |
 
-- Use the tag and conversion snippets exactly as Google gave them. No GA4, enhanced conversions or other Google add-ons unless Robert asks.
-- `trackAdsConversion` in `src/leadEvents.ts` is the only code that calls `gtag`. It checks `typeof window.gtag === 'function'` first and never throws, so an ad blocker can't cause errors.
-- Contact conversion: fired in `handleContactSubmit` (`src/App.tsx`) only after Web3Forms accepts the message, once per send. Never on the button click or on an error.
-- Phone conversion: the site-wide click listener fires it on every `tel:` tap (header, footer, Contact), next to the Vercel `Call Click` event.
-- Each prerendered page must have the Google tag exactly once. Never test by sending a real message through the form.
-- There's no Content-Security-Policy today. If one is added, allow the hosts in Google's CSP guide for the Google tag.
-- There's no privacy page. If one is added, it should say the site uses Google Ads measurement.
-
+- Update the privacy page in the same PR: it says the site has no ad trackers.
+- Turn remarketing off in Google Ads unless Robert wants it.
+- No GA4, enhanced conversions or other Google add-ons unless Robert asks.

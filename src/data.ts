@@ -1109,3 +1109,62 @@ export const homeMake = {
 export const homeAbout =
   'Robert started Golden Boy Productions to tell the stories happening in his own backyard. He directs, produces, and shoots, so the person you meet on day one is the same person behind the camera and in the edit.';
 
+
+// The privacy page (/privacy). It has to match what the site really does: update it in the
+// same PR as any new form field, tracker, embed or outside image host, and change `updated`.
+export const privacy: {
+  updated: string;
+  intro: string;
+  sections: Array<{ title: string; text: string[]; links?: Array<{ label: string; href: string }>; contact?: boolean }>;
+} = {
+  updated: 'December 21, 2026',
+  intro: 'What robertlazau.com collects, who else sees it, and how to have it fixed or deleted.',
+  sections: [
+    {
+      title: 'Messages',
+      text: [
+        'The contact form asks for your name, your email, the kind of project and your message. Robert uses them to answer you, and to plan the project if you hire him.',
+        'Web3Forms delivers the form. It emails your message to Robert and keeps a copy in his account, along with your IP address, your browser type, the time and the page you sent it from. That helps it block spam.',
+      ],
+      links: [{ label: 'Web3Forms privacy policy', href: 'https://web3forms.com/privacy' }],
+    },
+    {
+      title: 'Visits',
+      text: [
+        "Vercel hosts this site, so its servers see your IP address when they send you a page. Vercel also counts visits for Robert: the page, the site that sent you, your city, your device and your browser, plus how fast the page loaded. The count uses no cookies, and Vercel says it drops a visitor's session after 24 hours.",
+        'Taps on the phone, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
+        "Your browser remembers that the opening title has played so you don't see it twice. That stays on your device and clears when you close the tab.",
+      ],
+      links: [{ label: 'How Vercel counts visits', href: 'https://vercel.com/docs/analytics/privacy-policy' }],
+    },
+    {
+      title: 'Videos and screenshots',
+      text: [
+        'Film pages load a player from YouTube or Google Drive. Google sees your IP address when that happens, and may set cookies and follow your activity on other sites. The YouTube players use its privacy-enhanced mode.',
+        'The website design page shows screenshots of client sites that load from WordPress.com, which sees your IP address too.',
+      ],
+      links: [
+        { label: 'Google privacy policy', href: 'https://policies.google.com/privacy' },
+        { label: 'WordPress.com privacy policy', href: 'https://automattic.com/privacy/' },
+      ],
+    },
+    {
+      title: 'Ads and selling data',
+      text: [
+        "There are no ad trackers on this site. Robert doesn't sell or rent your information.",
+        "Some browsers send a Do Not Track signal. The site works the same with or without it, because it doesn't follow you anywhere else.",
+      ],
+    },
+    {
+      title: 'Seeing, fixing or deleting your information',
+      text: [
+        "Email or call Robert and he'll tell you what he has, correct it or delete it. He keeps messages for as long as the conversation or the project needs them. Invoices and other tax records have to stay on file longer.",
+      ],
+      contact: true,
+    },
+    {
+      title: 'Changes',
+      text: ['When any of this changes, this page and the date at the top change with it.'],
+    },
+  ],
+};

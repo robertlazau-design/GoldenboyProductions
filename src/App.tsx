@@ -4,11 +4,10 @@ import { track } from '@vercel/analytics';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
 import { ArrowRight, ArrowLeft, Plus, Minus, Camera, X, Send, Mail, Phone } from 'lucide-react';
 import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services } from './data';
-import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
-import { AboutPage, NextSteps, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
+import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
+import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
 import { HomePage } from './home';
 import { SunMark, useCardGlow } from './effects';
-import { trackAdsConversion } from './leadEvents';
 
 // What the contact form asks for (Nov 24, 2026): a few plain choices instead of
 // eleven production categories. The pick goes into the Form Sent event.
@@ -341,8 +340,6 @@ export default function App({ initialPath }: { initialPath?: string }) {
       if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
       // A lead for the growth report: the page and the project type picked (no personal details).
       track('Form Sent', { page: window.location.pathname, type: contactType });
-      // Google Ads contact conversion: only here, once Web3Forms has accepted the message.
-      trackAdsConversion('contact');
       setContactName('');
       setContactEmail('');
       setContactType(CONTACT_TYPES[0]);
@@ -796,6 +793,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 {page.kind === 'about' && <AboutPage link={link} />}
                 {page.kind === 'work' && <WorkPage link={link} />}
                 {page.kind === 'trades' && <TradesPage link={link} />}
+                {page.kind === 'privacy' && <PrivacyPage />}
                 {page.kind === 'project' && <ProjectPage project={page.project} link={link} />}
                 {page.kind === 'recap' && <RecapPage recap={page.recap} link={link} />}
                 {page.kind === 'service' && <ServicePage service={page.service} link={link} quote={quoteLink(page.service.slug)} />}
@@ -978,7 +976,13 @@ export default function App({ initialPath }: { initialPath?: string }) {
                         >
                           <Send size={12} /> {contactStatus === 'sending' ? 'Sending...' : 'Send Message'}
                         </button>
-                        <p className="text-xs text-ink-muted text-center">{replyPromise}</p>
+                        <div className="space-y-2 text-xs text-ink-muted text-center">
+                          <p>{replyPromise}</p>
+                          <p>
+                            Your details are only used to answer you and plan the project.{' '}
+                            <a {...link(PRIVACY_PATH)} className="text-accent underline hover:text-ink transition-colors">Privacy</a>
+                          </p>
+                        </div>
                       </form>
                       )}
                     </div>
@@ -1006,6 +1010,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
               <a {...tabLink('recaps')} className="hover:text-accent transition-colors">Project Recaps</a>
             )}
             <a {...tabLink('contact')} className="hover:text-accent transition-colors">Contact</a>
+            <a {...link(PRIVACY_PATH)} className="hover:text-accent transition-colors">Privacy</a>
           </nav>
           <div className="flex flex-col md:flex-row md:justify-between items-center gap-6 mb-10 pt-10 border-t border-line">
             <div className="flex flex-col sm:flex-row items-center gap-x-8 gap-y-4 text-[13px] uppercase font-label tracking-label">
