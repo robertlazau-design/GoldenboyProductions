@@ -15,5 +15,6 @@ All of these are marked CC0, public domain or "no known restrictions" by the pla
 | `dog` (Pasture & Paw) | Portrait of Frederick de Vries and His Dog, Hendrick Goltzius, 1597 | Cleveland Museum of Art, 1951.275 (clevelandart.org/art/1951.275) | CC0 |
 | `jockey` (Kyree Films) | The Jockey, Henri de Toulouse-Lautrec, 1899 | Cleveland Museum of Art, 1967.234 (clevelandart.org/art/1967.234) | CC0 |
 | `mushrooms` (Maple Classic Guide) | Mushrooms, Georg Wilhelm Baurenfeind, 1751 | Cleveland Museum of Art, 1975.257 (clevelandart.org/art/1975.257) | CC0 |
+| `standard-bearer` (Your Cause, the nonprofit page) | The Standard Bearer, Turned to Left, Hendrick Goltzius, 1587 | Cleveland Museum of Art, 1996.364 (clevelandart.org/art/1996.364) | CC0 |
 
-`*-matte` files are cutouts made for the posters. The pencil, coffee, traffic cone and signs are drawn in `genres.py`; the beacon, cargo straps, tennis ball, viewfinder and health bar in `sites.py`.
+`*-matte` files are cutouts made for the posters. The pencil, coffee, traffic cone and signs are drawn in `genres.py`; the beacon, cargo straps, tennis ball, viewfinder, health bar and name sticker in `sites.py`.

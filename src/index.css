@@ -705,6 +705,7 @@ h1.painted.flat { font-size: clamp(54px, 8.1vw, 138px); }
 .service-posters { position: relative; padding-bottom: 40px; }
 .service-posters .poster { width: 72%; transform: rotate(-2.4deg); }
 .service-posters .poster + .poster { margin: -84% 0 0 34%; transform: rotate(2deg); z-index: 1; }
+.service-posters.is-one .poster { width: 100%; transform: rotate(1.4deg); }
 .service-posters figcaption { display: none; }
 .site-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 60px 54px; margin-top: 54px; }
 .site-job { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
@@ -818,7 +819,8 @@ h1.painted.flat { font-size: clamp(54px, 8.1vw, 138px); }
 .sheet h1 { font: 400 clamp(64px, 9vw, 130px) / 0.9 "Sprat Condensed", Georgia, serif; letter-spacing: -0.02em; margin-bottom: 18px; }
 .sheet-lead { max-width: 30em; margin: 18px 0 44px; font-size: 24px; line-height: 1.35; }
 .sheet section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 44px; padding: 30px 0; border-top: 3px solid var(--color-ink); }
-.sheet section h2 { font: 400 clamp(28px, 2.5vw, 38px) / 1 "Sprat Condensed", Georgia, serif; text-wrap: balance; }
+.sheet .sheet-title { margin-bottom: 40px; font: 400 clamp(50px, 6.4vw, 92px) / 0.92 "Sprat Condensed", Georgia, serif; letter-spacing: -0.02em; }
+.sheet section h2, .sheet section h3 { font: 400 clamp(28px, 2.5vw, 38px) / 1 "Sprat Condensed", Georgia, serif; text-wrap: balance; }
 .sheet section > div > * + * { margin-top: 14px; }
 .recaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding-top: 50px; }
 .recap-card { display: block; padding: 18px 18px 26px; transform: rotate(-0.6deg); }
@@ -898,6 +900,7 @@ h1.painted.flat { font-size: clamp(54px, 8.1vw, 138px); }
   .job-poster { order: 1; width: 78%; margin: 8px auto 0; }
   .service-posters { margin: 8px -6px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; }
   .service-posters .poster:nth-child(n) { width: auto; margin: 0; }
+  .service-posters.is-one { grid-template-columns: 1fr; width: 88%; margin-inline: auto; }
   .service-intro { margin-top: 24px; }
   .site-jobs { gap: 38px; margin-top: 34px; }
   .site-job { grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr); gap: 14px; align-items: start; }

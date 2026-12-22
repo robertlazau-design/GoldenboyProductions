@@ -4,7 +4,7 @@
 // page repaints the fence in that film's color.
 import React from 'react';
 import { ArrowRight, Play } from 'lucide-react';
-import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, replyPromise, services, sunStar, trades, wallFlyers, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
+import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, replyPromise, services, sunStar, trades, wallCause, wallFlyers, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WallPoster, type WorkKind } from './data';
 import { ABOUT_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
@@ -148,6 +148,7 @@ export function ProjectPage({ project, link }: { project: Project; link: LinkTo 
   const at = films.findIndex(p => p.slug === project.slug);
   const more = Array.from({ length: 4 }, (_, i) => films[(at + 1 + i) % films.length]).filter(isPosted);
   const videoService = services.find(s => s.slug === 'video-production');
+  const nonprofit = services.find(s => s.films);
   const story = trades.stories.find(st => st.project === project.slug);
   const [whole, word] = poster?.em ?? [10, 5];
 
@@ -170,7 +171,9 @@ export function ProjectPage({ project, link }: { project: Project; link: LinkTo 
           <p>{project.description}</p>
           {videoService && (
             <p className="mt-6">
-              <TextLink link={link} to={servicePath(videoService)}>Video production in Portland</TextLink>
+              {nonprofit?.films?.includes(project.slug) && !project.type.startsWith('PSA')
+                ? <TextLink link={link} to={servicePath(nonprofit)}>Nonprofit video production in Portland</TextLink>
+                : <TextLink link={link} to={servicePath(videoService)}>Video production in Portland</TextLink>}
             </p>
           )}
         </div>
@@ -242,20 +245,47 @@ function PackageFlyers({ packages, quote, link }: { packages: Package[]; quote?:
 }
 
 // The open spot at the end of a row of client posters.
-const OpenSpot = ({ from, link }: { from: number; link: LinkTo }) => (
+const OpenSpot = ({ text, link }: { text: string; link: LinkTo }) => (
   <article className="site-job">
     <div className="site-open" aria-hidden="true">
       <span className="painted flat">Yours?</span>
     </div>
     <div>
       <h3>This spot is open</h3>
-      <p className="mt-3">Websites start at {usd(from)}, and you'll see the price in writing before anything gets built.</p>
+      <p className="mt-3">{text}</p>
       <p className="mt-4">
         <TextLink link={link} to={TAB_ROUTES.contact.path}>Ask for your poster</TextLink>
       </p>
     </div>
   </article>
 );
+
+const siteSpot = (from: number) => `Websites start at ${usd(from)}, and you'll see the price in writing before anything gets built.`;
+
+// Films one by one, with what they are: a poster and a few lines each.
+function FilmPosters({ slugs, link, spot }: { slugs: string[]; link: LinkTo; spot: string }) {
+  return (
+    <div className="site-jobs">
+      {slugs.map(slug => {
+        const project = finishedProjects.find(p => p.slug === slug);
+        const poster = posterOf(slug);
+        if (!project || !poster) return null;
+        return (
+          <article key={slug} className="site-job">
+            <Poster poster={poster} link={link} sizes="(max-width: 760px) 44vw, 24vw" />
+            <div>
+              <h3>{project.title}</h3>
+              <p className="site-kind">{project.type}, {project.year}</p>
+              <p>{project.description}</p>
+              <p className="mt-4"><TextLink link={link} to={projectPath(project)}>Watch the film<span className="sr-only">: {project.title}</span></TextLink></p>
+            </div>
+          </article>
+        );
+      })}
+      <OpenSpot text={spot} link={link} />
+    </div>
+  );
+}
 
 // Client websites: a poster each, with the real homepage underneath.
 function SitePosters({ sites, link, from }: { sites: NonNullable<Service['sites']>; link: LinkTo; from?: number }) {
@@ -279,7 +309,7 @@ function SitePosters({ sites, link, from }: { sites: NonNullable<Service['sites'
           </article>
         );
       })}
-      {from && <OpenSpot from={from} link={link} />}
+      {from && <OpenSpot text={siteSpot(from)} link={link} />}
     </div>
   );
 }
@@ -318,7 +348,12 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
   const work = service.projectSlugs.map(posterOf).filter(isPosted);
   const others = services.filter(s => s.slug !== service.slug);
   const consulting = service.slug === 'media-consulting';
-  const hero = consulting ? [] : service.sites ? ['paw', 'towguys'] : ['hayes', 'dis'];
+  const hero: WallPoster[] = consulting
+    ? []
+    : service.films
+      ? [wallCause]
+      : (service.sites ? ['paw', 'towguys'] : ['hayes', 'dis']).map(art => wallWork.find(p => p.art === art)).filter(isPosted);
+  const nonprofit = services.find(s => s.films);
 
   return (
     <article className="wall">
@@ -330,20 +365,27 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
             <p className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-2">
               <a {...(quote ?? link(TAB_ROUTES.contact.path))} className="wall-btn">Get a quote</a>
               {service.packages && <a href="#packages" className="wall-link">Prices</a>}
-              {(work.length > 0 || service.sites) && <a href="#results" className="wall-link">{service.sites ? 'Client websites' : 'See the work'}</a>}
+              {(work.length > 0 || service.sites || service.films) && <a href="#results" className="wall-link">{service.sites ? 'Client websites' : service.films ? 'See the films' : 'See the work'}</a>}
             </p>
           </div>
         </div>
         {hero.length > 0 && (
-          <div className="service-posters">
-            {hero.map(art => wallWork.find(p => p.art === art)).filter(isPosted).map(p => (
+          <div className={`service-posters ${hero.length === 1 ? 'is-one' : ''}`}>
+            {hero.map(p => (
               <React.Fragment key={p.art}>
-                <Poster poster={p} link={link} sizes="(max-width: 760px) 48vw, 28vw" eager />
+                <Poster poster={p} link={link} sizes={hero.length === 1 ? '(max-width: 760px) 86vw, 38vw' : '(max-width: 760px) 48vw, 28vw'} eager first={hero.length === 1} />
               </React.Fragment>
             ))}
           </div>
         )}
       </header>
+
+      {service.films && (
+        <section className="wall-sec wall-gap" id="results" aria-labelledby="films-h">
+          <h2 id="films-h" className="painted flat">Films about people doing good work</h2>
+          <FilmPosters slugs={service.films} link={link} spot="Tell Robert who you serve and what the film has to do. You'll have a written plan and price before anyone films." />
+        </section>
+      )}
 
       {service.sites && service.sites.length > 0 && (
         <section className="wall-sec wall-gap" id="results" aria-labelledby="sites-h">
@@ -386,8 +428,13 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
         </section>
       ) : (
         <section className="wall-sec wall-gap" aria-labelledby="included-h">
-          <h2 id="included-h" className="painted flat">{service.sites ? "What's included" : 'What Robert makes'}</h2>
+          <h2 id="included-h" className="painted flat">{service.offeringsHeading ?? (service.sites ? "What's included" : 'What Robert makes')}</h2>
           <Slips items={service.offerings} />
+          {work.length > 0 && nonprofit && (
+            <p className="wall-intro mt-10">
+              Run a nonprofit? <TextLink link={link} to={servicePath(nonprofit)}>See nonprofit video production</TextLink>.
+            </p>
+          )}
         </section>
       )}
 
@@ -404,13 +451,27 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
         <Steps items={service.steps ?? clientApproach.points} />
       </section>
 
+      {service.faqs && (
+        <section className="wall-sec wall-gap" aria-labelledby="faq-h">
+          <div className="paper sheet">
+            <h2 id="faq-h" className="sheet-title">Questions nonprofits ask</h2>
+            {service.faqs.map(f => (
+              <section key={f.question}>
+                <h3>{f.question}</h3>
+                <div><p>{f.answer}</p></div>
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
+
       <nav className="wall-sec more-links" aria-label="Other services">
         {others.map(s => <TextLink key={s.slug} link={link} to={servicePath(s)}>{s.name}</TextLink>)}
         <TextLink link={link} to={TRADES_PATH}>Trucking, towing &amp; trades</TextLink>
         <TextLink link={link} to={ABOUT_PATH}>About Robert</TextLink>
       </nav>
 
-      <Close link={link} heading="Get your name up there" cta={quote && { ...quote, label: 'Get a quote' }} />
+      <Close link={link} heading={service.films ? 'Get your people up there' : 'Get your name up there'} cta={quote && { ...quote, label: 'Get a quote' }} />
     </article>
   );
 }
@@ -456,7 +517,7 @@ export function TradesPage({ link }: { link: LinkTo }) {
               </article>
             );
           })}
-          {starter && <OpenSpot from={starter.price} link={link} />}
+          {starter && <OpenSpot text={siteSpot(starter.price)} link={link} />}
         </div>
       </section>
 

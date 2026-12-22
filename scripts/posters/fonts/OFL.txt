@@ -10,6 +10,8 @@ Gajraj One: Copyright 2022 The GajrajOne Project Authors (https://github.com/xco
 Fruktur: Copyright 2022 The Fruktur Project Authors (https://github.com/SorkinType/Fruktur)
 Risque: Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic, with Reserved Font Name "Risque"
 Jacquard 12: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jacquard)
+Gasoek One: Copyright 2022 The Gasoek Project Authors (https://github.com/JAMO-TYPEFACE/Gasoek)
+Playwrite US Trad: Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
