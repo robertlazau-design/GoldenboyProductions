@@ -49,12 +49,13 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | File | What's in it |
 | --- | --- |
 | `src/App.tsx` | App shell, header, routes, contact form and custom cursor |
-| `src/home.tsx` | The homepage, "Through the O" |
+| `src/home.tsx` | The homepage, "The wall" |
 | `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
 | `src/effects.tsx` | Motion effects |
-| `src/index.css` | Brand tokens, effect styles and the homepage styles (`.home`) |
+| `src/index.css` | Brand tokens, effect styles and the homepage styles (`.wall`) |
+| `scripts/posters/` | Prints the homepage posters into `public/home/wall/`. Not part of the build |
 
 ## Brand (the one place for the look)
 
@@ -89,25 +90,48 @@ Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette color
 - **Text:** keep all of it in the prerendered HTML. Never hide content until JavaScript runs.
 - **Libraries:** don't add animation libraries. `motion` is already in the bundle.
 - **Phones:** check that nothing makes the page scroll sideways (`scrollWidth` must equal the viewport width).
-- **Intro card:** `index.html` shows it once per browser session; after that `html.intro-seen` is set. The same head script sets `html.js`, which the homepage zoom needs before first paint.
+- **Intro card:** `index.html` shows it once per browser session; after that `html.intro-seen` is set. The same head script sets `html.js`, which the homepage header needs before first paint.
 
-## The homepage: "Through the O" (Nov 18, 2026)
+## The homepage: "The wall" (Dec 22, 2026)
 
-Robert asked to break from the brand book for the homepage ("go pure creative") and picked this design, so the homepage alone has its own look: true black (`--color-night`, because the letters only knock out the film over pure black), Instrument Serif italic (SIL OFL, `public/fonts/InstrumentSerif-Italic.woff2`) for the spoken lines, gold for the light. The brand-book rules on italics and gold italic lines don't apply on the homepage; they still apply everywhere else.
+Robert picked this design ("4A") from three rounds of mockups, replacing "Through the O" (Nov 18). It's a green plywood fence with a wheat-pasted film poster for every job. The brand book doesn't apply here: the wall has its own colors and one typeface per film. It still applies everywhere else.
 
-- **How it works:** each film plays inside its own name: a black layer with white type, `mix-blend-mode: multiply`, over the video. Scrolling scales that layer up around the hole (counter) of one letter until the camera is through it; then the title, text and button come up. Code in `src/home.tsx`, styles under `.home` / `.zoom` in `index.css`.
-- **Order:** hero (the reel inside GOLDEN BOY; through the O) → two film chapters (Matman, Armadas Exterior) → More work (Hayes Hustle, Strain, EMOPI, City of Fairview, Royal Brand, Refined Kollective: rows; a clip or photo follows the mouse) → What I make (FILMS, PHOTOS, WEBSITES with the work inside the words) → about → FAQ (kept for the FAQ structured data) → LET'S MAKE / FILM. (the word cycles) with the phone.
-- **Scroll feel:** Robert asked for faster and smoother on Nov 19, so the hero is 285vh tall and each film 180vh (were 340vh and 210vh; 260vh and 165vh felt a tad too quick). The zoom runs at an even rate (equal scroll, equal zoom: `scale = (maxScale + 1) ^ smoothstep(q)`). With a mouse, each wheel step eases in over about 90 ms (`glide` in `useThroughTheO`); touch scrolling follows the finger directly, and big jumps (a #work link, the End key) land straight away.
-- **Header:** on the homepage the site header sits over the hero, slides away as you scroll down and comes back as soon as you scroll up, anywhere on the page (`.home-header`, `data-state` set in `App.tsx`). Robert asked for this on Nov 18: once through the O, the tabs have to be one scroll-up away.
-- **H1:** the hero line "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load. The positioning line ("Films, photos and websites for the people who run Portland.") comes up after the zoom.
-- **Content:** `homeHero`, `homeFilms`, `homeMore`, `homeMake`, `homeAbout` in `data.ts`. Videos and posters in `public/home/` (desktop hero 16:9, `hero-portrait.mp4` is a 9:16 center crop for portrait screens). Valentines Model Mash and Hive Recovery Collective are off the homepage (Robert, Nov 18); they're still on the Work page.
-- **Keep it to two fly-throughs: Matman and Armadas.** Robert, Nov 18: more makes the scroll too long, so Hayes Hustle moved down to More work. Swap a film in and move one to More work rather than adding a third.
-- **Adding or swapping a film:** cut a 10–15 s loop of single clean shots (no burned-in titles), 1280x720, CRF 24–26, no audio, `+faststart`, plus a first-frame poster `.webp`; add an entry to `homeFilms` with a `target` letter that has a hole (A, D, O, P, B, R) and its `fit`.
-- **`fit`:** the word's width at a 1px font size, so CSS can size it with no JavaScript (`font-size: calc(95.6cqw / var(--fit))`). Measure in the browser console on the site, then round up a hair:
-  `s=document.createElement('span');s.style.cssText='font:700 100px "Golden Boy Gothic Expanded";letter-spacing:-0.02em;position:absolute;white-space:nowrap';s.textContent='MATMAN';document.body.append(s);console.log((s.getBoundingClientRect().width/100*1.005).toFixed(2));s.remove()`
-- **Closing line:** LET'S MAKE on one line, then a word that changes once a second: FILM., ART., ADS., PHOTOS., REELS., WEBSITES., STORIES. (`homeMake.close.words`; Robert asked for this on Nov 18, wider than the service names, and took ONE. out because it didn't fit with the services). Its `fit` is the wider of "LET'S MAKE" and the longest word, so the size never jumps; measure a new word first (COMMERCIALS. is too wide). The prerendered page shows FILM.; the rest join after load, only while the line is on screen, never with reduce motion. Screen readers get one sentence instead: "Let's make film, art, ads, photos, reels, websites and stories." (`useCloseWords` in `home.tsx`).
-- **Hero caption:** `homeHero.cuts` lists the first frame (24 fps) of each shot in `hero.mp4` and its film. Re-cut the reel → update the list.
-- **Still versions:** with reduce motion or no JavaScript nothing zooms: the letters show the poster, and all the text sits under them in view. Videos never play with reduce motion or Save-Data, and chapter videos load only near the screen.
+- **Order:** three posters and the H1 strip → "Your name above the title" (about) → five more films → "Now put yours up" (type a name onto a poster) → Photos → Websites (prices as tear-off flyers) → the credits → FAQ (kept for the FAQ structured data) → the phone number.
+- **What the page says:** the client is the star. The credits are about them, never about Robert's gear or crew.
+- **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with"). Matman is off the homepage; it has its own page and the trades page.
+- **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
+- **Header:** a strip of paper. It slides away as you scroll down and comes back as soon as you scroll up, anywhere on the page (`.home-header`, `data-state` set in `App.tsx`). Robert asked for that on Nov 18.
+- **Lifting a poster:** `Poster` and `Roll` in `src/home.tsx`. The sheet is 12 strips hinged with `rotateX`, in the page only while it's up. The film under it starts downloading when the poster lifts, not before.
+  - Mouse: hover lifts it, a click opens the project. Touch: the first tap lifts it, the second opens. Keyboard: focus lifts it, Enter opens.
+  - The middle poster lifts once by itself after load, unless someone has already touched a poster or scrolled.
+  - Reduce motion: a still photo, no roll, no video. Save-Data: no video.
+  - Posters are plain links in the prerendered HTML, so they work without JavaScript.
+- **Content:** the `wall…` objects in `data.ts`. Flyer prices come from `packages`, so they can't drift from the Websites page.
+- **"Now put yours up":** the name stays in the browser (the privacy page says so; keep that true). It also goes into the credits. The five looks are in `GENRES` in `home.tsx`; `MEASURED` holds the letter sizes of "Your Name", so the first paint is right before the fonts load.
+- **Credits:** every line fills the sheet. `--fit` comes from League Gothic's letter widths (`ADVANCE`), so there's nothing to measure. Lines are in `wallCredits`: one set for wide screens, one for phones. Keep each phone line short.
+- **Painted headings:** `.painted` clips a chipped-paint picture to the letters, over a pale fill in case the picture fails. They have `pointer-events: none` because tall letters overlap the buttons below.
+- **`.paper`** turns the text tokens to ink on cream for anything printed on paper (header, slips, flyers, credits, FAQ).
+
+### Adding or swapping a poster
+
+1. Put the picture in `scripts/posters/src/`, plus a matte if someone is cut out. Real films and real facts only.
+2. Write a `p_<name>()` in `scripts/posters/press.py` and add it to `WALL` in `build.py` with a new seed (the seed sets the creases and tears).
+3. Run `python3 scripts/posters/build.py <name>` (needs Pillow, numpy and opencv-python). It writes the two sizes to `public/home/wall/`.
+4. Cut the clip for underneath: single clean shots, no burned-in titles, no audio, 2 to 9 s, `film-<name>.mp4` plus a first-frame `.webp`. For a photo, `under-<name>.webp`.
+5. Add the job to `wallFilms` in `data.ts` and place it with a `.film-<name>` rule in `index.css`.
+
+### Homepage fonts (all SIL OFL, licenses in `public/fonts/OFL.txt`)
+
+| Font | Where |
+| --- | --- |
+| Sprat Condensed Black | Headings, Golden Boy, prices, "Drama" |
+| Savate | Hayes Hustle, "Western" |
+| Matemasie | Cousin Jerry, the sticker, "Monster movie" |
+| Exile | Strain, "Dark comedy" |
+| Barrio | Disaster Preparedness, "Disaster" |
+| League Gothic | Credits and small print |
+
+The lettering on EMOPI, Valentines, Hive and The door is part of the picture; those fonts are only in `scripts/posters/fonts/`. Font files are the original, unmodified releases, because at least one has a reserved font name.
 
 ## Effects in `src/effects.tsx` (styles in `index.css`)
 
@@ -138,8 +162,9 @@ Robert asked to break from the brand book for the homepage ("go pure creative") 
 ## Known to-dos
 
 - ProfessionalService (a LocalBusiness type) has the profile's phone, `hasMap` and `sameAs`; no street address, since it's a service-area business.
-- Armadas Exterior has no project page yet (no full film on YouTube); its homepage button goes to Contact. Add a project once Robert sends the film and its year.
+- Armadas Exterior has no project page yet (no full film on YouTube); its homepage poster goes to Contact. Add a project once Robert sends the film and its year.
 - The Disaster Preparedness ad's storm, rescue and grocery shots look like stock footage, so the homepage uses only its siren, exit-bar and map shots. Ask Robert before using the others.
+- The old homepage's videos and photos in `public/home/` (everything outside `wall/`) and `InstrumentSerif-Italic.woff2` aren't used any more. Robert decides if they get deleted.
 
 ## Packages, the client page and the trades page (Nov 24, 2026)
 
