@@ -1023,6 +1023,15 @@ export const wallFilms: WallPoster[] = [
   { art: 'hive', under: 'hive', clip: false, title: 'Hive Recovery Collective', meta: 'Website film, Gresham, 2025', cta: 'See the project', to: '/work/hive-recovery', cursor: 'View' },
 ];
 
+// Coming soon: jobs that aren't out yet. Add one here and its poster and note
+// show up by themselves. Only projects Robert has said can be announced.
+export const wallSoon: Array<WallPoster & { about: string; ask: string }> = [
+  {
+    art: 'portland', under: 'portland', clip: false, title: 'The People Who Run Portland', meta: 'Documentary, 2027', cta: 'Ask about it', to: '/contact', cursor: 'View',
+    about: 'A documentary about the people who keep Portland running and get taken for granted.',
+    ask: 'Ask Robert about it',
+  },
+];
 export const wallDoor: WallPoster = {
   art: 'door', under: 'door', clip: false, title: 'Royal Brand Woodworking', meta: 'Photo shoot and website, Portland, 2026', cta: 'See the website', to: 'https://www.royalbrandwoodworking.com', cursor: 'View',
 };

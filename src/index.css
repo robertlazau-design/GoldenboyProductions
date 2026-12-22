@@ -554,6 +554,14 @@ html.js .home-header { position: fixed; transition: transform 0.35s var(--ease-c
 .film-val figcaption { padding-right: 100px; }
 .films-more { grid-area: 3 / 1 / auto / -1; display: flex; flex-wrap: wrap; gap: 12px 34px; padding-top: 44px; font-size: 22px; }
 
+/* coming soon */
+.wall-soon { display: grid; grid-template-columns: 1fr 1.02fr; gap: 30px 64px; align-items: center; }
+.soon-note { max-width: 25em; margin-top: 34px; }
+.soon-note h3 { font: 400 clamp(30px, 2.7vw, 42px) / 1.02 "Sprat Condensed", Georgia, serif; }
+.soon-note p { margin: 12px 0 14px; }
+.soon-posters { display: grid; gap: 34px; margin-right: -14px; }
+.soon-posters .poster { transform: rotate(1.3deg); }
+
 /* now put yours up */
 .yours { display: grid; grid-template-columns: 1.02fr 1fr; gap: 20px 64px; align-items: center; }
 .yours-sheet { position: relative; aspect-ratio: 912 / 1322; container-type: inline-size; transform: rotate(-1.2deg); }
@@ -629,13 +637,15 @@ html.js .home-header { position: fixed; transition: transform 0.35s var(--ease-c
   .sticker { left: auto; right: 6px; bottom: auto; top: calc(54px + 98vw * 0.5); width: 104px; font-size: 19px; }
   .poster figcaption { font-size: 16px; }
   .poster-cta { padding: 9px 11px 8px; font-size: 15px; }
-  .wall-lead, .yours, .wall-photos, .sites-top, .flyers { grid-template-columns: minmax(0, 1fr); }
+  .wall-lead, .wall-soon, .yours, .wall-photos, .sites-top, .flyers { grid-template-columns: minmax(0, 1fr); }
   .lead-text { grid-column: auto; font-size: 19px; }
   .wall-films { grid-template-columns: 1fr 1fr; gap: 14px 2px; padding-inline: 8px; }
   .wall-films > .poster { grid-area: auto; margin: 0; }
   .wall-films > .film-hayes { grid-column: 1 / -1; }
   .film-val figcaption { padding-right: 6%; }
   .films-more { grid-area: auto / 1 / auto / -1; padding: 26px 8px 0; font-size: 19px; }
+  .soon-posters { margin-right: 0; }
+  .soon-note { margin-top: 20px; }
   .yours-side, .photo-side { display: contents; }
   .yours-side h2, .photo-side h2 { order: -1; }
   .yours-slip { margin-top: 6px; padding: 22px 20px 26px; }

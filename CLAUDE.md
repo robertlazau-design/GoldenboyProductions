@@ -96,7 +96,7 @@ Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette color
 
 Robert picked this design ("4A") from three rounds of mockups, replacing "Through the O" (Nov 18). It's a green plywood fence with a wheat-pasted film poster for every job. The brand book doesn't apply here: the wall has its own colors and one typeface per film. It still applies everywhere else.
 
-- **Order:** three posters and the H1 strip → "Your name above the title" (about) → five more films → "Now put yours up" (type a name onto a poster) → Photos → Websites (prices as tear-off flyers) → the credits → FAQ (kept for the FAQ structured data) → the phone number.
+- **Order:** three posters and the H1 strip → "Your name above the title" (about) → five more films → Coming soon → "Now put yours up" (type a name onto a poster) → Photos → Websites (prices as tear-off flyers) → the credits → FAQ (kept for the FAQ structured data) → the phone number.
 - **What the page says:** the client is the star. The credits are about them, never about Robert's gear or crew.
 - **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with"). Matman is off the homepage; it has its own page and the trades page.
 - **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
@@ -106,8 +106,9 @@ Robert picked this design ("4A") from three rounds of mockups, replacing "Throug
   - The middle poster lifts once by itself after load, unless someone has already touched a poster or scrolled.
   - Reduce motion: a still photo, no roll, no video. Save-Data: no video.
   - Posters are plain links in the prerendered HTML, so they work without JavaScript.
-- **Content:** the `wall…` objects in `data.ts`. Flyer prices come from `packages`, so they can't drift from the Websites page.
-- **"Now put yours up":** the name stays in the browser (the privacy page says so; keep that true). It also goes into the credits. The five looks are in `GENRES` in `home.tsx`; `MEASURED` holds the letter sizes of "Your Name", so the first paint is right before the fonts load.
+- **Content:** the `wall…` objects in `data.ts`. Flyer prices come from `packages`, so they can't drift from the Websites page. Valentines Model Mash and Hive Recovery stay on the wall, and the people in the client footage are cleared for the posters (Robert, Dec 22).
+- **Coming soon:** `wallSoon` in `data.ts`, one entry per project, each with a poster and a short note. Only add a project Robert says can be announced. The first is The People Who Run Portland, set for 2027. Lifting it shows a second poster for the same film.
+- **"Now put yours up":** Robert, Dec 22: these don't reuse posters from finished jobs. Each genre has its own art: a public-domain museum picture with one modern thing from running a business printed on it (pencil, coffee, traffic cone, "back in 5 minutes" sign, wet floor sign). Sources and rights are in `scripts/posters/src/museum/SOURCES.md`; the slip credits the three collections. The name stays in the browser (the privacy page says so; keep that true). It also goes into the credits. The five looks are in `GENRES` in `home.tsx`, and `front: true` means part of the picture stands in front of the name. A name has to stay readable, so check a short, a normal and a long one after moving anything. `MEASURED` holds the letter sizes of "Your Name", so the first paint is right before the fonts load.
 - **Credits:** every line fills the sheet. `--fit` comes from League Gothic's letter widths (`ADVANCE`), so there's nothing to measure. Lines are in `wallCredits`: one set for wide screens, one for phones. Keep each phone line short.
 - **Painted headings:** `.painted` clips a chipped-paint picture to the letters, over a pale fill in case the picture fails. They have `pointer-events: none` because tall letters overlap the buttons below.
 - **`.paper`** turns the text tokens to ink on cream for anything printed on paper (header, slips, flyers, credits, FAQ).
@@ -119,6 +120,8 @@ Robert picked this design ("4A") from three rounds of mockups, replacing "Throug
 3. Run `python3 scripts/posters/build.py <name>` (needs Pillow, numpy and opencv-python). It writes the two sizes to `public/home/wall/`.
 4. Cut the clip for underneath: single clean shots, no burned-in titles, no audio, 2 to 9 s, `film-<name>.mp4` plus a first-frame `.webp`. For a photo, `under-<name>.webp`.
 5. Add the job to `wallFilms` in `data.ts` and place it with a `.film-<name>` rule in `index.css`.
+
+To change a genre poster, edit its `g_<name>()` in `scripts/posters/genres.py` and run `python3 scripts/posters/build.py <genre>`. All five share one crease pattern (`SEED`), because the creases are laid over the live name.
 
 ### Homepage fonts (all SIL OFL, licenses in `public/fonts/OFL.txt`)
 

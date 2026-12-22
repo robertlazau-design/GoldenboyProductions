@@ -134,9 +134,7 @@ def p_dis():
 def p_door():
     im,_=load(SRC+'royal-gloves.webp'); s=blank('#e9e3d2'); a,_=place(im,None,-880,0,2700); g=gray(a,.02,.8,.75); hsv=cv2.cvtColor(np.clip(a,0,255).astype(np.uint8),cv2.COLOR_RGB2HSV); red=cv2.GaussianBlur((((hsv[...,0]<9)|(hsv[...,0]>168))&(hsv[...,1]>120)&(hsv[...,2]>45)).astype(np.float32),(0,0),2)
     s=ink(s,red,'#f0301c'); s=ink(s,half(np.clip(1-g,0,1),8,45),'#17120f'); t=txt([dict(text='The',font='trickster',fit=560,x=64,y=1270),dict(text='door',font='trickster',fit=1070,x=64,y=1600)]); s=ink(s,cv2.dilate(t,np.ones((13,13))),'#17120f'); s=ink(s,t,'#ffc21a'); s=ink(s,cv2.dilate(block([[('for','ROYAL BRAND WOODWORKING')],[('photographs by','GRANT PAULI'),('website by','ROBERT LAZAU')]],1716,size=46),np.ones((15,15))),'#17120f'); s=ink(s,block([[('for','ROYAL BRAND WOODWORKING')],[('photographs by','GRANT PAULI'),('website by','ROBERT LAZAU')]],1716,size=46),'#ffffff'); save('door',finish(s,'#f7f2e4',9,.35))
-# --- blank only: black and gold portrait for "Put yours up"
-def p_classic():
-    im,m=load(SRC+'armadas-woman.webp',SRC+'armadas-woman-matte.webp'); s=blank('#f7b51c'); a,q=place(im,m,-330,-30,2700); g=gray(a,.05,.82,.8)
-    bg=gray(a,.05,.9,1); s=ink(s,half(np.clip(.95-bg*.55,0,1)*(1-q),8,52),'#15110a'); s=ink(s,q,'#fff3cf'); s=ink(s,half(np.clip(1-g,0,1),8,45)*q,'#15110a')
-    yy=np.mgrid[0:H,0:W][0].astype(np.float32); b=np.clip((yy-1080)/330,0,1); t=np.clip((200-yy)/200,0,1)*.6; b=np.maximum(b,t)[...,None]; s=s*(1-b)+rgb('#15110a')*b; save('classic',finish(s,'#fff1c9',12,.3))
-A=dict(classic=p_classic,golden=p_golden,strain=p_strain,jerry=p_jerry,hayes=p_hayes,emopi=p_emopi,val=p_val,hive=p_hive,dis=p_dis,door=p_door)
+# --- 10 The People Who Run Portland: a Paris street sweeper of about 1857, in a hi-vis vest. The finished print is kept as a picture
+def p_portland():
+    im,_=load(SRC+'museum/portland.webp'); save('portland',finish(im.astype(np.float32),'#f4f5f8',10,.3))
+A=dict(portland=p_portland,golden=p_golden,strain=p_strain,jerry=p_jerry,hayes=p_hayes,emopi=p_emopi,val=p_val,hive=p_hive,dis=p_dis,door=p_door)

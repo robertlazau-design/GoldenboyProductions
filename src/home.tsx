@@ -10,7 +10,7 @@
 // still. Nothing under a poster downloads until it's lifted.
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { business, replyPromise, services, wallAbout, wallCredits, wallDoor, wallFilms, wallFlyers, wallHero, type WallPoster } from './data';
+import { business, replyPromise, services, wallAbout, wallCredits, wallDoor, wallFilms, wallFlyers, wallHero, wallSoon, type WallPoster } from './data';
 import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
 
@@ -233,14 +233,18 @@ type Genre = {
   width: number;
   tilt?: number;
   shadow?: string;
-  man?: boolean; // a cutout stands in front of the name
+  front?: boolean; // part of the picture stands in front of the name
+  foot?: React.CSSProperties; // where the small print goes, if not centered
+  scene: string; // what the picture shows, for screen readers
 };
+// The pictures are public-domain museum pieces, not frames from anyone's film
+// (scripts/posters/src/museum/SOURCES.md), printed by scripts/posters/genres.py.
 const GENRES: Genre[] = [
-  { label: 'Drama', face: 'Sprat Condensed', size: 28, art: 'classic', ink: ['#f7b51c', '#f7b51c'], small: '#fff3cf', two: [[0.625, 0.115], [0.755, 0.09]], one: [0.65, 0.19], stretch: 1.9, width: 0.82 },
-  { label: 'Western', face: 'Savate', size: 24, art: 'hayes', ink: ['#2a1512', '#f6dfb4'], small: '#f6dfb4', two: [[0.06, 0.14], [0.745, 0.115]], one: [0.06, 0.15], stretch: 1.9, width: 0.82 },
-  { label: 'Monster movie', face: 'Matemasie', size: 23, art: 'jerry', ink: ['#e4141c', '#e4141c'], small: '#fff3d6', two: [[0.075, 0.13], [0.215, 0.12]], one: [0.085, 0.2], stretch: 2, width: 0.8, tilt: -4, shadow: '.05em .055em 0 #1c0f12' },
-  { label: 'Dark comedy', face: 'Exile', size: 26, art: 'strain', ink: ['#160f3a', '#160f3a'], small: '#fff4d8', two: [[0.06, 0.13], [0.2, 0.14]], one: [0.075, 0.26], stretch: 2.7, width: 0.84, man: true },
-  { label: 'Disaster', face: 'Barrio', size: 27, art: 'dis', ink: ['#fff1e4', '#fff1e4'], small: '#ffb8a8', two: [[0.6, 0.125], [0.735, 0.12]], one: [0.66, 0.19], stretch: 1.9, width: 0.82 },
+  { label: 'Drama', face: 'Sprat Condensed', size: 28, art: 'drama', ink: ['#ffdcc4', '#ffdcc4'], small: '#ffdcc4', two: [[0.625, 0.115], [0.755, 0.09]], one: [0.65, 0.19], stretch: 1.9, width: 0.82, scene: 'an old man with wild white hair and a pencil behind his ear' },
+  { label: 'Western', face: 'Savate', size: 24, art: 'western', ink: ['#fff0cf', '#fff0cf'], small: '#fff0cf', two: [[0.06, 0.1], [0.172, 0.088]], one: [0.07, 0.17], stretch: 1.9, width: 0.82, front: true, scene: 'a cowboy on a bucking horse, holding a coffee to go' },
+  { label: 'Monster movie', face: 'Matemasie', size: 23, art: 'monster', ink: ['#ff4a12', '#ff4a12'], small: '#e3ff8a', two: [[0.06, 0.108], [0.177, 0.098]], one: [0.07, 0.19], stretch: 2, width: 0.8, tilt: -4, shadow: '.05em .055em 0 #230b4a', front: true, scene: 'a giant rhinoceros over a small downtown, with a traffic cone on its horn' },
+  { label: 'Dark comedy', face: 'Exile', size: 26, art: 'comedy', ink: ['#160d1c', '#160d1c'], small: '#fff4dc', two: [[0.05, 0.104], [0.161, 0.106]], one: [0.055, 0.205], stretch: 2.7, width: 0.84, front: true, foot: { left: '49.5%', right: '7%', bottom: '5.4%', fontSize: '3.05cqw' }, scene: 'a skeleton waiting at a counter with a sign that says back in 5 minutes' },
+  { label: 'Disaster', face: 'Barrio', size: 27, art: 'disaster', ink: ['#fff3d6', '#fff3d6'], small: '#fff3d6', two: [[0.065, 0.13], [0.205, 0.125]], one: [0.08, 0.2], stretch: 1.9, width: 0.82, foot: { left: '7%', right: '37%' }, scene: 'an erupting volcano behind a wet floor sign' },
 ];
 
 // Two lines, as even as they can be.
@@ -336,10 +340,23 @@ function YourPoster({ name, setName: onName, link }: { name: string; setName: (v
     height: 1322,
     loading: 'lazy' as const,
   });
+  // Fetch the other pictures once someone reaches for the form, so a change of
+  // genre changes the picture and the name together.
+  const warmed = React.useRef(false);
+  const warm = () => {
+    if (warmed.current || saveData()) return;
+    warmed.current = true;
+    GENRES.forEach(x =>
+      [x.art, ...(x.front ? [`${x.art}-front`] : [])].forEach(n => {
+        const { src, srcSet, sizes } = sheet(`genre-${n}`);
+        Object.assign(new Image(), { sizes, srcset: srcSet, src });
+      }),
+    );
+  };
   return (
     <div ref={box} className="yours">
-      <div className="yours-sheet" role="img" aria-label={`A film poster: ${shown}, a ${g.label.toLowerCase()}`}>
-        <img {...sheet(`blank-${g.art}`)} alt="" />
+      <div className="yours-sheet" role="img" aria-label={`A film poster: ${shown}, a ${g.label.toLowerCase()}. It shows ${g.scene}.`}>
+        <img {...sheet(`genre-${g.art}`)} alt="" />
         {setName(g, shown, live).map((l, i) => (
           <span
             key={i}
@@ -351,8 +368,8 @@ function YourPoster({ name, setName: onName, link }: { name: string; setName: (v
             </span>
           </span>
         ))}
-        {g.man && <img {...sheet('blank-strain-man')} alt="" />}
-        <span className="yours-small" style={{ color: g.small }}>
+        {g.front && <img {...sheet(`genre-${g.art}-front`)} alt="" />}
+        <span className="yours-small" style={{ color: g.small, ...g.foot }}>
           <span>
             <small>with</small> EVERYONE ON YOUR PAYROLL
           </span>
@@ -366,7 +383,7 @@ function YourPoster({ name, setName: onName, link }: { name: string; setName: (v
         <h2 id="yours-h" className="painted text-[clamp(72px,8.9vw,146px)]">
           Now put yours up
         </h2>
-        <div className="paper yours-slip">
+        <div className="paper yours-slip" onPointerEnter={warm} onFocus={warm}>
           <label htmlFor="your-name" className="block font-medium">
             Your business, or just you
           </label>
@@ -388,9 +405,9 @@ function YourPoster({ name, setName: onName, link }: { name: string; setName: (v
             ))}
           </div>
           <p className="mt-6">
-            These are frames from Robert&rsquo;s films. Yours would have you in it.{' '}
+            Pictures from the Cleveland Museum of Art, the Library of Congress and the Wellcome Collection. Yours would have you in it.{' '}
             <a {...link('/contact')} className="font-medium underline underline-offset-4">
-              Start the real one
+              Start yours
             </a>
           </p>
         </div>
@@ -564,6 +581,31 @@ export function HomePage({ link, children }: { link: LinkTo; children?: React.Re
             Video production
           </a>
         </p>
+      </section>
+
+      <section id="coming-soon" className="wall-sec wall-gap wall-soon" data-spot="home-soon" aria-labelledby="soon-h">
+        <div className="soon-side">
+          <h2 id="soon-h" className="painted text-[clamp(84px,12.6vw,196px)]">
+            Coming <br />
+            soon
+          </h2>
+          {wallSoon.map(({ art, title, about, to, ask }) => (
+            <div key={art} className="soon-note">
+              <h3>{title}</h3>
+              <p>{about}</p>
+              <a {...link(to)} className="wall-link">
+                {ask}
+              </a>
+            </div>
+          ))}
+        </div>
+        <div className="soon-posters">
+          {wallSoon.map(p => (
+            <React.Fragment key={p.art}>
+              <Poster poster={p} link={link} sizes="(max-width: 760px) 96vw, 46vw" />
+            </React.Fragment>
+          ))}
+        </div>
       </section>
 
       <section id="yours" className="wall-sec wall-gap" data-spot="home-yours" aria-labelledby="yours-h">
