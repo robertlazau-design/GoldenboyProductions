@@ -110,6 +110,7 @@ function Poster({
     timer.current = window.setTimeout(() => setPhase(p => (p === 'down' ? 'flat' : p)), 1150);
   }, []);
   const lift = React.useCallback(() => {
+    if (!poster.under) return;
     window.clearTimeout(timer.current);
     setSrc(img.current?.currentSrc || img.current?.src || '');
     if (reducedMotion()) {
@@ -120,7 +121,7 @@ function Poster({
     setPhase(p => (p === 'flat' ? 'ready' : 'up'));
     if (!saveData()) film.current?.play().catch(() => {}); // caught on its way down
     timer.current = window.setTimeout(() => setPhase('up'), 50);
-  }, []);
+  }, [poster.under]);
   React.useImperativeHandle(handle, () => ({ lift, drop }), [lift, drop]);
   React.useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -172,7 +173,7 @@ function Poster({
           if (!touch.current) drop();
         }}
         onClick={e => {
-          if (touch.current && phase !== 'up') {
+          if (poster.under && touch.current && phase !== 'up') {
             e.preventDefault();
             onTouched?.();
             if (openByTouch !== drop) openByTouch?.();

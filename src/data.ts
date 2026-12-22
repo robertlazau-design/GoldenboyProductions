@@ -999,7 +999,7 @@ export const sunStar = {
 // finishedProjects and clientNames, nothing made up.
 export type WallPoster = {
   art: string;
-  under: string;
+  under?: string; // left out: the poster stays pasted down and is just a link
   clip: boolean; // a film under the poster, or a photo
   title: string;
   meta: string;
@@ -1027,7 +1027,7 @@ export const wallFilms: WallPoster[] = [
 // show up by themselves. Only projects Robert has said can be announced.
 export const wallSoon: Array<WallPoster & { about: string; ask: string }> = [
   {
-    art: 'portland', under: 'portland', clip: false, title: 'The People Who Run Portland', meta: 'Documentary, 2027', cta: 'Ask about it', to: '/contact', cursor: 'View',
+    art: 'portland', clip: false, title: 'The People Who Run Portland', meta: 'Documentary, 2027', cta: 'Ask about it', to: '/contact', cursor: 'Ask',
     about: 'A documentary about the people who keep Portland running and get taken for granted.',
     ask: 'Ask Robert about it',
   },
