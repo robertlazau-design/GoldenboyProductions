@@ -48,14 +48,14 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 
 | File | What's in it |
 | --- | --- |
-| `src/App.tsx` | App shell, header, routes, contact form and custom cursor |
-| `src/home.tsx` | The homepage, "The wall" |
+| `src/App.tsx` | App shell, header, routes, Contact page and custom cursor |
+| `src/home.tsx` | The homepage, plus the shared `Poster` and `PhoneTabs` |
 | `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
-| `src/effects.tsx` | Motion effects |
-| `src/index.css` | Brand tokens, effect styles and the homepage styles (`.wall`) |
-| `scripts/posters/` | Prints the homepage posters into `public/home/wall/`. Not part of the build |
+| `src/effects.tsx` | The sun mark, and the effects from the last design |
+| `src/index.css` | Brand tokens, and the look of every page (`.wall`) |
+| `scripts/posters/` | Prints the posters into `public/home/wall/`. Not part of the build |
 
 ## Brand (the one place for the look)
 
@@ -74,7 +74,7 @@ Brand v2, "Work Light" (Nov 2026). Full brand book: the Golden Boy Productions d
 
 Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette colors.
 
-- **Themes:** every page but the homepage is Overcast (daylight). Wrap a section in `.theme-dark` for "lights down": the footer and the film player. The homepage has its own look; see "The homepage" below.
+- **Where it applies:** since Dec 22, 2026 every page has the look of "The wall" below. The brand book still covers the footer, the header lettering, the sun, sluglines and anything outside this site. Overcast shows nowhere on the site now; `.theme-dark` is the default for text on the boards, and `.paper` for text on paper.
 - **Type:** Golden Boy Gothic, our renamed cut of Special Gothic (SIL OFL), self-hosted in `public/fonts/`. `font-display` = Expanded Bold for headings; `font-sans` = Regular/Medium for text; `font-label` = Condensed Bold for uppercase labels, nav and buttons, tracking `tracking-label` (0.03em). `font-slug` = Courier Prime for sluglines and screenplay-style quotes. No italics, no wide tracking.
 - **The sun:** `SunMark` (static, `currentColor`) in `effects.tsx`; files in `public/brand/`. In the font, ☀ (U+2600) is the outline sun and ☼ (U+263C) the solid one.
 - **Slugline tape:** `.slug` in `index.css`. Real places and times only: `EXT. TRUCK YARD - GRESHAM, OR - MORNING`.
@@ -92,15 +92,15 @@ Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette color
 - **Phones:** check that nothing makes the page scroll sideways (`scrollWidth` must equal the viewport width).
 - **Intro card:** `index.html` shows it once per browser session; after that `html.intro-seen` is set. The same head script sets `html.js`, which the homepage header needs before first paint.
 
-## The homepage: "The wall" (Dec 22, 2026)
+## "The wall" (Dec 22, 2026)
 
-Robert picked this design ("4A") from three rounds of mockups, replacing "Through the O" (Nov 18). It's a green plywood fence with a wheat-pasted film poster for every job. The brand book doesn't apply here: the wall has its own colors and one typeface per film. It still applies everywhere else.
+Robert picked this design ("4A") from three rounds of mockups, replacing "Through the O" (Nov 18). It's a green plywood fence with a wheat-pasted film poster for every job. The wall has its own colors and one typeface per film. The same day he asked for every other page in the same theme ("redesign all the other pages on this site as well? same theme?"), so it's the whole site now. The homepage comes first below, the other pages after.
 
 - **Order:** three posters and the H1 strip → "Your name above the title" (about) → five more films → Coming soon → "Now put yours up" (type a name onto a poster) → Photos → Websites (prices as tear-off flyers) → the credits → FAQ (kept for the FAQ structured data) → the phone number.
 - **What the page says:** the client is the star. The credits are about them, never about Robert's gear or crew.
 - **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with"). Matman is off the homepage; it has its own page and the trades page.
 - **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
-- **Header:** a strip of paper. It slides away as you scroll down and comes back as soon as you scroll up, anywhere on the page (`.home-header`, `data-state` set in `App.tsx`). Robert asked for that on Nov 18.
+- **Header:** a strip of paper. It slides away as you scroll down and comes back as soon as you scroll up, anywhere on the page (`.site-header`, `data-state` set in `App.tsx`). Robert asked for that on Nov 18.
 - **Lifting a poster:** `Poster` and `Roll` in `src/home.tsx`. The sheet is 12 strips hinged with `rotateX`, in the page only while it's up. The film under it starts downloading when the poster lifts, not before.
   - Mouse: hover lifts it, a click opens the project. Touch: the first tap lifts it, the second opens. Keyboard: focus lifts it, Enter opens.
   - The middle poster lifts once by itself after load, unless someone has already touched a poster or scrolled.
@@ -113,17 +113,39 @@ Robert picked this design ("4A") from three rounds of mockups, replacing "Throug
 - **Painted headings:** `.painted` clips a chipped-paint picture to the letters, over a pale fill in case the picture fails. They have `pointer-events: none` because tall letters overlap the buttons below.
 - **`.paper`** turns the text tokens to ink on cream for anything printed on paper (header, slips, flyers, credits, FAQ).
 
+### The other pages
+
+All in `src/pages.tsx`, except Contact (`src/App.tsx`, because it holds the form). Shared pieces: `Slips` (torn notices), `Steps` (painted numbers, only for things that happen in order), `Prints` (photos with torn edges), `PosterRow`, `SitePosters`, `OpenSpot` and `Close` (heading, phone number, reply promise, button).
+
+| Page | What hangs there |
+| --- | --- |
+| `/work` | Every job as a poster, edge to edge, with filters, then "The full list" on paper: every job in words. Order and links are in `wallWork` (`data.ts`). `BIG` in `pages.tsx` says which sheets are double size for each filter, so the wall comes out as a full rectangle: check all four filters after adding a poster |
+| `/work/<slug>` | The fence is painted in the film's color (`data-paint`, one block per poster in `index.css`), and the title is set in the film's typeface (`face` and `em` in `wallWork`; `em` is the title's width in ems, whole and by its longest word). Then the poster, the player, a slip of facts, photos, more films |
+| `/services/web-design` | A poster per client site with the real homepage underneath, then the packages as full flyers with phone tabs |
+| `/services/video-production` | What Robert makes on slips, then six posters |
+| `/services/media-consulting` | A script page marked up in red pencil |
+| `/trucking-towing-trades` | Five client posters, needs on slips, two stories with prints |
+| `/about` | Robert's portrait as a pasted print, his quote painted across the boards, the sun painted big |
+| `/contact` | The form as a flyer with phone tabs to tear off |
+| `/privacy`, hidden Recaps and Movies | One plain sheet of paper |
+| `public/404.html` | Its own static copy of the look: update it by hand |
+
+- **Boards:** inner pages use `boards-green-1440.webp`, which shows less bare wood than the homepage's `boards-1440.webp` because there's more text on it. Film colors are in `PAINT` in `build.py`; keep them dark enough for cream text (4.5:1).
+- **Headings:** `.painted.flat` for headings that can run past one line. Plain `.painted` is taller than its box, so it's only for short ones.
+- **Client-site posters** (Tow Guys, FX4, Pasture & Paw, Kyree Films, Maple Classic Guide) are Robert's own posters for his clients, not the clients' branding: a museum picture and one thing from the client's day. If a client objects, take `art` out of `wallWork`. No MapleStory artwork on the Maple one.
+- **The real homepage underneath** (`under-<name>.webp`, 640x966) is a picture taken Dec 22, 2026. Take a new one when a client's homepage changes. Nothing loads from WordPress.com any more.
+
 ### Adding or swapping a poster
 
-1. Put the picture in `scripts/posters/src/`, plus a matte if someone is cut out. Real films and real facts only.
-2. Write a `p_<name>()` in `scripts/posters/press.py` and add it to `WALL` in `build.py` with a new seed (the seed sets the creases and tears).
+1. Put the picture in `scripts/posters/src/` (museum pictures in `src/museum/`, with a line in `SOURCES.md`), plus a matte if someone is cut out. Real films and real facts only.
+2. Write a `p_<name>()` in `scripts/posters/press.py` (films) or `sites.py` (Matman, Refined Kollective and client websites) and add it to `WALL` in `build.py` with a new seed (the seed sets the creases and tears).
 3. Run `python3 scripts/posters/build.py <name>` (needs Pillow, numpy and opencv-python). It writes the two sizes to `public/home/wall/`.
 4. Cut the clip for underneath: single clean shots, no burned-in titles, no audio, 2 to 9 s, `film-<name>.mp4` plus a first-frame `.webp`. For a photo, `under-<name>.webp`.
-5. Add the job to `wallFilms` in `data.ts` and place it with a `.film-<name>` rule in `index.css`.
+5. Add the job to `wallWork` in `data.ts`. For the homepage, add it to `wallFilms` too and place it with a `.film-<name>` rule in `index.css`.
 
 To change a genre poster, edit its `g_<name>()` in `scripts/posters/genres.py` and run `python3 scripts/posters/build.py <genre>`. All five share one crease pattern (`SEED`), because the creases are laid over the live name.
 
-### Homepage fonts (all SIL OFL, licenses in `public/fonts/OFL.txt`)
+### Fonts on the wall (all SIL OFL, licenses in `public/fonts/OFL.txt`)
 
 | Font | Where |
 | --- | --- |
@@ -133,41 +155,39 @@ To change a genre poster, edit its `g_<name>()` in `scripts/posters/genres.py` a
 | Exile | Strain, "Dark comedy" |
 | Barrio | Disaster Preparedness, "Disaster" |
 | League Gothic | Credits and small print |
+| Danfo, Bodoni Moda, Interlope, Cantique, Climate Crisis | Film titles on their own pages: Matman, Refined Kollective, Valentines, Hive Recovery, EMOPI. Each loads only there |
 
-The lettering on EMOPI, Valentines, Hive and The door is part of the picture; those fonts are only in `scripts/posters/fonts/`. Font files are the original, unmodified releases, because at least one has a reserved font name.
+The lettering on every poster is part of the picture. Fonts used only there (Trickster, Blaka, Gajraj One, Fruktur, Risque, Jacquard 12) are in `scripts/posters/fonts/`. Font files are the original, unmodified releases, because at least one has a reserved font name.
 
-## Effects in `src/effects.tsx` (styles in `index.css`)
+## Effects in `src/effects.tsx`
 
-| Effect | What it does |
+Only `SunMark` (header and footer), `reducedMotion` and `saveData` are used now. `Letterbox`, `HoverPreview`, `Theater`, `useCardGlow` and the `.glow-card` and `.focus-grid` styles belong to the design before the wall. They stay in the repo because Robert's "cinema pass" copies them to client sites; nothing on this site calls them. Same for the clips in `public/work/clips/`.
+
+`data-cursor` still works: the custom cursor shows a word (`Watch` opens a film page, `View` opens a website).
+
+## What the pages say (SEO pass, Dec 22, 2026)
+
+Robert asked for an SEO pass with the redesign: "make sure all the right things are being said, also fix the wording". Before it, Google showed the site almost only for "golden boy" searches (121 impressions, 1 click in 28 days).
+
+| Page | Search it answers (Semrush, US, monthly) |
 | --- | --- |
-| `SunMark` | The static sun (outline or `solid`) for the header and footer. |
-| `Letterbox` | Widescreen bars open the first time something scrolls into view. |
-| `HoverPreview` | A silent clip plays on hover, or when centered on a phone. It loads only then. |
-| `Theater` | "Lights down" film player (native `<dialog>`). Esc or a click on the dark area closes it. |
-| `useCardGlow` + `.glow-card` | A warm work light follows the mouse on cards. |
-| `.focus-grid` | Hover one card and the rest of the grid softens. |
-| `data-cursor` | The custom cursor shows a word: `Play` (plays here), `Watch` (opens a film page), `View` (opens a website). |
+| `/` | golden boy productions, Portland video and web design |
+| `/services/video-production` | portland video production (170), video production portland (140), video production company portland (90) |
+| `/services/web-design` | portland web design (1,000), web design portland (880), web design gresham oregon (40, the easiest) |
+| `/trucking-towing-trades` | trucking website design (140), towing website design (110) |
 
-## Adding a preview clip
-
-1. Cut a single shot of 2.5–4 s with no cuts in it, no audio and nothing sensitive in the frame.
-2. Encode it with ffmpeg:
-
-   ```bash
-   ffmpeg -ss <start> -t <len> -i in.mp4 -map 0:v:0 -an -map_metadata -1 \
-     -vf "scale=960:540,format=yuv420p" -c:v libx264 -profile:v high \
-     -preset slow -crf 28 -movflags +faststart public/work/clips/<slug>.mp4
-   ```
-
-   Use 960x600 for 16:10 crops, and CRF 30–31 for busy drone footage.
-3. Set `preview: "/work/clips/<slug>.mp4"` on the project in `src/data.ts`.
+- Keep the city and the service in the H1 and title of the service pages. Titles stay at 60 characters or less, descriptions at 155.
+- Say "film" or "video", never "visual". Say "Robert", not "we", for what he does himself.
+- No em dashes, no small label above every heading, no "showcasing" or "capturing the feel of".
+- Homepage questions (`faqs`) are what a customer asks first: cost, what happens next, where. Prices in them have to match `packages`.
+- `WebSite` in `index.html` is named "Golden Boy Productions" so Google can show that above the results instead of "robertlazau.com".
 
 ## Known to-dos
 
 - ProfessionalService (a LocalBusiness type) has the profile's phone, `hasMap` and `sameAs`; no street address, since it's a service-area business.
 - Armadas Exterior has no project page yet (no full film on YouTube); its homepage poster goes to Contact. Add a project once Robert sends the film and its year.
-- The Disaster Preparedness ad's storm, rescue and grocery shots look like stock footage, so the homepage uses only its siren, exit-bar and map shots. Ask Robert before using the others.
-- The old homepage's videos and photos in `public/home/` (everything outside `wall/`) and `InstrumentSerif-Italic.woff2` aren't used any more. Robert decides if they get deleted.
+- The Disaster Preparedness ad's storm, rescue and grocery shots look like stock footage, so the posters use only its siren, exit-bar and map shots. Ask Robert before using the others.
+- The old homepage's videos and photos in `public/home/` (everything outside `wall/`), `InstrumentSerif-Italic.woff2`, `public/work/clips/` and `public/work/site-maple-classic-guide.webp` and `site-tow-guys.webp` aren't used any more. Robert decides if they get deleted.
 
 ## Packages, the client page and the trades page (Nov 24, 2026)
 
@@ -180,7 +200,7 @@ The lettering on EMOPI, Valentines, Hive and The door is part of the picture; th
 
 - The contact form sends through Robert's paid Web3Forms account (form "Golden Boy Productions contact form", to robertlazau@gmail.com, created Nov 24, 2026). The access key is the `VITE_WEB3FORMS_ACCESS_KEY` setting in the Vercel project (Config type, set by Robert); it never goes in the code. Vite bakes it in at build time, so a new key needs a redeploy. Without it the form shows the call/email message instead of pretending to send.
 - Success and failure show on the page (`contactStatus` in `src/App.tsx`), never in a pop-up. A hidden `botcheck` box stops simple bots. Never send a test message yourself; Robert sends the test.
-- `replyPromise` and `nextSteps` in `src/data.ts` are Robert's own words (Nov 24, 2026): he replies within one business day, then a 15-minute call, then a written plan and price. They show on Contact, in every page's contact band, on the service pages (`NextSteps`) and in the thank-you. Change them only when Robert changes how he works.
+- `replyPromise` and `nextSteps` in `src/data.ts` are Robert's own words (Nov 24, 2026): he replies within one business day, then a 15-minute call, then a written plan and price. They show on Contact, at the bottom of every page and in the thank-you; the numbered steps (`NextSteps`) are on Contact and the trades page. Change them only when Robert changes how he works.
 - The movie recommendation form still uses EmailJS; the contact form doesn't.
 
 ## Lead events
@@ -193,7 +213,7 @@ The lettering on EMOPI, Valentines, Hive and The door is part of the picture; th
 ## Privacy page (`/privacy`)
 
 - Content is `privacy` in `src/data.ts`; the page is `PrivacyPage` in `src/pages.tsx`. It's linked in the footer and under the contact form's button.
-- It describes what the site really does: the contact form (Web3Forms), Vercel Web Analytics and Speed Insights, lead events, YouTube and Google Drive players, WordPress.com screenshots on the web design page, and the `gb-intro` note in session storage.
+- It describes what the site really does: the contact form (Web3Forms), Vercel Web Analytics and Speed Insights, lead events, YouTube and Google Drive players, and the `gb-intro` note in session storage.
 - **Any PR that adds a form field, a tracker, an embed or an outside image host updates this page and its `updated` date too.** Same when one is removed.
 - It makes promises for Robert (what he does with messages, that he doesn't sell data, that he'll delete on request). Change those only when he says so.
 

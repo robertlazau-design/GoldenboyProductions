@@ -2,12 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import emailjs from '@emailjs/browser';
 import { track } from '@vercel/analytics';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
-import { ArrowRight, ArrowLeft, Plus, Minus, Camera, X, Send, Mail, Phone } from 'lucide-react';
+import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone } from 'lucide-react';
 import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services } from './data';
 import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
 import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
-import { HomePage } from './home';
-import { SunMark, useCardGlow } from './effects';
+import { HomePage, PhoneTabs } from './home';
+import { SunMark } from './effects';
 
 // What the contact form asks for (Nov 24, 2026): a few plain choices instead of
 // eleven production categories. The pick goes into the Form Sent event.
@@ -68,16 +68,15 @@ export default function App({ initialPath }: { initialPath?: string }) {
     },
   });
   const tabLink = (tab: Tab) => link(TAB_ROUTES[tab].path);
-  useCardGlow();
 
-  // Homepage header: a strip of paper over the top of the wall. Once you scroll,
+  // The header: a strip of paper over the top of the wall. Once you scroll,
   // it slides away going down (so the posters get the whole screen) and comes
   // back the moment you scroll up, anywhere on the page. State lives in
-  // data-state ("top" | "shown" | "hidden"); styles: .home-header in index.css.
+  // data-state ("top" | "shown" | "hidden"); styles: .site-header in index.css.
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = headerRef.current;
-    if (!el || activeTab !== 'home') return;
+    if (!el) return;
     let last = window.scrollY;
     let frame = 0;
     const set = (state: 'top' | 'shown' | 'hidden') => {
@@ -102,7 +101,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
       window.removeEventListener('scroll', onScroll);
       delete el.dataset.state;
     };
-  }, [activeTab]);
+  }, [path]);
 
   // "Get a quote" on a service page: open the contact form with that service picked.
   const QUOTE_TYPES: Record<string, string> = {
@@ -353,7 +352,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
   };
 
   return (
-    <div className={`relative min-h-screen overflow-x-clip text-ink font-sans selection:bg-sun selection:text-on-sun ${activeTab === 'home' ? 'theme-dark bg-fence' : 'bg-ground'}`}>
+    <div className="theme-dark bg-fence relative min-h-screen overflow-x-clip text-ink font-sans selection:bg-sun selection:text-on-sun">
 
       {/* Custom Mouse Cursor (Desktop Only) */}
       {isDesktop && isCursorVisible && (
@@ -402,9 +401,9 @@ export default function App({ initialPath }: { initialPath?: string }) {
 
       <div className="relative z-10">
         {/* Navigation Header */}
-        {/* On the homepage the header is a strip of paper on the wall; it hides as you scroll down and comes back when you scroll up. */}
-        <header ref={headerRef} className={activeTab === 'home' ? 'home-header' : undefined}>
-        <nav className={`w-full max-w-[1400px] mx-auto px-4 md:px-8 py-10 flex flex-col sm:flex-row justify-between items-center border-b gap-6 ${activeTab === 'home' ? 'paper' : 'border-line'}`} aria-label="Main navigation">
+        {/* A strip of paper on the wall; it hides as you scroll down and comes back when you scroll up. */}
+        <header ref={headerRef} className="site-header">
+        <nav className="paper w-full max-w-[1400px] mx-auto flex justify-between items-center gap-6" aria-label="Main navigation">
           <a 
             {...tabLink('home')}
             className="flex items-center gap-3 font-display text-ink text-xl select-none cursor-pointer hover:text-accent transition-colors group"
@@ -485,7 +484,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
         </nav>
         </header>
 
-        <main className={activeTab === 'home' ? 'w-full' : 'w-full max-w-[1400px] mx-auto px-4 md:px-8'}>
+        <main className="w-full">
           
           <AnimatePresence mode="wait" initial={false}>
             {activeTab === 'home' && (
@@ -519,7 +518,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 transition={{ duration: 0.4 }}
               >
                 {/* Favorite Movies / Blog Reviews Section */}
-                <section id="favorite-movies" className="py-16 scroll-mt-12">
+                <div className="wall"><div className="wall-sec wall-top wall-end"><section id="favorite-movies" className="paper sheet scroll-mt-12">
                   <div className="flex justify-between items-end mb-16 border-b border-line pb-6">
                     <div>
                       <span className="text-[13px] text-ink-muted tracking-label uppercase font-label mb-2 block">FILM DIARY & REVIEWS</span>
@@ -765,7 +764,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                       ))
                     )}
                   </div>
-                </section>
+                </section></div></div>
               </motion.div>
             )}
 
@@ -807,187 +806,122 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* Contact Page */}
-                <section id="contact-page" className="py-16 max-w-4xl mx-auto" aria-label="Contact Robert Lazau">
-                  <div className="text-center mb-16">
-                    <span className="text-[13px] text-ink-muted tracking-label uppercase font-label mb-3 block">COLLABORATION & COMMISSION</span>
-                    <h1 className="font-display text-4xl md:text-6xl text-ink tracking-tight">Contact Robert</h1>
-                  </div>
-
-                  <div className="mb-16">
-                    <h2 className="font-display text-xl text-ink mb-6 text-center md:text-left">What happens next</h2>
-                    <NextSteps />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
-                    
-                    {/* Left: Contact Info */}
-                    <div className="md:col-span-5 space-y-8">
-                      <div className="border-t border-line pt-6">
-                        <h3 className="font-display text-lg text-ink mb-2">General Inquiries</h3>
-                        <p className="text-sm text-ink-muted leading-relaxed mb-4">
-                          Films, photos and websites for businesses, nonprofits and cities. {replyPromise}
+                {/* Contact: a flyer to fill in, and the number to tear off it */}
+                <div className="wall">
+                  <section id="contact-page" className="wall-sec wall-top contact" aria-label="Contact Robert Lazau">
+                    <div className="contact-side">
+                      <h1 className="painted flat">Contact Robert</h1>
+                      <div className="service-intro">
+                        <p>Films, photos and websites for businesses, nonprofits and cities in Portland, Gresham and across Oregon.</p>
+                        <p>{replyPromise}</p>
+                        <p>
+                          <a href={business.phoneHref} className="contact-big"><span className="sr-only">Call </span>{business.phone}</a>
+                          <br />
+                          <a href="mailto:robertlazau@gmail.com" className="contact-big">robertlazau@gmail.com</a>
                         </p>
-                        <a 
-                          href="mailto:robertlazau@gmail.com" 
-                          className="text-xs uppercase font-label tracking-label text-accent hover:text-ink transition-colors flex items-center gap-2"
-                        >
-                          <Mail size={14} /> robertlazau@gmail.com
-                        </a>
-                        <a
-                          href={business.phoneHref}
-                          className="mt-4 text-xs uppercase font-label tracking-label text-accent hover:text-ink transition-colors flex items-center gap-2"
-                        >
-                          <Phone size={14} aria-hidden="true" /> <span className="sr-only">Call </span>{business.phone}
-                        </a>
                       </div>
-
-                      <div className="border-t border-line pt-6">
-                        <h3 className="font-display text-lg text-ink mb-2">Professional Socials</h3>
-                        <div className="grid grid-cols-2 gap-4 text-center mt-4">
-                          <a 
-                            href="https://www.instagram.com/robertrgb/?hl=en" 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="border border-line hover:border-ink/40 bg-ground-raised hover:bg-ground-raised py-4 text-[13px] uppercase font-label tracking-label text-ink-muted hover:text-accent transition-all"
-                          >
-                            Instagram
-                          </a>
-                          <a 
-                            href="https://www.imdb.com/name/nm14415874/" 
-                            target="_blank" 
-                            rel="noreferrer"
-                            className="border border-line hover:border-ink/40 bg-ground-raised hover:bg-ground-raised py-4 text-[13px] uppercase font-label tracking-label text-ink-muted hover:text-accent transition-all"
-                          >
-                            IMDb
-                          </a>
-                        </div>
-                      </div>
-
-                      <div className="border-t border-line pt-6">
-                        <h3 className="font-display text-lg text-ink mb-3">Worked with us?</h3>
-                        <a
-                          href={business.googleReview}
-                          target="_blank"
-                          rel="noopener"
-                          className="text-xs uppercase font-label tracking-label text-accent hover:text-ink transition-colors inline-flex items-center gap-2"
-                        >
-                          Leave a Google review <ArrowRight size={14} aria-hidden="true" />
-                        </a>
-                      </div>
-
-                      <div className="border-t border-line pt-8 flex justify-center md:justify-start">
-                        <img
-                          src="/brand/gb-lockup-stacked.svg"
-                          alt="Golden Boy Productions"
-                          className="h-14 md:h-16 w-auto select-none"
-                        />
-                      </div>
+                      <ul className="contact-links">
+                        <li><a href={business.googleReview} target="_blank" rel="noopener" className="wall-link">Worked with Robert? Leave a Google review</a></li>
+                        <li><a href={business.instagram} target="_blank" rel="noopener" className="wall-link">Golden Boy on Instagram</a></li>
+                        <li><a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer" className="wall-link">Robert on Instagram</a></li>
+                        <li><a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noreferrer" className="wall-link">IMDb</a></li>
+                      </ul>
                     </div>
 
-                    {/* Right: Contact Form */}
-                    <div className="md:col-span-7 order-first md:order-none bg-ground-raised border border-line p-6 md:p-8 rounded-sm">
-                      <h3 className="font-display text-xl text-ink mb-6">Send a Message</h3>
+                    <div className="paper flyer contact-flyer" style={{ '--paper': '#fff6e2' } as React.CSSProperties}>
+                      <div className="flyer-body">
+                      <h2>Send a message</h2>
                       {contactStatus === 'sent' ? (
-                        <div role="status" className="space-y-4">
-                          <p className="font-display text-2xl text-ink">Got it. Thank you.</p>
-                          <p className="text-sm text-ink-muted leading-relaxed">{replyPromise}</p>
-                          <p className="text-sm text-ink-muted leading-relaxed">
+                        <div role="status" className="contact-sent">
+                          <p>Got it. Thank you.</p>
+                          <p>{replyPromise}</p>
+                          <p>
                             Next: {nextSteps[2].title.toLowerCase()}, then {nextSteps[3].title.toLowerCase()}.
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => setContactStatus('idle')}
-                            className="text-xs uppercase font-label tracking-label text-accent hover:text-ink transition-colors"
-                          >
+                          <button type="button" onClick={() => setContactStatus('idle')} className="underline underline-offset-4 decoration-2 cursor-pointer">
                             Send another message
                           </button>
                         </div>
                       ) : (
-                      <form onSubmit={handleContactSubmit} className="space-y-6">
-                        <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+                      <form onSubmit={handleContactSubmit} className="contact-form">
+                        <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" />
                         <div>
-                          <label htmlFor="contact-name" className="block text-[13px] uppercase font-label tracking-label text-ink-muted mb-2">Your Name *</label>
-                          <input 
+                          <label htmlFor="contact-name">Your name</label>
+                          <input
                             id="contact-name"
-                            type="text" 
+                            type="text"
                             required
                             value={contactName}
                             onChange={(e) => setContactName(e.target.value)}
                             autoComplete="name"
-                            className="w-full bg-ground-raised border border-line px-4 py-3 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="contact-email" className="block text-[13px] uppercase font-label tracking-label text-ink-muted mb-2">Email Address *</label>
-                          <input 
+                          <label htmlFor="contact-email">Your email</label>
+                          <input
                             id="contact-email"
-                            type="email" 
+                            type="email"
                             required
                             value={contactEmail}
                             onChange={(e) => setContactEmail(e.target.value)}
                             autoComplete="email"
                             placeholder="you@yourbusiness.com"
-                            className="w-full bg-ground-raised border border-line px-4 py-3 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="contact-type" className="block text-[13px] uppercase font-label tracking-label text-ink-muted mb-2">What do you need?</label>
-                          <select 
+                          <label htmlFor="contact-type">What do you need?</label>
+                          <select
                             id="contact-type"
                             value={contactType}
                             onChange={(e) => setContactType(e.target.value)}
-                            className="w-full bg-ground-raised border border-line px-4 py-3 text-sm text-ink focus:outline-none focus:border-accent transition-colors appearance-none"
                           >
                             {CONTACT_TYPES.map(t => (
-                              <option key={t} value={t} className="bg-ground">{t}</option>
+                              <option key={t} value={t}>{t}</option>
                             ))}
                           </select>
                         </div>
 
                         <div>
-                          <label htmlFor="contact-message" className="block text-[13px] uppercase font-label tracking-label text-ink-muted mb-2">Your Message *</label>
+                          <label htmlFor="contact-message">Your message</label>
                           <textarea
                             id="contact-message"
                             required
-                            rows={5}
+                            rows={4}
                             value={contactMessage}
                             onChange={(e) => setContactMessage(e.target.value)}
                             placeholder="Tell Robert what's going on: more calls, a video, a new site, or not sure yet."
-                            className="w-full bg-ground-raised border border-line px-4 py-3 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                           />
                         </div>
 
                         {contactStatus === 'error' && (
-                          <p role="alert" className="text-sm text-ink leading-relaxed border border-line p-4">
+                          <p role="alert" className="contact-error">
                             That didn't go through. Please call Robert at{' '}
-                            <a href={business.phoneHref} className="text-accent underline">{business.phone}</a> or email{' '}
-                            <a href="mailto:robertlazau@gmail.com" className="text-accent underline">robertlazau@gmail.com</a>.
+                            <a href={business.phoneHref} className="underline">{business.phone}</a> or email{' '}
+                            <a href="mailto:robertlazau@gmail.com" className="underline">robertlazau@gmail.com</a>.
                           </p>
                         )}
 
-                        <button 
-                          type="submit" 
-                          disabled={contactStatus === 'sending'}
-                          className="w-full py-3 rounded-sm bg-sun text-on-sun text-[13px] uppercase font-label tracking-label hover:bg-ink hover:text-ground transition-all font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                        >
-                          <Send size={12} /> {contactStatus === 'sending' ? 'Sending...' : 'Send Message'}
+                        <button type="submit" disabled={contactStatus === 'sending'} className="contact-send">
+                          <Send size={17} aria-hidden="true" /> {contactStatus === 'sending' ? 'Sending...' : 'Send message'}
                         </button>
-                        <div className="space-y-2 text-xs text-ink-muted text-center">
-                          <p>{replyPromise}</p>
-                          <p>
-                            Your details are only used to answer you and plan the project.{' '}
-                            <a {...link(PRIVACY_PATH)} className="text-accent underline hover:text-ink transition-colors">Privacy</a>
-                          </p>
-                        </div>
+                        <p className="contact-small">
+                          Your details are only used to answer you and plan the project.{' '}
+                          <a {...link(PRIVACY_PATH)} className="underline underline-offset-2">Privacy</a>
+                        </p>
                       </form>
                       )}
+                      </div>
+                      <PhoneTabs label={`Call ${business.phoneBare}`} torn={[2, 6]} tabs={9} />
                     </div>
+                  </section>
 
-                  </div>
-                </section>
+                  <section className="wall-sec wall-gap wall-end" aria-labelledby="next-h">
+                    <h2 id="next-h" className="painted flat">What happens next</h2>
+                    <NextSteps />
+                  </section>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -1031,7 +965,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
             </nav>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center text-[13px] text-ink-muted uppercase font-label tracking-label">
-            <p className="text-center">© {new Date().getFullYear()} Golden Boy Productions — Robert Lazau</p>
+            <p className="text-center">© {new Date().getFullYear()} Golden Boy Productions, Robert Lazau</p>
             <a
               {...tabLink('home')}
               className="mt-4 md:mt-0 inline-flex items-center gap-3 font-display text-xl normal-case tracking-normal text-ink cursor-pointer hover:text-accent transition-colors"

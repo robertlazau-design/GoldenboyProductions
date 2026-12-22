@@ -23,8 +23,8 @@ def paste(n,seed,w=820,pad=46,tear=1.0):
     # shadow under it
     S=cv2.GaussianBlur(np.roll(np.roll(A,9,0),5,1),(0,0),8)*.42+cv2.GaussianBlur(A,(0,0),2.4)*.25; al=A+(1-A)*np.clip(S,0,1); out=np.dstack([rgb*A[...,None]/np.maximum(al,1e-3)[...,None],al*255])
     return np.clip(out,0,255).astype(np.uint8)
-def boards(w=1440,h=1440,col=(48,74,28),seed=4):
-    """painted plywood hoarding, tiles in both directions. col is BGR"""
+def boards(w=1440,h=1440,col=(48,74,28),seed=4,chips=(.70,.8)):
+    """painted plywood hoarding, tiles in both directions. col is BGR; chips is how much bare wood shows (cut-off, strength)"""
     r=np.random.default_rng(seed)
     def tn(sx,sy,s,o=4):
         a=np.zeros((h,w),np.float32); amp=1; q=np.random.default_rng(s)
@@ -34,7 +34,7 @@ def boards(w=1440,h=1440,col=(48,74,28),seed=4):
         a-=a.min(); return a/a.max()
     big=tn(420,420,1,4); brush=tn(5,300,2,3); grain=tn(3,120,3,2); base=np.ones((h,w,3),np.float32)*np.array(col,np.float32)
     s=base*(.80+.34*big[...,None])*(.93+.14*brush[...,None]); wood=np.array([92,128,158],np.float32)*(.7+.5*grain[...,None])
-    ch=np.clip((tn(26,90,7,4)*.75+tn(300,300,8,2)*.25-.70)*16,0,1)[...,None]; s=s*(1-ch*.8)+wood*ch*.8
+    ch=np.clip((tn(26,90,7,4)*.75+tn(300,300,8,2)*.25-chips[0])*16,0,1)[...,None]; s=s*(1-ch*chips[1])+wood*ch*chips[1]
     for x in (0,480,960):   # board joints, a shadow and a lit edge
         for d,v in ((0,.30),(1,.34),(2,.55),(3,1.22),(-1,.7)): s[:,(x+d)%w]*=v
     for y in (3,723):

@@ -16,9 +16,9 @@ export const isTabShown = (tab: Tab) => !HIDDEN_TABS.includes(tab);
 export const TAB_ROUTES: Record<Tab, { path: string; title: string; description: string }> = {
   home: {
     path: '/',
-    title: 'Golden Boy Productions | Video & Websites in Portland, OR',
+    title: 'Golden Boy Productions | Portland Video & Web Design',
     description:
-      'Portland-area director and producer Robert Lazau makes commercials, short films and photos, and builds websites for Gresham and Portland small businesses.',
+      'Portland video production and web design. Robert Lazau makes films, photos and websites for businesses in Portland and Gresham, Oregon. Call (503) 863-8966.',
   },
   movies: {
     path: '/favorite-movies',
@@ -34,9 +34,9 @@ export const TAB_ROUTES: Record<Tab, { path: string; title: string; description:
   },
   contact: {
     path: '/contact',
-    title: 'Contact Robert Lazau | Golden Boy Productions',
+    title: 'Contact Robert Lazau | Golden Boy Productions, Portland',
     description:
-      'Hire Robert Lazau and Golden Boy Productions for a commercial, short film, photography, a website or media consulting in the Portland and Gresham area.',
+      'Call (503) 863-8966 or send a message about a video, photos or a website in Portland or Gresham. Robert Lazau replies himself, within one business day.',
   },
 };
 
@@ -100,33 +100,33 @@ export const pageMeta = (page: Page): { path: string; title: string; description
     case 'about':
       return {
         path: ABOUT_PATH,
-        title: 'About Robert Lazau | Director & Producer',
+        title: 'About Robert Lazau | Portland Director & Producer',
         description:
-          'Robert Lazau is a Portland-area director and producer who founded Golden Boy Productions to tell the stories happening in his own community.',
+          'Robert Lazau is a director and producer in Portland, Oregon. He founded Golden Boy Productions to film the stories happening in his own backyard.',
       };
     case 'work':
       return {
         path: WORK_PATH,
-        title: 'Work: Films, Photos & Websites | Golden Boy Productions',
+        title: 'Portland Films, Photos & Websites | Golden Boy Productions',
         description:
-          'Recent work by Robert Lazau, newest first: commercial films, photo shoots and websites for businesses in Gresham and Portland, plus earlier PSAs and films.',
+          'Commercials, nonprofit films, PSAs, photo shoots and websites by Robert Lazau for businesses, nonprofits and cities in Portland and Gresham, Oregon.',
       };
     case 'project': {
       const p = page.project;
       return {
         path: projectPath(p),
         // Keep titles to 60 characters and descriptions to 155 so Google shows them whole.
-        title: fit(60, `${p.title} — ${p.type} | Robert Lazau`, `${p.title} | Robert Lazau`),
+        title: fit(60, `${p.title}: ${p.type} | Robert Lazau`, `${p.title} | Robert Lazau`),
         description: fit(155, `${p.description} By Robert Lazau, Golden Boy Productions.`, `${p.description} By Robert Lazau.`, p.description),
       };
     }
     case 'trades':
       return {
         path: TRADES_PATH,
-        title: fit(60, 'Websites & Video for Trucking, Towing & Trades | Golden Boy', 'Trucking, Towing & Trades Websites | Golden Boy'),
+        title: fit(60, 'Website Design for Trucking, Towing & Trades | Golden Boy', 'Trucking, Towing & Trades Websites | Golden Boy'),
         description: fit(155,
-          'Websites, films and photos for trucking, towing and trade businesses in Portland and Gresham, by Robert Lazau: Matman Trucking, Tow Guys, FX4 and more.',
-          'Websites, films and photos for trucking, towing and trade businesses in Portland and Gresham, by Robert Lazau of Golden Boy Productions.'),
+          'Website design, film and photos for towing companies, haulers and contractors in Portland and Gresham. Clients include Tow Guys and FX4 Logistics.',
+          'Website design, film and photos for towing companies, haulers and contractors in Portland and Gresham.'),
       };
     case 'privacy':
       return {
@@ -141,7 +141,7 @@ export const pageMeta = (page: Page): { path: string; title: string; description
       const r = page.recap;
       return {
         path: recapPath(r),
-        title: `${r.title} — Project Recap | Robert Lazau`,
+        title: `${r.title}: Project Recap | Robert Lazau`,
         description: r.summary || `Robert Lazau looks back on ${r.title}: the wins, the surprises and what caught him off guard, with behind-the-scenes photos.`,
       };
     }
@@ -247,7 +247,7 @@ export const pageJsonLd = (page: Page): object[] => {
         {
           '@context': 'https://schema.org',
           '@type': 'CollectionPage',
-          name: 'Websites and video for trucking, towing and trade businesses',
+          name: 'Website design, film and photos for trucking, towing and the trades',
           url: canonicalUrl(TRADES_PATH),
           about: ['Trucking', 'Towing', 'Skilled trades'].map(name => ({ '@type': 'Thing', name })),
           provider: ORG,
