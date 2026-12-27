@@ -419,13 +419,21 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .gold-scene h2 { max-width: 12em; font-size: clamp(38px, 5vw, 88px); line-height: 0.98; }
 .gold-scene > p { max-width: 30em; margin: 18px 0 26px; }
 .gold-steps { display: none; }
+/* without the canvas: a row of pictures you push sideways */
+.gold-strip { display: flex; gap: 14px; margin: 0 calc(-1 * var(--pad)) 32px; padding: 0 var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 var(--pad); overscroll-behavior-x: contain; }
+.gold-strip li { flex: none; scroll-snap-align: start; }
+.gold-strip img { display: block; width: auto; height: min(64svh, 48vw); min-height: 220px; border-radius: 6px; object-fit: cover; object-position: 50% 0; }
+.gold-strip.is-sites img { height: auto; min-height: 0; width: min(62vw, 270px); aspect-ratio: 390 / 844; margin-bottom: 12px; border-radius: 26px; border: 5px solid #1c1b19; }
+.gold-hands { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (overflow: clip) {
     html.js .gold-reel:not(.is-still) { height: calc((1 + var(--len)) * 100svh); }
     html.js .gold-reel:not(.is-still) .gold-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
     html.js .gold-reel:not(.is-still) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-    html.js .gold-reel:not(.is-still) .gold-still { display: none; }
+    html.js .gold-reel:not(.is-still) :is(.gold-still, .gold-strip) { display: none; }
+    html.js .gold-reel:not(.is-still) .gold-stage[data-scene="2"] { touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
+    html.js .gold-reel:not(.is-still) .gold-stage[data-held] { cursor: grabbing; }
     html.js .gold-reel:not(.is-still) .gold-scene { position: absolute; inset: auto 0 0; padding: 0 var(--pad) clamp(26px, 4.4svh, 46px) calc(var(--pad) + clamp(120px, 10vw, 168px)); pointer-events: none; }
     html.js .gold-reel:not(.is-still) .gold-scene[data-first] { inset: 0; padding-left: var(--pad); display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(104px, 14svh, 150px); }
     html.js .gold-reel:not(.is-still) .gold-scene[data-on] a { pointer-events: auto; }
@@ -440,6 +448,21 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
     html.js .gold-reel:not(.is-still) .gold-scene[data-on] p > span { transition-delay: 0.08s; }
     html.js .gold-reel:not(.is-still) .gold-scene[data-on] .gold-pill { opacity: 1; transition-delay: 0.18s, 0s, 0s; }
     /* 01, 02, 03: which one you're on, and how far through it */
+    /* the arrows, and the name between them */
+    html.js .gold-reel:not(.is-still) .gold-hands { position: absolute; right: 0; bottom: clamp(26px, 4.4svh, 46px); width: 53vw; display: flex; align-items: center; justify-content: center; gap: 22px; opacity: 0; transition: opacity 0.18s; }
+    html.js .gold-reel:not(.is-still) [data-on] .gold-hands { opacity: 1; transition: opacity 0.5s 0.18s; }
+    html.js .gold-reel:not(.is-still) [data-on] .gold-hands :is(a, button) { pointer-events: auto; }
+    html.js .gold-reel:not(.is-still) .gold-hands div { width: 15.5em; padding: 7px 0 8px; border-radius: 99px; text-align: center; background: rgb(11 11 10 / 0.66); }
+    html.js .gold-reel:not(.is-still) .gold-hands p { margin: 0; padding: 0; line-height: 1.35; white-space: nowrap; animation: hand-in 0.45s var(--ease-cinematic) both; }
+    html.js .gold-reel:not(.is-still) .gold-hands p + p { color: rgb(245 243 236 / 0.78); animation: none; }
+    @media (max-width: 1100px) {
+      html.js .gold-reel:not(.is-still) .gold-hands { right: var(--pad); width: auto; gap: 10px; }
+      html.js .gold-reel:not(.is-still) .gold-hands div { width: auto; min-width: 10em; padding-inline: 18px; }
+    }
+    .gold-hands .is-round { background: rgb(11 11 10 / 0.66); }
+    .gold-hands .is-round:hover { background: var(--word); }
+    .gold-hands .is-round { flex: none; }
+    .gold-hands a { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
     html.js .gold-reel:not(.is-still) .gold-steps { position: absolute; left: var(--pad); bottom: clamp(26px, 4.4svh, 46px); display: grid; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
     html.js .gold-reel:not(.is-still) .gold-stage:not(:has([data-first][data-on])) .gold-steps { opacity: 1; pointer-events: auto; }
     .gold-steps button { position: relative; overflow: hidden; min-height: max(44px, 2.6vw); padding: 0 18px; border-radius: 99px; color: rgb(245 243 236 / 0.78); background: rgb(11 11 10 / 0.78); box-shadow: inset 0 0 0 1px rgb(245 243 236 / 0.2); font-size: clamp(16px, 1vw, 19px); text-align: left; cursor: pointer; }
@@ -547,6 +570,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .spool-label span { display: block; animation: line-up 0.55s var(--ease-cinematic) both; }
 .spool-meta span { animation-delay: 0.05s; }
 .spool-name { font-size: clamp(38px, 5vw, 88px); line-height: 1.02; letter-spacing: -0.05em; padding-bottom: 0.08em; }
+@keyframes hand-in { from { opacity: 0; transform: translateY(0.5em); } }
 @keyframes line-up { from { transform: translateY(105%); } }
 .is-reel .spool-hands { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; flex: none; }
 .is-reel .spool-hands > :not(.gold-link) { display: inline-flex; }
@@ -571,10 +595,9 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .gold-block:has(.gold-soon) { padding-bottom: 0; }
 .gold-sheet .gold-soon h2 { max-width: 6em; margin-bottom: 12px; font-size: clamp(44px, 7.4vw, 140px); line-height: 0.92; letter-spacing: -0.06em; }
 .gold-soon p:first-child { font-weight: 500; }
-.gold-soon .gold-credit { align-self: end; padding-bottom: 26px; font-size: 16px; color: var(--color-ink-muted); }
-.gold-sweeper { position: relative; grid-area: 1 / 2 / span 5 / auto; align-self: end; justify-self: center; width: min(100%, 720px); aspect-ratio: 792 / 1070; }
-.gold-sweeper > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gold-sweeper[data-wait] img + img { opacity: 0; }
+.gold-flagger { position: relative; grid-area: 1 / 2 / span 5 / auto; align-self: end; justify-self: end; width: min(100% + var(--pad) * 0.8, 900px, 82svh); aspect-ratio: 950 / 1070; margin-right: calc(var(--pad) * -0.8); }
+.gold-flagger > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gold-flagger.is-live img { opacity: 0; }
 .gold-soon p { max-width: 26em; font-size: clamp(19px, 1.6vw, 26px); }
 .gold-soon a { justify-self: start; }
 .gold-prices ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(28px, 3.4vw, 56px); border-block: 1px solid var(--color-line); }
@@ -618,6 +641,9 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   .gold-mark p { font-size: 20.6vw; }
   .gold-scene h2, .gold-sheet h2 { font-size: 40px; }
   html.js .gold-reel:not(.is-still) .gold-scene { padding-left: var(--pad); padding-bottom: 92px; }
+  @media (max-height: 720px) { html.js .gold-reel:not(.is-still) .gold-scene:has(.gold-hands) > p { display: none; } html.js .gold-reel:not(.is-still) .gold-scene:has(.gold-hands) h2 { margin-bottom: 16px; } }
+  html.js .gold-reel:not(.is-still) .gold-hands { position: static; width: auto; justify-content: space-between; gap: 8px; margin: 0 0 16px; }
+  html.js .gold-reel:not(.is-still) .gold-hands div { width: auto; padding-inline: 16px; }
   html.js .gold-reel:not(.is-still) .gold-scene[data-first] { padding-top: 0; padding-bottom: 26px; justify-content: flex-end; }
   html.js .gold-reel:not(.is-still) .gold-scene[data-first] h1 { order: 2; margin: 14px 0 0; }
   html.js .gold-reel:not(.is-still) .gold-mark { display: contents; }
@@ -626,8 +652,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   .gold-soon, .faq-sheet { grid-template-columns: minmax(0, 1fr); }
   .gold-sheet .gold-soon h2 { max-width: none; }
   .gold-close .gold-slug { font-size: 15px; }
-  .gold-sweeper { grid-area: auto; width: 100%; order: 6; margin-top: 10px; }
-  .gold-soon .gold-credit { padding-bottom: 0; }
+  .gold-flagger { grid-area: auto; width: calc(100% + var(--pad) * 0.8); order: 6; margin-top: 10px; }
   .gold-prices ul { grid-template-columns: minmax(0, 1fr); }
   .gold-prices li + li { border-left: 0; border-top: 1px solid var(--color-line); }
   .gold-prices a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px 0; align-items: end; }

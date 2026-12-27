@@ -19,3 +19,7 @@ assets/bts/*.heic
 public/videos/
 
 
+
+# Working files of the flagger (scripts/gold/flagger)
+scripts/gold/flagger/work/
+__pycache__/
