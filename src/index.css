@@ -352,6 +352,25 @@ html.theater-open body.custom-cursor-active .theater-close {
   animation: intro-line 0.7s ease-in-out 0.3s both;
 }
 html.intro-seen .intro { display: none; }
+/* The homepage's opening (src/gold.tsx). First paint: the sun alone, already turning. Then the canvas takes it from
+   there, on top of the words, until it goes off. If the script never comes, all of it lets go by itself after 6 seconds. */
+.intro-sun { display: none; }
+html.charge .intro { animation: intro-out 0.6s var(--ease-cinematic) 6s forwards; }
+html.charge .intro > :not(.intro-sun) { display: none; }
+html.charge .intro-sun { --r: 13svh; display: block; position: absolute; left: calc(57.5vw - 2.5svh - var(--r)); top: calc(33svh - var(--r)); width: calc(2 * var(--r)); height: auto; color: var(--color-sun); animation: sun-turn 6s linear infinite, sun-in 0.4s var(--ease-cinematic) both; }
+@media (max-aspect-ratio: 9/10) { html.charge .intro-sun { left: calc(47vw - 1.8svh - var(--r)); top: calc(33.6svh - var(--r)); } }
+html.charging .intro { display: none; }
+html.charging .gold-stage > canvas { z-index: 5; }
+html.charge .site-header { animation: wait 6s steps(1); }
+html.boom .site-header { animation: header-in 0.9s var(--ease-cinematic) 0.75s backwards; }
+html.boom .gold-scene[data-first] :is(h1, p) > span { animation: word-up 1s var(--ease-cinematic) 0.42s backwards; }
+html.boom .gold-scene[data-first] h1 > span { animation-delay: 0.6s; }
+html.boom .gold-scene[data-first] .gold-pill { animation: hand-in 0.6s var(--ease-cinematic) 0.95s backwards; }
+@keyframes sun-turn { to { transform: rotate(1turn); } }
+@keyframes sun-in { from { opacity: 0; } }
+@keyframes wait { from, to { opacity: 0; } }
+@keyframes header-in { from { opacity: 0; transform: translateY(-130%); } }
+@keyframes word-up { from { transform: translateY(112%); } }
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
 }
@@ -591,15 +610,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 }
 .gold-pill.is-round { justify-content: center; width: max(56px, 3.4vw); padding: 0; cursor: pointer; }
 .gold-pill.is-round:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
-.gold-soon { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); grid-template-rows: auto auto auto auto 1fr; gap: 16px 40px; }
-.gold-block:has(.gold-soon) { padding-bottom: 0; }
-.gold-sheet .gold-soon h2 { max-width: 6em; margin-bottom: 12px; font-size: clamp(44px, 7.4vw, 140px); line-height: 0.92; letter-spacing: -0.06em; }
-.gold-soon p:first-child { font-weight: 500; }
-.gold-flagger { position: relative; grid-area: 1 / 2 / span 5 / auto; align-self: end; justify-self: end; width: min(100% + var(--pad) * 0.8, 900px, 82svh); aspect-ratio: 950 / 1070; margin-right: calc(var(--pad) * -0.8); }
-.gold-flagger > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.gold-flagger.is-live img { opacity: 0; }
-.gold-soon p { max-width: 26em; font-size: clamp(19px, 1.6vw, 26px); }
-.gold-soon a { justify-self: start; }
+.gold .gold-prices { padding-top: clamp(80px, 8vw, 150px); }
 .gold-prices ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(28px, 3.4vw, 56px); border-block: 1px solid var(--color-line); }
 .gold-prices li + li { border-left: 1px solid var(--color-line); }
 .gold-prices a { display: grid; gap: clamp(26px, 5vw, 84px) 0; height: 100%; padding: 22px 0 26px clamp(16px, 2vw, 34px); transition: background-color 0.25s; }
@@ -650,10 +661,8 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   html.js .gold-reel:not(.is-still) .gold-mark { display: contents; }
   html.js .gold-reel:not(.is-still) .gold-mark .gold-pill { order: 3; align-self: flex-start; margin-top: 20px; }
   html.js .gold-reel:not(.is-still) .gold-steps { grid-auto-flow: column; bottom: 24px; }
-  .gold-soon, .faq-sheet { grid-template-columns: minmax(0, 1fr); }
-  .gold-sheet .gold-soon h2 { max-width: none; }
+  .faq-sheet { grid-template-columns: minmax(0, 1fr); }
   .gold-close .gold-slug { font-size: 15px; }
-  .gold-flagger { grid-area: auto; width: calc(100% + var(--pad) * 0.8); order: 6; margin-top: 10px; }
   .gold-prices ul { grid-template-columns: minmax(0, 1fr); }
   .gold-prices li + li { border-left: 0; border-top: 1px solid var(--color-line); }
   .gold-prices a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px 0; align-items: end; }

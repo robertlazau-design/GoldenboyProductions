@@ -8,8 +8,7 @@ two can't drift apart: the cutout is the shape that turns gold. The models are
 u2net_human_seg.onnx and isnet-general-use.onnx from github.com/danielgatis/rembg
 (release v0.0.0). They're only needed here, never on the site.
 
-The photos of the Photos scene come from photos.py, the tall screenshots for phones from sites.py,
-and the man on the People Who Run Portland block from flagger/.
+The photos of the Photos scene come from photos.py, the tall screenshots for phones from sites.py.
 The clips come from public/home/hero.mp4 and friends (720p to 900p). Swap in the
 camera originals for a sharper full-screen picture."""
 import sys,os,subprocess,cv2,numpy as np

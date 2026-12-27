@@ -9,9 +9,8 @@
 // Pictures and clips: public/home/gold, made by scripts/gold/build.py.
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { goldAbout, goldPhotos, goldScenes, goldSites, services, wallSoon } from './data';
-import { finePointer, reducedMotion, saveData } from './effects';
-import { Flagger } from './flagger';
+import { goldAbout, goldPhotos, goldScenes, goldSites, services } from './data';
+import { finePointer, reducedMotion, saveData, SUN_SOLID } from './effects';
 import { LastScene } from './scene';
 import { Spool } from './spool';
 import type { LinkTo } from './pages';
@@ -19,7 +18,7 @@ import type { LinkTo } from './pages';
 const ART = '/home/gold/';
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
 
-// Then, further down: a flagger who waves you by, a name you type that turns gold,
+// Then, further down: the work on a reel of film, a name you type that turns gold,
 // and a last scene set in Portland at whatever hour it is.
 
 // The scroll, in screens: how long each scene holds, and how long a cut takes.
@@ -49,10 +48,11 @@ const FRAG = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uMouse, uLamp; uniform float uDpr, uTime, uCut; uniform vec2 uPush; uniform int uA, uB; uniform vec4 uPane[9], uSpot[9], uPhone[6], uFlick;   // each film: sin, cos, height, upper ring; and where it falls on screen
 uniform vec2 uAt; uniform float uPage[6]; uniform ivec3 uAB;
-uniform sampler2D tMan, tFilm, tPhoto, tPanes, tPhones, tWord, tPhotoB, tSmall, tShapes;
+uniform vec4 uOpen; uniform vec3 uSun; uniform vec2 uOrbit;      // the opening: see opening()
+uniform sampler2D tMan, tFilm, tPhoto, tPanes, tPhones, tWord, tPhotoB, tSmall, tShapes, tSun;
 out vec4 o;
 const vec3 DARK = vec3(.043,.043,.039), GOLD = vec3(.922,.710,.090);
-float tall, tablet;                                       // tall: a phone. tablet: tall, but with room to spare
+float tall, tablet, films, before;                                       // tall: a phone. tablet: tall, but with room to spare. films, before: how much of a film is here, and of one in front of him
 float push(int i){ return i == uA ? uPush.x : uPush.y; }      // how far the camera has moved in, for the scene that's leaving and the one arriving
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 vec2 cover(vec2 p, float ar, float at, float zoom){           // where p falls on a picture that fills the screen
@@ -74,7 +74,8 @@ vec4 man(vec2 p){
   vec2 lamp = (p - uLamp) / uRes.y; float lit = exp(-dot(lamp, lamp) * 7.) * (1. - m);   // the lamp: it lands on the wall, so it goes behind him
   c = c * (1. + .55 * lit) + vec3(.085,.062,.030) * lit;
   float unit = mix(uRes.y * .5, uRes.x * .72, tall); vec2 q = (p - at - vec2(w * .475, h * .335)) / unit - uMouse * .02;
-  const float D = 4.4; float R = mix(1.34, .98, tall); vec3 O = vec3(0., 0., D), d = vec3(q, -D);
+  const float D = 4.4; float R = mix(1.34, .98, tall) * uOrbit.x; vec3 O = vec3(0., 0., D), d = vec3(q, -D);
+  float hot = uOpen.x > 0. ? max(exp(-max(uOpen.y, 0.) * 1.2) - .02, 0.) : 0.;   // lit by the blast
   vec4 back = vec4(0.), front = vec4(0.); float zb = -9., zf = -9.;
   for (int i = 0; i < 9; i++) {
     if (abs(q.x - uSpot[i].x) > uSpot[i].z || abs(q.y - uSpot[i].y) > uSpot[i].w) continue;
@@ -82,15 +83,15 @@ vec4 man(vec2 p){
     vec3 C = vec3(R * sn, y, R * cs), n = vec3(sn, 0., cs); float dn = dot(d, n); if (abs(dn) < .12) continue;
     float k = dot(C - O, n) / dn; vec3 l = O + d * k - C; vec2 v = vec2(dot(l, vec3(cs, 0., -sn)), l.y);
     if (cs < 0.) v.x = -v.x;
-    vec2 b = vec2(.31, .174); float px = 1.2 / (unit * uDpr), e = box(v, b, .018); float cover_ = smoothstep(px, -px, e);
+    vec2 b = vec2(.31, .174) * uOrbit.y; float px = 1.2 / (unit * uDpr), e = box(v, b, .018 * uOrbit.y); float cover_ = smoothstep(px, -px, e) * (cs > .02 ? smoothstep(.30, .85, uOrbit.x) : 1.);
     if (cover_ <= 0.) continue;
     float turn = smoothstep(.10, .34, abs(dn) / D) * (1. - up * smoothstep(.30, .70, cs)); vec2 t = clamp(v / b * .5 + .5, .012, .988);
     vec3 pic = texture(tPanes, (vec2(f - 3. * floor(f / 3.), floor(f / 3.)) + t) / 3.).rgb;
     pic += smoothstep(-.006 - px, -.003, e) * .22;                      // the lit edge of the glass
-    if (cs > .02) { if (C.z > zf) { zf = C.z; front = vec4(pic * (.62 + .34 * cs), cover_ * turn * .95); } }
-    else if (C.z > zb) { zb = C.z; back = vec4(pic * (.30 + .16 * (1. + cs)), cover_ * turn * .9); }
+    if (cs > .02) { if (C.z > zf) { zf = C.z; front = vec4(pic * mix(.62 + .34 * cs, 1.05, hot), cover_ * turn * .95); } }
+    else if (C.z > zb) { zb = C.z; back = vec4(pic * mix(.30 + .16 * (1. + cs), 1., hot), cover_ * turn * .9); }
   }
-  c = mix(c, back.rgb, back.a * (1. - m)); c = mix(c, front.rgb, front.a);
+  c = mix(c, back.rgb, back.a * (1. - m)); c = mix(c, front.rgb, front.a); before = front.a; films = max(front.a, back.a * (1. - m));
   return vec4(c, m);
 }
 // 3. The photos: one long strip you flick through. uAB: the two on screen, and which of them is nearer.
@@ -159,11 +160,52 @@ float word(vec2 p){
   vec2 u = (p - vec2(x, (uRes.y - H) * .5)) / vec2(W, H);
   return u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ? 0. : smoothstep(.25, .75, texture(tWord, u).r);
 }
+float hash(vec2 p);
+// The opening, once a visit. The sun charges up behind his head, pulling light in, then it goes off and
+// throws the films out to where they circle him. uOpen: charge 0 to 1, seconds since it went off (or -1),
+// how far the light has been pulled in, how much of him we see. uSun: size, angle, brightness.
+vec2 sunAt(){ return uRes * vec2(mix(.575, .47, tall), mix(.33, .336, tall)) - vec2(uRes.y * mix(.025, .018, tall), 0.); }
+float sunMark(vec2 p){
+  vec2 q = (p - sunAt()) / (uSun.x * uRes.y); float s = sin(uSun.y), c = cos(uSun.y); q = vec2(c * q.x + s * q.y, c * q.y - s * q.x);
+  return max(abs(q.x), abs(q.y)) > 1. ? 0. : smoothstep(.35, .65, texture(tSun, q * .5 + .5).r);
+}
+vec3 opening(vec2 p){
+  float k = uOpen.x, b = uOpen.y, C = mix(9., 7., tall), H = uRes.y; vec2 C0 = sunAt(), id = floor(p / C), mid = (id + .5) * C, v = (mid - C0) / H; float r = length(p - mid) / C, w = .8 / (C * uDpr), R = length(v), A = atan(v.y, v.x) / 6.28318 + .5;
+  #define SPOT(x) (smoothstep(x + w, x - w, r) * step(.012, x))
+  if (b < 0.) {
+    float m = shape(0, p) * uOpen.w, L = k * .95 * exp(-R * R / (.05 + .16 * k * k)) * uSun.z;                     // the glow around it
+    for (int i = 0; i < 2; i++) {                                                                                  // light running in from the edges, faster as it charges
+      float n = 46. + 34. * float(i), sec = floor(A * n), h = hash(vec2(sec, 3. + float(i))), h2 = hash(vec2(sec, 9. + float(i))), ph = fract(R * (.8 + .5 * h) + uOpen.z * (.6 + .7 * h) + h * 7.);
+      float across = abs(fract(A * n) - .5) * 2.;
+      L += pow(1. - ph, 7.) * step(h2, .12 + .62 * k) * (.35 + .65 * k) * smoothstep(1., .35, across) * smoothstep(.10, .26, R);
+    }
+    vec3 c = DARK + GOLD * SPOT(.62 * clamp(L, 0., 1.)); c = mix(c, GOLD * (.85 + .20 * k), sunMark(p));
+    // he stands in front of it: a black shape with a lit edge
+    float e = 5.; vec2 up = normalize(p - C0 + .001); float edge = (shape(0, p + vec2(e, 0.)) + shape(0, p - vec2(e, 0.)) + shape(0, p + vec2(0., e)) + shape(0, p - vec2(0., e))) * .25, near_ = exp(-dot(p - C0, p - C0) / (H * H) * 3.5);
+    vec3 him = min(man(p).rgb, .28) * (.03 + .10 * k * k) + GOLD * clamp((1. - edge) * 2.2, 0., 1.) * near_ * (.15 + 1.1 * k * k) * uSun.z;
+    return mix(c, him, m);
+  }
+  vec2 jolt = vec2(sin(b * 71.), cos(b * 83.)) * 11. * exp(-b * 7.); float d = length((mid - C0) / H), dp = length((p - C0) / H);
+  float front = b * 3.1, back = (b - .16) * 2.2, g = min(clamp((front - d) / .12, 0., 1.), clamp((d - back) / .24, 0., 1.));      // a ring of solid gold, dots on both edges
+  vec3 c = man(p + jolt).rgb; float over = films, his = 1. - before; if (dp > back + .22) c = mix(DARK, c, over);     // the films fly out ahead of everything
+  float gone = clamp((b - .42 - hash(id) * .16 - .22 * clamp(v.y + .3, 0., 1.)) / .42, 0., 1.);                    // he's solid gold, then the gold leaves him in dots
+  if (gone < 1.) { float m = shape(0, p + jolt) * his * smoothstep(front - .10, front - .14, dp); c = mix(c, GOLD * (1.05 - .14 * p.y / H), gone <= 0. ? m : m * SPOT(.74 * (1. - gone))); }
+  c = mix(c, GOLD * (1. + .25 * exp(-b * 5.)), (g >= 1. ? 1. : SPOT(.74 * g)) * (1. - over));
+  // sparks
+  vec2 q = (p - C0) / H; float a = atan(q.y, q.x) / 6.28318 + .5, ql = length(q);
+  for (int i = 0; i < 3; i++) {
+    float n = 26. + 17. * float(i), sec = floor(a * n), h = hash(vec2(sec, 21. + float(i))), far = (.45 + 1.5 * h) * (1. - exp(-b * 2.8)), size = (.004 + .009 * hash(vec2(sec, 5. + float(i)))) * clamp(1. - b / (.7 + .7 * h), 0., 1.);
+    float th = ((sec + .5 + .5 * (h - .5)) / n - .5) * 6.28318; vec2 dir = vec2(cos(th), sin(th)), z = q - dir * far; float along = dot(z, dir), side = dot(z, vec2(-dir.y, dir.x));
+    c = mix(c, GOLD * 1.1, smoothstep(size, size * .6, length(vec2(along / (1. + 5. * exp(-b * 3.)), side))) * step(.0008, size));
+  }
+  return mix(c, vec3(1., .93, .72), exp(-b * 17.) * (.30 + .70 * exp(-dp * dp * 1.6)));
+}
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr; tall = step(uRes.x, uRes.y * .9); tablet = tall * step(640., uRes.x);
   vec3 c;
-  if (uCut <= 0.) c = scene(uA, p).rgb;
+  if (uOpen.x > 0.) c = opening(p);
+  else if (uCut <= 0.) c = scene(uA, p).rgb;
   else {
     float d = uCut, C = mix(9., 7., tall); vec2 id = floor(p / C), mid = (id + .5) * C; float r = length(p - mid) / C, w = .8 / (C * uDpr);
     #define DISC(x) (smoothstep(x + w, x - w, r) * step(.012, x))
@@ -193,8 +235,9 @@ void main(){
   float quiet = uCut <= 0. ? 1. : max(1. - smoothstep(.02, .20, uCut), smoothstep(.72, .96, uCut));  // no words during a cut, so no shade either
   float words = smoothstep(.44, .80, v.y) * smoothstep(.94, .36, v.x), low_ = step(uRes.y, 520.);
   if (uA > 0 || uCut > .5) words = max(words, low_ * smoothstep(.0, .42, v.y) * smoothstep(1.05, .62, v.x) * .92);   // a phone on its side: the words take most of the screen
+  if (uOpen.x > 0.) quiet *= smoothstep(.30, 1.1, uOpen.y);   // nor before the words are there
   c *= 1. - quiet * mix(max(.88 * words, (photos ? .72 : .30) * low), .92 * (photos && tablet < .5 ? smoothstep(.34, .56, v.y) : smoothstep(.44, .80, v.y)), tall);
-  c *= 1. - .35 * smoothstep(.16, 0., v.y);
+  c *= 1. - .35 * smoothstep(.16, 0., v.y) * (uOpen.x > 0. ? smoothstep(.3, 1.1, uOpen.y) : 1.);
   o = vec4(c + (hash(gl_FragCoord.xy + fract(uTime)) - .5) / 200., 1.);   // hides banding in the blacks
 }`;
 
@@ -226,7 +269,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const U: Record<string, WebGLUniformLocation | null> = {};
-  for (const n of ['uRes', 'uMouse', 'uLamp', 'uDpr', 'uTime', 'uCut', 'uPush', 'uA', 'uB', 'uPane', 'uSpot', 'uPhone', 'uPage', 'uFlick', 'uAt', 'uAB']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uMouse', 'uLamp', 'uDpr', 'uTime', 'uCut', 'uPush', 'uA', 'uB', 'uPane', 'uSpot', 'uPhone', 'uPage', 'uFlick', 'uAt', 'uAB', 'uOpen', 'uSun', 'uOrbit']) U[n] = gl.getUniformLocation(prog, n);
 
   // Six pictures. Two of them move: the clip takes over from its still. `unit`: the slot on the graphics chip.
   const small = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) < 1100;
@@ -240,7 +283,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     { still: small ? 'phones-small.webp' : 'phones.webp', unit: 4, asked: false, ready: false, time: -1 },
     { still: 'photos/shapes.webp', unit: 8, asked: false, ready: false, time: -1 },
   ];
-  ['tMan', 'tFilm', 'tPhoto', 'tPanes', 'tPhones', 'tWord', 'tPhotoB', 'tSmall', 'tShapes'].forEach((name, i) => {
+  ['tMan', 'tFilm', 'tPhoto', 'tPanes', 'tPhones', 'tWord', 'tPhotoB', 'tSmall', 'tShapes', 'tSun'].forEach((name, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([11, 11, 10, 255]));
@@ -281,7 +324,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     unpack(ART + pic.still).then(b => whenStill(() => {
       put(b);
       b.close();
-    }, i === 0)).catch(() => {
+    }, i === 0 || i === 3)).catch(() => {
       const img = new Image();
       img.onload = () => put(img);
       img.src = ART + pic.still;
@@ -442,7 +485,71 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   // back: some phones cap the page at 30 frames a second to save battery. Judged on
   // the typical frame, so one slow frame doesn't count, and only changed in the
   // middle of a cut, when the screen is solid gold and nobody can see it happen.
+  // ── The opening ──
+  // It charges while the pictures load, for a second and a half at least, then goes off. Any key, tap or
+  // scroll sets it off early. index.html decides if there is one (html.charge): first visit, on this page.
+  const root = document.documentElement, CHARGE = 1550, OVER = 3.4;
+  let charging = root.classList.contains('charge') && window.scrollY < 20, since = 0, blew = 0, sunTurn = 0, pull = 0, seen = 0;
+  const endOpening = () => {
+    charging = false;
+    root.classList.remove('charge', 'charging', 'boom');
+    root.classList.add('intro-seen');
+    for (const e of ['wheel', 'pointerdown', 'keydown', 'touchmove']) window.removeEventListener(e, setOff);
+  };
+  const boom = (now: number) => {
+    blew = now;
+    root.classList.remove('charge', 'charging');
+    root.classList.add('boom', 'intro-seen');
+  };
+  function setOff() {
+    if (charging && !blew && since) since = Math.min(since, performance.now() - CHARGE);
+  }
+  if (charging) {
+    for (const e of ['wheel', 'pointerdown', 'keydown', 'touchmove']) window.addEventListener(e, setOff, { passive: true });
+    const cv = document.createElement('canvas'), x = cv.getContext('2d')!, k = 256 / 372;
+    cv.width = cv.height = 512;
+    x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#fff';
+    x.setTransform(k, 0, 0, k, 256 - 380 * k, 256 - 373 * k);
+    x.fill(new Path2D(SUN_SOLID));
+    gl.activeTexture(gl.TEXTURE9);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, cv);
+  } else if (root.classList.contains('charge')) endOpening();
+  gl.uniform2f(U.uOrbit, 1, 1);
+  const spin0 = () => { // carry on from wherever the first paint's sun has turned to
+    const el = document.querySelector('.intro-sun'), t = el && getComputedStyle(el).transform.match(/matrix\(([^,]+),([^,]+)/);
+    return t ? Math.atan2(+t[2], +t[1]) : 0;
+  };
+  // Where everything is, this far in. Returns how far out the films are, how big, and how far they've spun.
+  const opening = (now: number, step: number) => {
+    if (!since) {
+      since = now;
+      sunTurn = spin0();
+      root.classList.add('charging');
+    }
+    const ready = pics[0].ready && pics[3].ready, k = Math.min(1, (now - since) / CHARGE);
+    if (!blew && k >= 1 && (ready || now - since > 5000)) boom(now);
+    const b = blew ? (now - blew) / 1000 : -1;
+    if (b > OVER) {
+      endOpening();
+      gl.uniform4f(U.uOpen, 0, -1, 0, 1);
+      return [1, 1, 0];
+    }
+    seen = Math.min(1, seen + (pics[0].ready ? step / 0.45 : 0));
+    pull += step * (0.35 + 2.4 * k * k);
+    sunTurn += step * (0.9 + 11 * k * k * k);
+    // It swells, trembles when it's full, and draws in for a tenth of a second before it goes.
+    const swell = k * k * (3 - 2 * k), last = Math.max(0, (now - since - (CHARGE - 130)) / 130), full = Math.max(0, k - 0.7) / 0.3;
+    const size = (0.13 + 0.215 * swell) * (1 + 0.018 * full * Math.sin(now / 17)) * (ready ? 1 - 0.42 * Math.min(1, last) ** 2 : 1);
+    gl.uniform4f(U.uOpen, Math.max(0.001, k), b, pull, seen * seen * (3 - 2 * seen));
+    gl.uniform3f(U.uSun, size, sunTurn, 0.9 + 0.1 * full * Math.sin(now / 23));
+    if (b < 0) return [0, 0, 0];
+    // The last part of the spin is taken off evenly, so there's no step when the opening hands over.
+    return [1 - Math.exp(-2.4 * b) * Math.cos(6 * b), 0.2 + 0.8 * Math.min(1, b / 0.4) ** 0.7, -5.4 * (Math.exp(-2.1 * b) - Math.exp(-2.1 * OVER) * (b / OVER))];
+  };
+
   let before_ = 0;
+  let lastDraw = 0;
   let sharp = 1, before = 0, tuned = false, lastFrame = 0, next = 0;
   let times: number[] = [];
   const tune = (now: number, cut: number) => {
@@ -567,7 +674,20 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
       gl.uniform1fv(U.uPage, page);
       if (last && Math.round(f) !== site) on.site((site = Math.round(f)));
     }
-    if (!pics[0].ready && i === 0) return;
+    let out = 1, big = 1, whirl = 0;
+    if (charging) {
+      if (i === 0 && cut === 0) {
+        [out, big, whirl] = opening(now, Math.min(0.05, (now - lastDraw) / 1000));
+        moved = now; // nothing else gets unpacked until it's over
+      }
+      else {
+        endOpening();
+        gl.uniform4f(U.uOpen, 0, -1, 0, 1);
+      }
+      gl.uniform2f(U.uOrbit, out, big);
+    }
+    lastDraw = now;
+    if (!pics[0].ready && i === 0 && !charging) return;
     tx += (mx - tx) * 0.05;
     ty += (my - ty) * 0.05;
     gl.uniform2f(U.uRes, w, h);
@@ -583,12 +703,12 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     if (i === 0) {
       // Where the nine films are on their way around him. R, the heights and the
       // distance (4.4) match man() in the shader.
-      const tall = w <= h * 0.9, R = tall ? 0.98 : 1.34, spin = -0.35 + (now / 1000) * 0.07 + s * 0.9;
+      const tall = w <= h * 0.9, R = (tall ? 0.98 : 1.34) * out, spin = -0.35 + (now / 1000) * 0.07 + s * 0.9 + whirl;
       for (let n = 0; n < 9; n++) {
-        const th = n * 0.6981 + spin, up = n % 3 === 1, y = (up ? -0.36 : n % 3 === 0 ? 0.45 : 0.54) + 0.04 * Math.sin(n * 2.1 + ((now / 1000) % 1000) * 0.35);
+        const th = n * 0.6981 + spin, up = n % 3 === 1, high = (up ? -0.36 : n % 3 === 0 ? 0.45 : 0.54) + 0.04 * Math.sin(n * 2.1 + ((now / 1000) % 1000) * 0.35), y = high * out;
         const near = 4.4 / (4.4 - R * Math.cos(th));
         pane.set([Math.sin(th), Math.cos(th), y, up ? 1 : 0], n * 4);
-        spot.set([R * Math.sin(th) * near, y * near, 0.37 * near, 0.24 * near], n * 4);
+        spot.set([R * Math.sin(th) * near, y * near, out ? 0.37 * near : -1, 0.24 * near], n * 4);
       }
       gl.uniform4fv(U.uPane, pane);
       gl.uniform4fv(U.uSpot, spot);
@@ -607,8 +727,9 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   io.observe(section);
   // Everything further down, once the opening is up and the page is quiet.
   const rest = () => { if (!gone && !saveData()) [1, 2, 5, 4].forEach((n, k) => setTimeout(() => fetchPic(n), k * 350)); };
-  if (document.readyState === 'complete') setTimeout(rest, 600);
-  else window.addEventListener('load', () => setTimeout(rest, 600), { once: true });
+  const later = charging ? 2800 : 600;
+  if (document.readyState === 'complete') setTimeout(rest, later);
+  else window.addEventListener('load', () => setTimeout(rest, later), { once: true });
   const ro = new ResizeObserver(measure);
   ro.observe(stage);
   const onMouse = (e: PointerEvent) => {
@@ -620,6 +741,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   const stop = () => {
     near = false;
     gone = true;
+    if (charging) endOpening();
     cancelAnimationFrame(frame);
     io.disconnect();
     ro.disconnect();
@@ -647,7 +769,10 @@ function Reel({ link }: { link: LinkTo }) {
     const el = section.current;
     if (!el || !stage.current || !canvas.current) return;
     engine.current = !reducedMotion() && typeof ResizeObserver !== 'undefined' && CSS.supports('overflow', 'clip') ? run(el, stage.current, canvas.current, { scene: setOn, photo: setPhoto, site: setSite }) : null;
-    if (!engine.current) el.classList.add('is-still');
+    if (!engine.current) {
+      el.classList.add('is-still');
+      if (document.documentElement.classList.contains('charge')) document.documentElement.classList.replace('charge', 'intro-seen');
+    }
     return engine.current?.stop;
   }, []);
   const goTo = (i: number, at = START[i] + (i ? 0.12 : 0), smooth = false) => {
@@ -818,17 +943,6 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
           <a {...link('/about')} className="gold-link">More about Robert</a>
         </section>
         <Spool link={link} />
-        {wallSoon.map(s => (
-          <div key={s.art} className="gold-block">
-          <section className="gold-sec gold-soon" data-spot="home-soon" aria-labelledby={`soon-${s.art}`}>
-            <p>Coming in 2027</p>
-            <h2 id={`soon-${s.art}`}>{s.title}</h2>
-            <p>{s.about}</p>
-            <a {...link(s.to)} className="gold-link">{s.ask}</a>
-            <Flagger />
-          </section>
-          </div>
-        ))}
         <section id="websites" className="gold-sec gold-prices" data-spot="home-websites" aria-labelledby="sites-h">
           <h2 id="sites-h">What a website costs</h2>
           <ul>
