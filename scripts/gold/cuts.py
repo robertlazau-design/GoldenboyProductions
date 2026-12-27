@@ -99,6 +99,25 @@ def web():   # four client sites on phones, leaning away from you. Screenshots: 
         A = cv2.warpPerspective(a, M, (W, HH), flags=cv2.INTER_AREA); C = cv2.warpPerspective(col, M, (W, HH), flags=cv2.INTER_AREA) * (1 - .10 * i); im = im * (1 - A[..., None]) + C * A[..., None]; sh = np.maximum(sh, A)
     im, sh = cv2.resize(im, (1600, 900), interpolation=cv2.INTER_AREA), cv2.resize(sh, (1600, 900), interpolation=cv2.INTER_AREA); webp('web-design.webp', im.clip(0, 255).astype(np.uint8), 84); shape('web-design', sh)
 
-EXTRA = {'hive-recovery': lambda: still('hive-recovery', 'public/projects/hive-recovery.webp'), 'refined-kollective': lambda: still('refined-kollective', 'public/projects/refined-kollective.webp', True), 'about': about, 'web-design': web}
+def contact():   # the same portrait, close, on the left: the contact form sits on the right
+    r = cv2.imread(str(H / 'gold/robert.webp')).astype(np.float32); h = r.shape[0] // 2; c, m = r[:h, :1200], r[h:, :, 0] / 255
+    W, HH = 1600, 1000; s = HH * 1.62 / h; c, m = cv2.resize(c, None, fx=s, fy=s, interpolation=cv2.INTER_AREA), cv2.resize(m, None, fx=s, fy=s, interpolation=cv2.INTER_AREA); x0, y0 = -40, int(HH * .17)
+    im = np.full((HH, W, 3), (10, 11, 11), np.float32); sh = np.zeros((HH, W), np.float32); part = c[y0:y0 + HH, -x0:]; w = part.shape[1]
+    u = np.arange(w) / w; v = np.arange(HH) / HH; e = np.clip((1 - u) / .30, 0, 1); e = (e * e * (3 - 2 * e))[None, :, None] * np.clip((1.02 - v) / .18, 0, 1)[:, None, None]
+    im[:, :w] = part * e + im[:, :w] * (1 - e); ms = m[y0:y0 + HH, -x0:]; sh[:, :ms.shape[1]] = ms
+    webp('contact.webp', im.clip(0, 255).astype(np.uint8), 82); shape('contact', sh)
+
+# The small picture beside each job's name (homepage and the full list on Work): the
+# opening shot, or the top of the client's homepage. Name: where to look, 0 to 1.
+THUMBS = {'strain': .5, 'hayes-hustle': .42, 'disaster-preparedness': .5, 'emopi': .5, 'valentines-model-mash': .5, 'refined-kollective': .55, 'matman-trucking': .55, 'hive-recovery': .56}
+def thumbs():
+    def put(n, f, x=.5, y=.5):
+        h, w = f.shape[:2]; cw, ch = (round(h * 1.5), h) if w / h > 1.5 else (w, round(w / 1.5)); x0, y0 = round((w - cw) * x), round((h - ch) * y)
+        webp(f't-{n}.webp', cv2.resize(f[y0:y0 + ch, x0:x0 + cw], (420, 280), interpolation=cv2.INTER_AREA), 72)
+    for n, x in THUMBS.items(): put(n, cv2.imread(str(OUT / f'{n}.webp')), x)
+    put('jerry', cv2.imread(str(H / 'wall/film-jerry.webp')), y=.52); f = cv2.imread(str(H / 'gold/royal.webp')); put('door', f[:f.shape[0] // 2], .35)
+    for n, y in dict(kyree=.13, paw=0, towguys=.42, maple=.12, fx4=0).items(): put(n, cv2.imread(str(OUT / f'site-{n}.webp')), y=y)
+
+EXTRA = {'hive-recovery': lambda: still('hive-recovery', 'public/projects/hive-recovery.webp'), 'refined-kollective': lambda: still('refined-kollective', 'public/projects/refined-kollective.webp', True), 'about': about, 'contact': contact, 'thumbs': thumbs, 'web-design': web}
 for n in sys.argv[2:] or [*SHOTS, *EXTRA]:
     print(n); EXTRA[n]() if n in EXTRA else film(n)

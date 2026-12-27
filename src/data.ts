@@ -1107,6 +1107,8 @@ export const wallWork: JobPoster[] = [
   job(film('hive'), ['film'], { slug: 'hive-recovery' }),
   site('fx4', 'FX4 Logistics', 'Website, Wood Village', 'https://www.fx4logistics.com'),
 ];
+// The small picture beside a job's name (made by scripts/gold/cuts.py thumbs).
+export const thumbOf = (p: JobPoster) => `/cuts/t-${p.slug ?? p.art}.webp`;
 export const posterOf = (slug: string) => wallWork.find(p => p.slug === slug);
 // Client websites, by address: the photo under the poster is the real homepage.
 export const posterOfSite = (url: string): JobPoster | undefined => {
@@ -1151,6 +1153,7 @@ export const shots: Record<string, Shot> = {
   'nonprofit-video': { art: 'nonprofit', word: 'Nonprofits', clip: true, at: [0.5, 0.5], alt: 'A man in a yellow shirt talking outdoors, from the film Hayes Hustle' },
   'web-design': { art: 'web-design', word: 'Websites', at: [0.5, 0.7], alt: 'Four client websites on phones: Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw' },
   trades: { art: 'trades', word: 'Haul, tow, build', clip: true, at: [0.5, 0.44], alt: 'A Matman Trucking driver in a hi-vis jacket working on a trailer' },
+  contact: { art: 'contact', word: 'Contact', at: [0.5, 0.26], alt: 'Robert Lazau in the light of a projector, looking up' },
   about: { art: 'about', word: 'Robert Lazau', at: [0.5, 0.76], alt: 'Robert Lazau in the light of a projector' },
 };
 

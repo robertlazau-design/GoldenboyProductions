@@ -77,7 +77,7 @@ Brand v2, "Work Light" (Nov 2026). Full brand book: the Golden Boy Productions d
 
 Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette colors.
 
-- **Where it applies:** the site has its own quieter version, "Everyone turns gold" below: near-black (`--dark`), one light paper color (`--light`) and October Gold. The brand book still covers the sun, sluglines and anything outside this site.
+- **Where it applies:** the site has its own quieter version, "Everyone turns gold" below: near-black (`--dark`), a slightly lifted black for cards (`--lift`), warm white type (`--word`) and October Gold. The brand book still covers the sun, sluglines and anything outside this site.
 - **Type:** Golden Boy Gothic, our renamed cut of Special Gothic (SIL OFL), self-hosted in `public/fonts/`. On this site everything is `font-sans`: Regular, big and tight, for headings, and Regular/Medium for text. Off the site, `font-display` = Expanded Bold for headings; `font-label` = Condensed Bold for uppercase labels, nav and buttons, tracking `tracking-label` (0.03em). `font-slug` = Courier Prime for sluglines and screenplay-style quotes. No italics, no wide tracking.
 - **The sun:** `SunMark` (static, `currentColor`) in `effects.tsx`; files in `public/brand/`. In the font, ☀ (U+2600) is the outline sun and ☼ (U+263C) the solid one.
 - **Slugline tape:** `.slug` in `index.css`. Real places and times only: `EXT. TRUCK YARD - GRESHAM, OR - MORNING`.
@@ -102,7 +102,7 @@ The look of the whole site. Robert asked for "a more autopilot version of the we
 What came over from Autopilot is the idea: one dark screen, one plain line at a time. What's ours: Robert's own films, and at every cut whoever is on screen turns solid October Gold with a word running through them, swapping the two colors where they cross.
 
 - **Keep it clean.** No paint, paper, grain or texture. Dots only show while the gold is arriving or leaving; while it's solid the edge comes from the cutout. One accent: gold. Hi-vis shows once, on the sweeper's vest.
-- **Every page goes** dark opening → light page → last scene on black.
+- **Every page is dark, top to bottom** (Robert, Dec 27: "there is a lot of white"). Opening shot, black page carried by the clients' pictures, one solid gold stretch (`.gold-block`), last scene. No white sections. Don't fill space with plain lists: put the job's own picture beside its name (`thumbOf`).
 - **What the page says:** the client is the star. Never lean on Robert's gear or crew.
 - **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with").
 - **Reduce motion, no WebGL2 or no JavaScript:** stills, no canvas. All words are plain HTML; the canvases are decoration.
@@ -110,9 +110,10 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 ### The homepage (`src/gold.tsx`)
 
 - **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
-- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand), Websites (four client sites on phones), then the light page: about, the work as a list, Coming in 2027, website prices, the FAQ (kept for its structured data), Your turn, the last scene.
+- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand), Websites (four client sites on phones), then: about, the work as one big paragraph of names and pictures, Coming in 2027 (the gold block), website prices, the FAQ (kept for its structured data), Your turn, the last scene.
 - **Words** are `goldAbout` and `goldScenes` in `data.ts`. Prices come from `packages`, the list from `wallWork`.
-- **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens. If a screen can't keep up, `tune()` draws fewer pixels.
+- **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens. If a screen can't keep up, `tune()` draws fewer pixels, and only switches in the middle of a cut.
+- **No jitter when a scene takes over** (Robert hit this Dec 27). Two rules: anything that moves with the scroll needs its own clock per scene (`push()`), because one shared clock restarts at the takeover and the picture snaps. And nothing big is copied to the graphics chip mid-scroll: pictures and words are made ahead (`whenStill`). To check, step the scroll evenly across each `START` and compare neighboring frames: the change should stay flat.
 - **The lamp** on the wall behind Robert follows the mouse. Keep it low: it lifts the noise in the photo.
 - **Coming in 2027:** `wallSoon`. Only a project Robert says can be announced. The sweeper is drawn first, then his vest arrives in dots.
 - **Your turn:** the business name someone types stays in the field. Nothing sends or saves it, and the privacy page says so. Keep that true.
@@ -123,7 +124,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 - **Phones:** the shot takes the top two thirds and the words sit on black under it. `at` in `shots` is where to look, on wide screens and on phones: check both.
 - **A film's page** ends on the next film, already gold. Pointing at it lets go of the gold; clicking opens on the same frame.
 - **Work:** the filter is the headline. Tiles are the client's own footage, or their homepage on a phone. With a mouse the clip plays while you point at it; on a phone, while it's mid-screen. Nothing downloads before that. "Yours next" is always last.
-- **Contact:** the form's card turns gold when a message is sent.
+- **Contact:** opens on Robert (`shots.contact`), looking at the form. The light comes up on him as the form fills in (`data-lit`, 0 to 3). When a message is sent he turns gold with "Thanks, <first name>" running through him (`say` on `Opening`); with reduce motion the card turns gold instead. The page scrolls to the thank-you, because the form is gone and the page gets shorter. The name is only drawn on the visitor's screen.
 - **The last scene** (`src/scene.tsx`): a scene heading with Portland's real day and light, and the one-business-day promise turned into the day itself ("you'll hear back by Monday"). It skips weekends and six holidays (`HOLIDAY`). Without JavaScript it's `replyPromise`, word for word.
 - `public/404.html` is its own static copy of the look: update it by hand.
 
@@ -132,7 +133,8 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 1. **A film:** pick a clean shot with a clear shape in it (a person, a horse, an exit bar). Real footage only, no burned-in titles. Add it to `SHOTS` in `scripts/gold/cuts.py` and run `python3 scripts/gold/cuts.py <models folder> <slug>`. It writes the first frame, its cutout and the clip to `public/cuts/`. Check that the shot doesn't run into the next one, and look at the shape before using it.
 2. Add its line to `shots` in `data.ts` (word, where to look, alt text).
 3. For its tile: `film-<name>.mp4` and a first-frame `.webp` in `public/home/wall/` (2:3, no audio), or `under-<name>.webp` for a photo. Then a line in `wallWork`.
-4. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (Royal Brand, Tow Guys, Kyree Films and Pasture & Paw are from Dec 26, 2026; FX4 and Maple from Dec 22). `phones.webp` and `web-design.webp` show four of them too.
+4. Every job also needs its small picture: add it to `THUMBS` in `scripts/gold/cuts.py`, then `python3 scripts/gold/cuts.py <models folder> thumbs`.
+5. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (Royal Brand, Tow Guys, Kyree Films and Pasture & Paw are from Dec 26, 2026; FX4 and Maple from Dec 22). `phones.webp` and `web-design.webp` show four of them too.
 
 The clips are cut from the 720p to 900p files on the site; the camera originals would be sharper full screen.
 

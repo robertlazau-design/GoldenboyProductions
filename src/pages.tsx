@@ -5,7 +5,7 @@
 // src/scene.tsx, styles under "Inner pages" in index.css, words in data.ts.
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
-import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, services, shots, sunStar, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
+import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, services, shots, sunStar, thumbOf, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
 import { ABOUT_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
@@ -31,6 +31,9 @@ const Sec = ({ id, title, children, className = '', intro }: { id: string; title
     {children}
   </section>
 );
+
+// The one solid gold stretch of a page.
+const GoldBlock = ({ children }: { children: React.ReactNode }) => <div className="gold-block">{children}</div>;
 
 // Short texts in rows: the name on the left, what it means on the right.
 const Rows = ({ items }: { items: Array<{ title: string; desc: string }> }) => (
@@ -367,7 +370,7 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
           </Sec>
         )}
 
-        <Sec id="how-h" title="How it works"><Steps items={service.steps ?? clientApproach.points} /></Sec>
+        <GoldBlock><Sec id="how-h" title="How it works"><Steps items={service.steps ?? clientApproach.points} /></Sec></GoldBlock>
 
         {service.faqs && (
           <Sec id="faq-h" title="Questions nonprofits ask">
@@ -453,7 +456,7 @@ export function TradesPage({ link }: { link: LinkTo }) {
           </Sec>
         )}
 
-        <Sec id="next-h" title="What happens next"><NextSteps /></Sec>
+        <GoldBlock><Sec id="next-h" title="What happens next"><NextSteps /></Sec></GoldBlock>
       </div>
 
       <LastScene link={link} heading="Tell Robert what you haul, fix or build." />
@@ -567,12 +570,12 @@ export function PrivacyPage() {
 // ── Work ───────────────────────────────────────────────────────────────────
 
 type WorkFilter = 'all' | WorkKind;
-type Entry = { title: string; kinds: WorkKind[]; what: string; date: string; role?: string; desc: string; to: string; label: string };
+type Entry = { title: string; kinds: WorkKind[]; what: string; date: string; role?: string; desc: string; to: string; label: string; job?: JobPoster };
 
 // The programme: every job in words, newest first. Films come from finishedProjects,
 // the rest from recentWork; the Armadas commercial has no page of its own yet.
 const armadas = trades.work.find(w => w.name === 'Armadas Exterior');
-const ENTRIES: Entry[] = [
+const ENTRIES: Entry[] = ([
   ...finishedProjects.map(p => ({
     title: p.title,
     kinds: featuredExtras[p.slug]?.kinds ?? (['film'] as WorkKind[]),
@@ -585,7 +588,7 @@ const ENTRIES: Entry[] = [
   })),
   ...recentWork.map(r => ({ title: r.title, kinds: r.kinds, what: r.label, date: r.date, role: r.role, desc: r.description, to: r.url, label: 'Visit the site' })),
   ...(armadas ? [{ title: armadas.name, kinds: ['film'] as WorkKind[], what: armadas.what, date: '', desc: armadas.desc, to: TAB_ROUTES.contact.path, label: 'Get a commercial' }] : []),
-];
+] as Entry[]).map(e => ({ ...e, job: wallWork.find(w => w.to === e.to) }));
 
 export function WorkPage({ link }: { link: LinkTo }) {
   const [filter, setFilter] = React.useState<WorkFilter>('all');
@@ -626,6 +629,7 @@ export function WorkPage({ link }: { link: LinkTo }) {
           <ul className="programme">
             {ENTRIES.filter(e => shows(e.kinds)).map(e => (
               <li key={e.title}>
+                {e.job && <img src={thumbOf(e.job)} alt="" width={420} height={280} loading="lazy" decoding="async" />}
                 <h3>{e.title}</h3>
                 <p>{e.what}{e.date && <><br />{e.date}</>}</p>
                 <div>

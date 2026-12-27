@@ -82,14 +82,14 @@ const smooth = (a: number, b: number, x: number) => {
 
 // The word, set in the page's own type and as big as it goes. Two lines on wide
 // screens when it's long, one word to a line on a phone.
-function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean) {
+function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean, oneLine = false) {
   const x = canvas.getContext('2d');
   if (!x) return;
   const parts = word.split(' ');
   let lines = parts;
   if (!tall) {
     lines = [word];
-    if (word.length > 13) {
+    if (word.length > 13 && !oneLine) {
       let best = 1;
       const long = (n: number) => Math.max(parts.slice(0, n).join(' ').length, parts.slice(n).join(' ').length);
       for (let n = 1; n < parts.length; n++) if (long(n) < long(best)) best = n;
@@ -107,11 +107,11 @@ function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean) {
   };
   const px = Math.min((300 * 2010) / set(300), (H * 0.98) / (0.94 * lines.length));
   set(px);
-  const top = (H - lines.length * px * 0.92) / 2;
+  const top = (H - lines.length * px * 0.92) / 2 - (oneLine && !tall ? H * 0.13 : 0); // a thank-you sits higher: the card is under it
   lines.forEach((l, i) => x.fillText(l, -0.02 * px, top + (i + 0.79) * px * 0.92));
 }
 
-type Look = () => { gold: number; word: number } | null; // null: nothing to draw right now
+type Look = () => { gold: number; word: number; say?: string } | null; // null: nothing to draw right now
 
 function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement, shot: Shot, look: Look, onReady: () => void) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
@@ -149,7 +149,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
   };
 
-  let w = 0, h = 0, dpr = 1, frame = 0, near = false, ready = false, gone = false, tall: boolean | null = null, clip = 0, fresh = false, from = 0;
+  let w = 0, h = 0, dpr = 1, frame = 0, near = false, ready = false, gone = false, said = '', tall: boolean | null = null, clip = 0, fresh = false, from = 0;
   const words = document.createElement('canvas');
   words.width = 2048;
   words.height = 2400;
@@ -162,7 +162,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     gl.viewport(0, 0, canvas.width, canvas.height);
     if (ready && tall !== w <= h * 0.9) {
       tall = w <= h * 0.9;
-      setWord(words, shot.word, tall);
+      setWord(words, said || shot.word, tall, !!said);
       upload(2, words);
     }
   };
@@ -192,6 +192,11 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
       return;
     }
     if (!from) from = now;
+    if (to.say && to.say !== said && tall !== null) {
+      said = to.say;
+      setWord(words, said, tall, true);
+      upload(2, words);
+    }
     if (film) {
       if (film.paused) film.play().catch(() => {});
       else if (fresh && film.readyState >= 2 && film.currentTime > 0) {
@@ -252,7 +257,10 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
 const canMove = () => !reducedMotion() && typeof ResizeObserver !== 'undefined' && CSS.supports('overflow', 'clip');
 
 // The first screen of a page. `children` are its words, over the picture.
-export function Opening({ shot, children, className = '' }: { shot?: Shot; children: React.ReactNode; className?: string }) {
+// `say`: turn gold now, with these words running through (the contact form, once it's sent).
+export function Opening({ shot, children, className = '', say = '' }: { shot?: Shot; children: React.ReactNode; className?: string; say?: string }) {
+  const saying = React.useRef('');
+  saying.current = say;
   const root = React.useRef<HTMLElement>(null);
   const stage = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
@@ -268,6 +276,7 @@ export function Opening({ shot, children, className = '' }: { shot?: Shot; child
     }
     const born = performance.now();
     let told = !arriving;
+    let turned = 0, line = '', clock = born;
     let start = arriving ? 0 : -1; // when the gold lets go; 0: not yet, -1: it never held
     // Slow connection: show the words, and skip the gold.
     const lateBy = setTimeout(() => {
@@ -295,9 +304,13 @@ export function Opening({ shot, children, className = '' }: { shot?: Shot; child
         word = 1 - smooth(0, 420, t);
         if (start && t > 950) start = -1;
       }
-      const gold = Math.max(held, away);
+      // Sent: everyone turns gold, and stays gold until there's a new message to write.
+      line = saying.current || line;
+      turned = Math.min(1, Math.max(0, turned + (saying.current ? 1 : -1) * Math.min(0.05, (now - clock) / 1000) / 1.1));
+      clock = now;
+      const gold = Math.max(held, away, smooth(0, 0.8, turned));
       st.style.setProperty('--gold', gold.toFixed(3));
-      return { gold, word };
+      return turned > 0 ? { gold, word: smooth(0.45, 1, turned), say: line } : { gold, word };
     }, () => {});
     if (!stop) setArriving(false);
     return () => {

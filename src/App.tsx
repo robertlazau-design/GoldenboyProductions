@@ -3,7 +3,7 @@ import emailjs from '@emailjs/browser';
 import { track } from '@vercel/analytics';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
 import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone } from 'lucide-react';
-import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services } from './data';
+import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services, shots } from './data';
 import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
 import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
 import { GoldHome } from './gold';
@@ -165,6 +165,10 @@ export default function App({ initialPath }: { initialPath?: string }) {
   const [contactType, setContactType] = useState(CONTACT_TYPES[0]);
   const [contactMessage, setContactMessage] = useState('');
   // idle -> sending -> sent | error. Shown on the page, never in a pop-up.
+  const [contactThanks, setContactThanks] = useState('');
+  // How much of the form is filled in, 0 to 3: the light on Robert comes up with it.
+  const contactLit = +!!contactName.trim() + +/\S+@\S+\.\S+/.test(contactEmail) + +(contactMessage.trim().length > 3);
+  const contactCard = useRef<HTMLDivElement>(null);
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   // Custom Cursor Spring Follower Coordinates
@@ -316,6 +320,13 @@ export default function App({ initialPath }: { initialPath?: string }) {
     }
   };
 
+  // The form is gone once it's sent, so the page gets shorter: go to where the thank-you is.
+  useEffect(() => {
+    if (contactStatus !== 'sent') return;
+    if (document.querySelector('.contact-page .open-stage.is-live')) window.scrollTo({ top: 0, behavior: 'instant' });
+    else contactCard.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, [contactStatus]);
+
   // Contact form: sends through Robert's Web3Forms account. The access key is the
   // VITE_WEB3FORMS_ACCESS_KEY setting in Vercel (public by design, never in the code).
   const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -349,6 +360,8 @@ export default function App({ initialPath }: { initialPath?: string }) {
       if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
       // A lead for the growth report: the page and the project type picked (no personal details).
       track('Form Sent', { page: window.location.pathname, type: contactType });
+      const first = contactName.trim().split(/\s+/)[0];
+      setContactThanks(/^\p{L}[\p{L}'’-]{1,13}$/u.test(first) ? `Thanks, ${first}` : 'Thank you');
       setContactName('');
       setContactEmail('');
       setContactType(CONTACT_TYPES[0]);
@@ -732,30 +745,28 @@ export default function App({ initialPath }: { initialPath?: string }) {
 
             {activeTab === 'contact' && (
               <div key="contact">
-                <article className="gold page">
-                  <Opening className="contact-open">
+                <article className="gold page contact-page" data-lit={contactStatus === 'sent' ? 3 : contactLit}>
+                  <Opening shot={shots.contact} className="contact-open" say={contactStatus === 'sent' ? contactThanks : ''}>
                     <div className="contact-side">
                       <h1>Contact Robert</h1>
                       <p className="open-lede">Films, photos and websites for businesses, nonprofits and cities in Portland, Gresham and across Oregon.</p>
-                      <p>{replyPromise}</p>
                       <p className="contact-direct">
                         <a href={business.phoneHref}><span className="sr-only">Call </span>{business.phone}</a>
                         <a href="mailto:robertlazau@gmail.com">robertlazau@gmail.com</a>
                       </p>
-                      <ul className="contact-links">
-                        <li><a href={business.googleReview} target="_blank" rel="noopener" className="gold-link">Worked with Robert? Leave a Google review</a></li>
-                        <li><a href={business.instagram} target="_blank" rel="noopener" className="gold-link">Golden Boy on Instagram</a></li>
-                        <li><a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer" className="gold-link">Robert on Instagram</a></li>
-                        <li><a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noreferrer" className="gold-link">IMDb</a></li>
-                      </ul>
                     </div>
 
-                    {/* Everyone turns gold: the form does too, once it's sent. */}
-                    <div className={`contact-card ${contactStatus === 'sent' ? 'is-sent' : ''}`}>
-                        {contactStatus !== 'sent' && <h2>Send a message</h2>}
+                    {/* Everyone turns gold. Here it's Robert, with the sender's name, once the message is sent. */}
+                    <div ref={contactCard} className={`contact-card ${contactStatus === 'sent' ? 'is-sent' : ''}`}>
+                      {contactStatus !== 'sent' && (
+                        <>
+                          <h2>Send a message</h2>
+                          <p>{replyPromise}</p>
+                        </>
+                      )}
                       {contactStatus === 'sent' ? (
                         <div role="status" className="contact-sent">
-                          <p>Got it. Thank you.</p>
+                          <p>Got it.<span className="sent-thanks"> {contactThanks}.</span></p>
                           <p>{replyPromise}</p>
                           <p>
                             Next: {nextSteps[2].title.toLowerCase()}, then {nextSteps[3].title.toLowerCase()}.
@@ -837,11 +848,17 @@ export default function App({ initialPath }: { initialPath?: string }) {
                     </div>
                   </Opening>
 
-                  <div className="gold-sheet">
+                  <div className="gold-sheet is-gold">
                     <section className="gold-sec page-first" aria-labelledby="next-h">
                       <h2 id="next-h">What happens next</h2>
                       <NextSteps />
                     </section>
+                    <ul className="gold-sec more-links">
+                      <li><a href={business.googleReview} target="_blank" rel="noopener" className="gold-link">Worked with Robert? Leave a Google review</a></li>
+                      <li><a href={business.instagram} target="_blank" rel="noopener" className="gold-link">Golden Boy on Instagram</a></li>
+                      <li><a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer" className="gold-link">Robert on Instagram</a></li>
+                      <li><a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noreferrer" className="gold-link">IMDb</a></li>
+                    </ul>
                   </div>
                 </article>
               </div>
