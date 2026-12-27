@@ -8,8 +8,8 @@
 // library). Reduce motion, no WebGL2 or no JavaScript: stills, stacked.
 // Pictures and clips: public/home/gold, made by scripts/gold/build.py.
 import React from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { goldAbout, goldScenes, services, wallSoon, wallWork, type JobPoster } from './data';
+import { ArrowRight } from 'lucide-react';
+import { goldAbout, goldScenes, services, thumbOf, wallSoon, wallWork, type JobPoster } from './data';
 import { finePointer, reducedMotion, saveData } from './effects';
 import { LastScene } from './scene';
 import type { LinkTo } from './pages';
@@ -25,16 +25,23 @@ const HOLD = [0.5, 0.85, 0.85, 1];
 const CUT = 0.9;
 const LENGTH = HOLD.reduce((a, b) => a + b, 0) + CUT * (HOLD.length - 1);
 const START = HOLD.map((_, i) => HOLD.slice(0, i).reduce((a, b) => a + b + CUT, 0));
+// Each scene's slow push-in runs from the moment it starts to arrive until it has
+// gone. One clock per scene: sharing one made the picture snap back at every takeover.
+const push = (i: number, s: number) => {
+  const from = i ? START[i] - CUT : 0, to = START[i] + HOLD[i] + (i < HOLD.length - 1 ? CUT : 0);
+  return Math.min(1, Math.max(0, (s - from) / (to - from)));
+};
 
 const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uMouse, uLamp; uniform float uDpr, uTime, uCut, uPush; uniform int uA, uB; uniform vec4 uPane[9], uSpot[9];   // each film: sin, cos, height, upper ring; and where it falls on screen
+uniform vec2 uRes, uMouse, uLamp; uniform float uDpr, uTime, uCut; uniform vec2 uPush; uniform int uA, uB; uniform vec4 uPane[9], uSpot[9];   // each film: sin, cos, height, upper ring; and where it falls on screen
 uniform sampler2D tMan, tFilm, tPhoto, tPanes, tPhones, tWord;
 out vec4 o;
 const vec3 DARK = vec3(.043,.043,.039), GOLD = vec3(.922,.710,.090);
 float tall;
+float push(int i){ return i == uA ? uPush.x : uPush.y; }      // how far the camera has moved in, for the scene that's leaving and the one arriving
 float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 vec2 cover(vec2 p, float ar, float at, float zoom){           // where p falls on a picture that fills the screen
   float s = max(uRes.x / ar, uRes.y) * zoom; vec2 size = vec2(s * ar, s);
@@ -80,7 +87,7 @@ vec4 phones(vec2 p, bool shape){
   vec3 c = DARK + vec3(.055,.048,.03) * exp(-dot(q - vec2(.2,.1), q - vec2(.2,.1)) * .55);
   const float D = 5.; vec3 O = vec3(0., 0., D), d = vec3(q, -D); float yaw = -.52 + uMouse.x * .05, sn = sin(yaw), cs = cos(yaw); float m = 0.; float zn = -99.; vec3 hit = vec3(0.); float al = 0.;
   for (int i = 0; i < 4; i++) {
-    float f = float(i); vec3 C = vec3((f - 1.35) * .86 - uPush * .32, (i % 2 == 0 ? -.10 : .13) + .03 * sin(uTime * .5 + f * 1.7), -f * .42 + .5), n = vec3(sn, 0., cs); float near_ = D / (D - C.z);
+    float f = float(i); vec3 C = vec3((f - 1.35) * .86 - push(3) * .32, (i % 2 == 0 ? -.10 : .13) + .03 * sin(uTime * .5 + f * 1.7), -f * .42 + .5), n = vec3(sn, 0., cs); float near_ = D / (D - C.z);
     if (abs(q.x - C.x * near_) > .46 * near_ || abs(q.y - C.y * near_) > .95 * near_) continue;
     float k = dot(C - O, n) / dot(d, n); vec3 l = O + d * k - C; vec2 v = vec2(dot(l, vec3(cs, 0., -sn)), l.y), b = vec2(.375, .80); float px = 1.2 / (unit * uDpr), e = box(v, b, .085), a = smoothstep(px, -px, e);
     if (shape) { m = max(m, a); continue; }
@@ -94,8 +101,8 @@ vec4 phones(vec2 p, bool shape){
 }
 vec4 scene(int i, vec2 p){
   if (i == 0) return man(p);
-  if (i == 1) return stacked(tFilm, cover(p, 16. / 9., mix(.56, .575, tall), 1.03 + uPush * .04));
-  if (i == 2) return stacked(tPhoto, cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + uPush * .06));
+  if (i == 1) return stacked(tFilm, cover(p, 16. / 9., mix(.56, .575, tall), 1.03 + push(1) * .04));
+  if (i == 2) return stacked(tPhoto, cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + push(2) * .06));
   return phones(p, false);
 }
 // Only the outline of whoever is on screen: one look at a cutout, not the whole scene
@@ -105,7 +112,7 @@ float shape(int i, vec2 p){
     vec2 at, size; manAt(p, at, size); vec2 u = (p - at) / size; if (u.x < 0. || u.x > 1.436 || u.y > 1.) return 0.;
     return smoothstep(.1, .9, texture(tMan, vec2(clamp(u.x * 1200. / 1728., .002, .998), .5 + clamp(u.y, .002, .998) * .5)).r);
   }
-  vec2 u = clamp(i == 1 ? cover(p, 16. / 9., mix(.56, .575, tall), 1.03 + uPush * .04) : cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + uPush * .06), .002, .998); u.y = .5 + u.y * .5;
+  vec2 u = clamp(i == 1 ? cover(p, 16. / 9., mix(.56, .575, tall), 1.03 + push(1) * .04) : cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + push(2) * .06), .002, .998); u.y = .5 + u.y * .5;
   return smoothstep(.1, .9, i == 1 ? texture(tFilm, u).r : texture(tPhoto, u).r);
 }
 // The next word, as wide as the screen (on a phone it runs through instead)
@@ -185,7 +192,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   // Five pictures. Two of them move: the clip takes over from its still.
   const small = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) < 1100;
   const size = small ? 900 : 1600;
-  type Pic = { still: string; clip?: string; asked: boolean; ready: boolean; film?: HTMLVideoElement; time: number; fresh?: boolean; at?: number };
+  type Pic = { still: string; clip?: string; asked: boolean; ready: boolean; film?: HTMLVideoElement; warm?: boolean; time: number; fresh?: boolean; at?: number };
   const pics: Pic[] = [
     { still: 'robert.webp', asked: false, ready: false, time: -1 },
     { still: `hayes-${size}.webp`, clip: `hayes-${size}.mp4`, asked: false, ready: false, time: -1 },
@@ -209,23 +216,46 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     if (i === 4) gl.generateMipmap(gl.TEXTURE_2D);
   };
+  // Copying a picture to the graphics chip takes a frame or two. So wait for a
+  // moment when nobody is scrolling, unless its scene is already on screen.
+  let moved = 0;
+  const whenStill = (job: () => void, now = false) => {
+    if (gone) return;
+    if (now || performance.now() - moved > 160) job();
+    else setTimeout(() => whenStill(job, near && (!words.length || uses[scene].some(n => !pics[n].ready))), 60);
+  };
+  const words: WebGLTexture[] = [];
+  let gone = false, near = false, scene = 0; // scene: the one on screen, or arriving
+  const uses = [[0, 3], [1], [2], [4]]; // which pictures each scene needs
   const fetchPic = (i: number) => {
     const pic = pics[i];
     if (pic.asked) return;
     pic.asked = true;
-    const img = new Image();
-    img.decoding = 'async';
-    img.onload = () => {
-      if (pic.time < 0) upload(i, img);
+    const put = (src: TexImageSource) => {
+      if (pic.time < 0 && !pic.warm) upload(i, src);
       pic.ready = true;
     };
-    img.src = ART + pic.still;
+    // Unpacked away from the page's own thread, so a big picture never holds up the scroll.
+    fetch(ART + pic.still).then(r => (r.ok ? r.blob() : Promise.reject(r.status))).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then(b => whenStill(() => {
+      put(b);
+      b.close();
+    }, i === 0)).catch(() => {
+      const img = new Image();
+      img.onload = () => put(img);
+      img.src = ART + pic.still;
+    });
     if (pic.clip && !saveData()) {
       const v = document.createElement('video');
       Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: ART + pic.clip });
       v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
       pic.film = v;
+      // Copy its first frame ahead of time: the first one is the slow one.
+      v.addEventListener('loadeddata', () => whenStill(() => {
+        if (pic.time >= 0) return;
+        upload(i, v);
+        pic.warm = pic.ready = true;
+      }), { once: true });
       // Only copy a frame when there's a new one (24 a second, not 60).
       if ('requestVideoFrameCallback' in v) {
         const next = () => {
@@ -236,32 +266,36 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
       }
     }
   };
-  // The word inside each cut, set in the same type as the page.
-  const words = document.createElement('canvas');
-  words.width = 2048;
-  words.height = 900;
-  let wordFor = -1;
-  const setWord = (i: number) => {
-    const text = goldScenes[i]?.step, x = words.getContext('2d');
-    if (!text || !x || wordFor === i || !document.fonts.check('400 100px "Golden Boy Gothic"')) return;
-    wordFor = i;
-    x.fillStyle = '#000';
-    x.fillRect(0, 0, 2048, 900);
-    x.fillStyle = '#fff';
-    const set = (px: number) => {
-      x.font = `400 ${px}px "Golden Boy Gothic"`;
-      if ('letterSpacing' in x) x.letterSpacing = `${(-0.055 * px).toFixed(1)}px`;
-      return x.measureText(text);
-    };
-    const wide = set(400), px = (400 * 1990) / (wide.actualBoundingBoxLeft + wide.actualBoundingBoxRight), box = set(px);
-    x.fillText(text, 29 + box.actualBoundingBoxLeft, 450 + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
-    upload(5, words);
+  // The word inside each cut, set in the same type as the page. All three are made
+  // up front: making one at the start of a scene costs that scene a frame.
+  const setWords = () => {
+    const cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true });
+    if (!x || gone || words.length) return;
+    cv.width = 2048;
+    cv.height = 900;
+    gl.activeTexture(gl.TEXTURE5);
+    goldScenes.forEach(({ step }) => {
+      x.fillStyle = '#000';
+      x.fillRect(0, 0, 2048, 900);
+      x.fillStyle = '#fff';
+      const set = (px: number) => {
+        x.font = `400 ${px}px "Golden Boy Gothic"`;
+        if ('letterSpacing' in x) x.letterSpacing = `${(-0.055 * px).toFixed(1)}px`;
+        return x.measureText(step);
+      };
+      const wide = set(400), px = (400 * 1990) / (wide.actualBoundingBoxLeft + wide.actualBoundingBoxRight), box = set(px);
+      x.fillText(step, 29 + box.actualBoundingBoxLeft, 450 + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, cv);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      words.push(tex);
+    });
   };
-  document.fonts.load('400 100px "Golden Boy Gothic"').catch(() => {});
-  const uses = [[0, 3], [1], [2], [4]]; // which pictures each scene needs
+  document.fonts.load('400 100px "Golden Boy Gothic"').then(() => whenStill(setWords)).catch(() => {});
 
   const pane = new Float32Array(36), spot = new Float32Array(36);
-  let w = 0, h = 0, dpr = 1, frame = 0, near = false, shown = -1;
+  let w = 0, h = 0, dpr = 1, frame = 0, shown = -1, wordOn = -1, at = -1, lastNow = 0, lastY = -1;
   let mx = 0, my = 0, tx = 0, ty = 0, lamp = false;
   const measure = () => {
     w = stage.clientWidth;
@@ -274,48 +308,66 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   // If the screen can't keep up, draw fewer pixels. If that didn't help, put them
-  // back: some phones cap the page at 30 frames a second to save battery.
-  let sharp = 1, before = 0, slow = 0, count = 0, tuned = false, lastFrame = 0;
-  const tune = (now: number) => {
+  // back: some phones cap the page at 30 frames a second to save battery. Judged on
+  // the typical frame, so one slow frame doesn't count, and only changed in the
+  // middle of a cut, when the screen is solid gold and nobody can see it happen.
+  let sharp = 1, before = 0, tuned = false, lastFrame = 0, next = 0;
+  let times: number[] = [];
+  const tune = (now: number, cut: number) => {
     const gap = now - lastFrame;
     lastFrame = now;
-    if (tuned || gap > 120 || gap <= 0) return;
-    slow += gap;
-    if (++count < 45) return;
-    const mean = slow / count;
-    slow = count = 0;
-    if (before && mean > before * 0.93) {
-      sharp = Math.min(1, sharp / 0.8);
-      tuned = true;
-    } else if (mean > 20 && sharp > 0.52) {
-      before = mean;
-      sharp *= 0.8;
-    } else {
-      before = 0;
-      return;
+    if (next && cut > 0.4 && cut < 0.6) {
+      sharp = next;
+      next = 0;
+      times = [];
+      measure();
     }
-    measure();
+    if (tuned || next || gap > 120 || gap <= 0) return;
+    times.push(gap);
+    if (times.length < 45) return;
+    const usual = times.sort((a, b) => a - b)[22];
+    times = [];
+    if (before && usual > before * 0.93) {
+      next = Math.min(1, sharp / 0.8);
+      tuned = true;
+    } else if (usual > 20 && sharp > 0.52) {
+      before = usual;
+      next = sharp * 0.8;
+    } else before = 0;
   };
   const steps = [...stage.querySelectorAll<HTMLElement>('[data-step]')];
   const draw = (now: number) => {
-    tune(now);
     frame = near ? requestAnimationFrame(draw) : 0;
-    const s = Math.min(LENGTH, Math.max(0, -section.getBoundingClientRect().top / (h || 1)));
+    const y = Math.min(LENGTH, Math.max(0, -section.getBoundingClientRect().top / (h || 1)));
+    if (y !== lastY && lastY >= 0) moved = now;
+    lastY = y;
+    // A mouse wheel moves in steps. The picture catches up smoothly, within a tenth of a second.
+    const gap = y - at;
+    at = at < 0 || Math.abs(gap) > 1.5 || Math.abs(gap) < 0.0004 ? y : at + gap * (1 - Math.exp(-Math.min(0.1, (now - lastNow) / 1000) * 18));
+    lastNow = now;
+    const s = at;
     let i = START.length - 1;
     while (i > 0 && s < START[i]) i--;
     const into = s - START[i]; // screens into this scene, counting the cut after it
     const last = i === START.length - 1;
     const cut = last ? 0 : Math.min(1, Math.max(0, (into - HOLD[i]) / CUT));
+    scene = cut > 0 ? i + 1 : i;
+    tune(now, cut);
     const on = cut > 0.94 ? i + 1 : cut > 0.015 ? -1 : i; // the page's words leave before the big word arrives
     if (on !== shown) {
       shown = on;
       onScene(on);
     }
-    steps.forEach((el, n) => el.style.setProperty('--p', String(n + 1 < i ? 1 : n + 1 === i ? Math.min(1, into / HOLD[i]) : 0)));
+    steps.forEach((el, n) => {
+      const p = n + 1 < i ? '1' : n + 1 === i ? Math.min(1, into / HOLD[i]).toFixed(3) : '0';
+      if (el.dataset.p !== p) el.style.setProperty('--p', (el.dataset.p = p));
+    });
     uses[i].forEach(fetchPic);
-    if (!last) {
-      uses[i + 1].forEach(fetchPic);
-      setWord(i);
+    if (!last) uses[i + 1].forEach(fetchPic);
+    if (!last && words[i] && wordOn !== i) {
+      wordOn = i;
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, words[i]);
     }
     const wanted = cut > 0 ? [...uses[i], ...uses[i + 1]] : uses[i];
     pics.forEach((pic, n) => {
@@ -346,7 +398,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uTime, (now / 1000) % 1000);
     gl.uniform1f(U.uCut, cut);
-    gl.uniform1f(U.uPush, last ? into / HOLD[i] : Math.min(1, into / (HOLD[i] + CUT)));
+    gl.uniform2f(U.uPush, push(i, s), push(last ? i : i + 1, s));
     if (i === 0) {
       // Where the nine films are on their way around him. R, the heights and the
       // distance (4.4) match man() in the shader.
@@ -372,6 +424,10 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   });
   measure();
   io.observe(section);
+  // Everything further down, once the opening is up and the page is quiet.
+  const rest = () => { if (!gone && !saveData()) [1, 2, 4].forEach((n, k) => setTimeout(() => fetchPic(n), k * 350)); };
+  if (document.readyState === 'complete') setTimeout(rest, 600);
+  else window.addEventListener('load', () => setTimeout(rest, 600), { once: true });
   const ro = new ResizeObserver(measure);
   ro.observe(stage);
   const onMouse = (e: PointerEvent) => {
@@ -382,6 +438,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   if (finePointer()) window.addEventListener('pointermove', onMouse, { passive: true });
   return () => {
     near = false;
+    gone = true;
     cancelAnimationFrame(frame);
     io.disconnect();
     ro.disconnect();
@@ -457,7 +514,8 @@ function Reel({ link }: { link: LinkTo }) {
   );
 }
 
-// ── The work: a list, with the film playing beside the cursor ──────────────
+// ── The work: every job in one big paragraph, each name behind its own picture.
+// With a mouse, the film plays beside the cursor. ───────────────────────────────
 function Work({ link }: { link: LinkTo }) {
   const [job, setJob] = React.useState<JobPoster | null>(null);
   const pane = React.useRef<HTMLDivElement>(null);
@@ -487,22 +545,23 @@ function Work({ link }: { link: LinkTo }) {
       <ul>
         {wallWork.map(j => {
           const out = /^https?:/.test(j.to);
-          const [kind, ...rest] = j.meta.split(', ');
+          const [first, ...rest] = j.title.split(' ');
           return (
             <li key={j.art} onPointerEnter={e => e.pointerType === 'mouse' && setJob(j)}>
               <a {...(out ? { href: j.to, target: '_blank', rel: 'noopener' } : link(j.to))}>
-                <span className="gold-job">{j.title}</span>
-                <span>{kind}</span>
-                <span>{rest.join(', ')}</span>
-                {out ? <ArrowUpRight size={24} aria-hidden="true" /> : <ArrowRight size={24} aria-hidden="true" />}
-              </a>
+                <span className="gold-first"><img src={thumbOf(j)} alt="" width={420} height={280} loading="lazy" decoding="async" />{first}</span>
+                {rest.length > 0 && ` ${rest.join(' ')}`}
+                <span className="sr-only">: {j.meta}</span>
+              </a>{' '}
             </li>
           );
         })}
       </ul>
       <div ref={pane} className="gold-pane" data-on={job ? true : undefined} aria-hidden="true">
         {job?.under && (job.clip ? <video key={job.art} src={`/home/wall/film-${job.under}.mp4`} poster={`/home/wall/film-${job.under}.webp`} autoPlay muted loop playsInline /> : <img key={job.art} src={`/home/wall/under-${job.under}.webp`} alt="" />)}
+        {job && <p>{job.meta}</p>}
       </div>
+      <a {...link('/work')} className="gold-link">See all the work</a>
     </section>
   );
 }
@@ -648,7 +707,8 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
         </section>
         <Work link={link} />
         {wallSoon.map(s => (
-          <section key={s.art} className="gold-sec gold-soon" data-spot="home-soon" aria-labelledby={`soon-${s.art}`}>
+          <div key={s.art} className="gold-block">
+          <section className="gold-sec gold-soon" data-spot="home-soon" aria-labelledby={`soon-${s.art}`}>
             <p>Coming in 2027</p>
             <h2 id={`soon-${s.art}`}>{s.title}</h2>
             <p>{s.about}</p>
@@ -656,6 +716,7 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
             <Sweeper />
             <p className="gold-credit">Street sweeper, Paris, about 1857. His name was not recorded.</p>
           </section>
+          </div>
         ))}
         <section id="websites" className="gold-sec gold-prices" data-spot="home-websites" aria-labelledby="sites-h">
           <h2 id="sites-h">What a website costs</h2>
