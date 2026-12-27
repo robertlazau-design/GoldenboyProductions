@@ -120,10 +120,13 @@ vec4 flange(vec3 ro, vec3 rd, float z, float th, bool front){
   vec4 c = vec4(0.);
   float k0 = (z + th - ro.z) / rd.z; vec2 q0 = (ro + rd * k0).xy / uR;
   vec2 qb = (ro + rd * ((z - ro.z) / rd.z)).xy / uR; if (min(length(q0), length(qb)) > 1.03) return c;
-  float d0 = 0.; int M = uBlur > .012 ? 5 : 1; float face = 0.;
-  for (int i = 0; i < M; i++) { float t = uTurn + (M > 1 ? (float(i) / float(M - 1) - .5) * uBlur : 0.), d = shape(q0, t); if (i == M / 2) d0 = d; face += smoothstep(px, -px, d); } face /= float(M);
+  float d0 = shape(q0, uTurn), far = th / uR * length(rd.xy / rd.z) + px, spin = uBlur * length(q0) * .5;
+  if (d0 > far + spin) return c;                                     // a hole, with no edge near enough to see
+  int M = uBlur > .012 && abs(d0) < spin + px ? 5 : 1; float face = 0.;
+  for (int i = 0; i < M; i++) { float t = uTurn + (M > 1 ? (float(i) / float(M - 1) - .5) * uBlur : 0.), d = M > 1 ? shape(q0, t) : d0; face += smoothstep(px, -px, d); } face /= float(M);
   float wall = 0., wd = 0.; vec2 wq = q0;
-  if (face < 1.) for (int i = 1; i <= 9; i++) { float zz = z + th * (1. - float(i) / 9.); vec2 q = (ro + rd * ((zz - ro.z) / rd.z)).xy / uR; float d = shape(q, uTurn); if (d < px) { wall = smoothstep(px, -px, d); wq = q; wd = float(i) / 9.; if (wall > .5) break; } }
+  if (face < 1.) for (int i = 1; i <= 6; i++) { float zz = z + th * (1. - float(i) / 6.); vec2 q = (ro + rd * ((zz - ro.z) / rd.z)).xy / uR; float d = shape(q, uTurn); if (d < px) { wall = smoothstep(px, -px, d); wq = q; wd = float(i) / 6.; if (wall > .5) break; } }
+  if (face + wall <= 0.) return c;
   float e = .004; vec2 q = face > .5 ? q0 : wq; vec2 g = vec2(shape(q + vec2(e, 0.), uTurn) - shape(q - vec2(e, 0.), uTurn), shape(q + vec2(0., e), uTurn) - shape(q - vec2(0., e), uTurn)); g = g / max(length(g), 1e-4);
   vec3 v = -rd; float bev = smoothstep(-.020, -.002, d0);            // rounded edges catch the light
   vec3 n = normalize(vec3(g * bev * 1.15, 1.));
@@ -141,16 +144,16 @@ void main(){
     // the spindle: one gold cap
     vec2 q = (ro + rd * ((uW + th * 2.2 - ro.z) / rd.z)).xy / uR; float r = length(q), px = 1.1 * length(ro) / uCam.z / uR, a = smoothstep(px, -px, r - .058); float hx = smoothstep(px, -px, max(abs(q.x), abs(q.y)) - .019);
     vec3 g = GOLD * mix(.72, 1.06, smoothstep(.06, -.06, q.y + q.x * .6)) * (1. - .75 * hx) * mix(.6, 1., smoothstep(.058, .050, r)); f = mix(f, vec4(g, 1.), a); o = f; return; }
-  vec4 c = flange(ro, rd, -uW - th, th, false);
+  vec4 c = vec4(0.);
   // the roll of film between the two sides
   float roll = uRoll / uR, k = (uW - 2. - ro.z) / rd.z; vec2 q = (ro + rd * k).xy / uR; float r = length(q), px = 1.1 * length(ro) / uCam.z / uR / max(.25, abs(rd.z));
+  float in_ = smoothstep(px, -px, r - roll); if (in_ < 1.) c = flange(ro, rd, -uW - th, th, false);   // the far side, where the roll doesn't hide it
   float A = dot(rd.xy, rd.xy), B = dot(ro.xy, rd.xy), C2 = dot(ro.xy, ro.xy) - uRoll * uRoll, h = B * B - A * C2;
   if (r > roll && h > 0.) { float t = (-B - sqrt(h)) / A; vec3 p = ro + rd * t; if (t > 0. && abs(p.z) < uW - 2.) {
       vec3 n = vec3(p.xy / uRoll, 0.); float ang = atan(p.x, p.y) * uWay, u = uU + ang * uRoll, v = .5 - p.z / (uW * 2.);     // the outside turn: the next frames, wrapped around
       float s = pow(max(dot(n, normalize(vec3(-.5,-.62,.6))), 0.), 3.); vec3 f = vec3(.050,.045,.038) + vec3(1.,.95,.86) * s * .10;
       float y = abs(v - .5); f = mix(f, vec3(.012), smoothstep(.40, .41, y) * smoothstep(.45, .44, y) * step(.45, fract(u * 8. / uW))); f *= .55 + .45 * smoothstep(uW, uW * .3, abs(p.z));
       c = mix(c, vec4(f, 1.), smoothstep(px, 0., roll - r + px) * 1.); } }
-  float in_ = smoothstep(px, -px, r - roll);
   if (in_ > 0.) {
     float wrap = floor(r * 190.), l = hash(wrap) * .55 + hash(floor(r * 61.)) * .45; vec3 v = -rd, T = normalize(vec3(-q.y, q.x, 0.));
     vec3 H1 = normalize(normalize(vec3(.50 * uWay,-.62,.60)) + v), H3 = normalize(normalize(vec3(.55 * uWay,.72,.42)) + v);
@@ -341,7 +344,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
     w = stage.clientWidth;
     h = stage.clientHeight;
     tall = w < h * 0.9;
-    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.4e6 / Math.max(1, w * h)));
+    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.6e6 / Math.max(1, w * h)));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     const box = film.getBoundingClientRect(), top = stage.getBoundingClientRect().top;
@@ -491,7 +494,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
     slack += slackV * dt;
     lamp += ((now - born > 350 ? 1 : 0) - lamp) * Math.min(1, dt * 6);
     const i = Math.round(p);
-    if (i !== shown && i >= 0) {
+    if (i !== shown && i >= 0 && Math.abs(v) < 4.5) { // the label waits until the film slows down
       shown = i;
       onFrame(Math.min(N, i));
     }
