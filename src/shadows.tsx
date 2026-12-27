@@ -268,6 +268,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     const tall = w / h < 1 ? 1 : 0;
     const box = place(wallShadows[i] ?? null, w, h);
     const from = wallShadows[i]?.from ?? -1;
+    const stays = tall && (i === LAST || box[1] > h * 0.3) ? 1 : 0; // the title only stays up if it leaves the film room
     gl.uniform2f(U.uRes, w, h);
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform4f(U.uBox, ...box);
@@ -275,7 +276,8 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     gl.uniform1f(U.uShadow, inn);
     gl.uniform1f(U.uFilm, filmed);
     gl.uniform1f(U.uOut, out);
-    gl.uniform1f(U.uTitle, i === 0 ? 1 - smooth(0.5, 0.64, t) * (1 - tall) - out * tall : Math.min(smooth(0.02, 0.17, t), 1 - smooth(0.5, 0.64, t) * (i < LAST ? 1 - tall : 0) - out * tall));
+    const leaves = i === LAST ? 0 : stays ? out : smooth(0.5, 0.64, t);
+    gl.uniform1f(U.uTitle, (i === 0 ? 1 : smooth(0.02, 0.17, t)) * (1 - leaves));
     gl.uniform1f(U.uRows, (i === 0 ? 1 : smooth(0.1, 0.22, t)) * (1 - out));
     gl.uniform1f(U.uDot, w < 760 ? 5 : 6.5);
     gl.uniform1f(U.uTall, tall);
