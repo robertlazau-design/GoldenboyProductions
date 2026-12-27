@@ -156,7 +156,8 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 ### Share pictures and the video label (Dec 27, 2026)
 
 - **The picture people see when a link is shared** is `public/share/<name>.jpg` (1200 x 630, under 200 KB): one for the site, one per film, and one each for video production, nonprofit video, web design and the trades page. `shareOf` in `src/seo.ts` picks it, and the build stops if one is missing. `public/og-image.jpg` is a copy of the site's, for old links.
-- `python3 scripts/gold/share.py` makes them from the pictures in `public/cuts/`; `--look` writes them all to one sheet, `/tmp/share.png`. Same idea as the site: whoever is in the shot is solid gold and the title swaps color where it crosses them.
+- **Real people, all their detail** (Robert, Dec 27, about a first version with everyone turned solid gold: "the pictures have the yellow silhouette instead of detail, don't really like that"). A real frame, the name in white under the people, and gold only on the logo's sun. Pick a frame with a face or a clear action, eyes open, and keep the name off faces.
+- `python3 scripts/gold/share.py` makes them from the films and pictures on the site; `--look` writes them all to one sheet, `/tmp/share.png`. A picture from a different shot than the page's opening needs its own words in `SHARED_ALT` in `src/seo.ts`.
 - Apps keep an old picture for a while. To refresh one, paste the page's address into Facebook's Sharing Debugger or LinkedIn's Post Inspector.
 - **`VideoObject` on film pages** tells Google the page is for watching that film. It needs the real date the video went up (`uploaded` in `data.ts`, from Google Drive or YouTube) and is left off without one. Matman Trucking has none yet: ask Robert for its YouTube date. Never guess. When a film moves to YouTube, change its date with its link.
 

@@ -153,12 +153,17 @@ export const canonicalUrl = (path: string) => `${SITE_URL}${path}`;
 // The picture people see when a page's link is shared (made by scripts/gold/share.py).
 // Films, and the services in this list, have their own. Everything else uses the site's.
 const SHARED = ['video-production', 'nonprofit-video', 'web-design'];
+// Two of them use a different shot from the page's own opening, so they need their own words.
+const SHARED_ALT: Record<string, string> = {
+  emopi: 'Someone climbing an indoor bouldering wall, from the EMOPI film',
+  'video-production': 'A person beside a white horse in a barn, from the film Hayes Hustle',
+};
 export const shareOf = (page: Page): { src: string; alt: string } => {
   const own = page.kind === 'project' ? page.project.slug : page.kind === 'trades' ? 'trucking-towing-trades' : page.kind === 'service' && SHARED.includes(page.service.slug) ? page.service.slug : '';
   const shot = own && shots[page.kind === 'trades' ? 'trades' : own];
   return shot
-    ? { src: `/share/${own}.jpg`, alt: `${shot.alt}.` }
-    : { src: '/share/golden-boy.jpg', alt: 'Robert Lazau in solid gold with his films flying around him, and the words Golden Boy' };
+    ? { src: `/share/${own}.jpg`, alt: `${SHARED_ALT[own] ?? shot.alt}.` }
+    : { src: '/share/golden-boy.jpg', alt: 'Robert Lazau in the light of a projector with his films floating around him, and the words Golden Boy' };
 };
 
 const ORG = { '@type': 'Organization', name: 'Golden Boy Productions', url: `${SITE_URL}/` };
