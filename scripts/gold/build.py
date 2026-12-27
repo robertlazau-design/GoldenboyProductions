@@ -1,7 +1,7 @@
 """The pictures and clips on the "everyone turns gold" homepage (src/gold.tsx).
 
     pip install numpy opencv-python onnxruntime
-    python3 scripts/gold/build.py <folder with the two cutout models> [robert hayes royal panes phones close stills]
+    python3 scripts/gold/build.py <folder with the two cutout models> [robert hayes royal panes phones close sweeper stills]
 
 Each scene is a picture on top and its cutout underneath, in one file, so the
 two can't drift apart: the cutout is the shape that turns gold. The models are
@@ -13,7 +13,7 @@ The clips come from public/home/hero.mp4 and friends (720p to 900p). Swap in the
 camera originals for a sharper full-screen picture."""
 import sys,os,subprocess,cv2,numpy as np
 from pathlib import Path
-B=Path(__file__).resolve().parents[2]; OUT=B/'public/home/gold'; HOME=B/'public/home'; MODELS=Path(sys.argv[1]); want=sys.argv[2:] or 'robert hayes royal panes phones close stills'.split(); N={}
+B=Path(__file__).resolve().parents[2]; OUT=B/'public/home/gold'; HOME=B/'public/home'; MODELS=Path(sys.argv[1]); want=sys.argv[2:] or 'robert hayes royal panes phones close sweeper stills'.split(); N={}
 def cut(f):
     import onnxruntime as ort
     s=N.setdefault('h',None) or ort.InferenceSession(str(MODELS/'u2net_human_seg.onnx')); N['h']=s
@@ -65,6 +65,14 @@ if 'panes' in want:   # nine shots from Robert's films, three by three, in one c
     fs=[np.vstack([np.hstack([cells[r*3+c][i] for c in range(3)]) for r in range(3)]) for i in range(L)]; enc('panes.mp4',fs,23); webp('panes.webp',fs[0],74)
 if 'phones' in want: webp('phones.webp',np.hstack([cv2.resize(cv2.imread(str(MODELS/f'sites/{n}.jpg'))[:,:689],(560,1212),interpolation=cv2.INTER_AREA) for n in ('royal','towguys','kyree','paw')]),82)
 if 'close' in want: l=cv2.imread(str(B/'assets/robert_background.jpg')).astype(np.float32).max(2)/255; g=np.dstack([l**1.5*.30,l**1.12*.76,l**.92]); webp('close.webp',(np.clip(cv2.resize(g,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_LANCZOS4),0,1)*255).astype(np.uint8),80)
+if 'sweeper' in want:   # the man on the People Who Run Portland poster, and his vest on its own so it can arrive second
+    import onnxruntime as ort
+    f=cv2.imread(str(B/'scripts/posters/src/museum/portland.webp'))[350:1462]; h,w=f.shape[:2]; n=ort.InferenceSession(str(MODELS/'isnet-general-use.onnx'))
+    x=cv2.cvtColor(cv2.resize(f,(1024,1024),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB).astype(np.float32)/255-.5; m=n.run(None,{n.get_inputs()[0].name:x.transpose(2,0,1)[None]})[0][0,0]; m=cv2.resize((m-m.min())/(m.max()-m.min()),(w,h)).astype(np.float32)
+    inside=cv2.morphologyEx((m>.5).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((61,61),np.uint8)); c,_=cv2.findContours((m>.5).astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); solid=cv2.drawContours(np.zeros((h,w),np.uint8),c,-1,1,-1); m=np.maximum(np.clip((m-.25)/.6,0,1),cv2.GaussianBlur(cv2.erode(solid,np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1))
+    hi=f.max(2).astype(np.float32); sat=(hi-f.min(2))/np.maximum(hi,1); v=cv2.GaussianBlur(np.clip((sat-.22)/.25,0,1).astype(np.float32),(0,0),.8)*m; v=v*(hi>60)
+    base=f.astype(np.float32); base=base*(1-v[...,None])+np.repeat(hi[...,None],3,2)*v[...,None]; y0,y1,x0,x1=14,1084,226,1018
+    for name,rgb,a in (('sweeper',base,m),('vest',f.astype(np.float32),v)): webp(name+'.webp',np.dstack([np.clip(rgb,0,255),a*255]).astype(np.uint8)[y0:y1,x0:x1],82)
 if 'stills' in want:
     r=lambda n:cv2.imread(str(OUT/n)); s=lambda a,w,h:cv2.resize(a,(w,h),interpolation=cv2.INTER_AREA); webp('still-robert.webp',s(r('robert.webp')[:1802,:1200],800,1201),80); webp('still-hayes.webp',s(r('hayes-1600.webp')[:900],1200,675),80); webp('still-royal.webp',s(r('royal.webp')[:900],1200,675),80)
     a=r('phones.webp'); c=np.full((675,1200,3),(10,11,11),np.uint8)

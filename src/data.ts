@@ -1188,7 +1188,7 @@ export const privacy: {
   intro: string;
   sections: Array<{ title: string; text: string[]; links?: Array<{ label: string; href: string }>; contact?: boolean }>;
 } = {
-  updated: 'December 22, 2026',
+  updated: 'December 26, 2026',
   intro: 'What robertlazau.com collects, who else sees it, and how to have it fixed or deleted.',
   sections: [
     {
@@ -1205,7 +1205,7 @@ export const privacy: {
         "Vercel hosts this site, so its servers see your IP address when they send you a page. Vercel also counts visits for Robert: the page, the site that sent you, your city, your device and your browser, plus how fast the page loaded. The count uses no cookies, and Vercel says it drops a visitor's session after 24 hours.",
         'Taps on the phone, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
         "Your browser remembers that the opening title has played so you don't see it twice. That stays on your device and clears when you close the tab.",
-        "The name you type on the homepage poster stays on your screen. It isn't sent or saved anywhere, and it's gone when you leave the page.",
+        "The name you type on the homepage stays on your screen. It isn't sent or saved anywhere, and it's gone when you leave the page.",
       ],
       links: [{ label: 'How Vercel counts visits', href: 'https://vercel.com/docs/analytics/privacy-policy' }],
     },

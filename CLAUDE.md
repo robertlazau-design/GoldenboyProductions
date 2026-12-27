@@ -103,6 +103,12 @@ A second look for the homepage only. Robert found the shadows version "blotchy" 
 - **Words** are plain HTML in `goldAbout` and `goldScenes` (`data.ts`). The canvas is decoration (one WebGL2 shader, no library). Prices come from `packages`, the list from `wallWork`.
 - **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens.
 - **Fallback:** reduce motion, no WebGL2 or no JavaScript shows the same scenes stacked, with stills. Save-Data: stills in the canvas, no clips.
+- **Added the same night** (Robert: "throw in any other relevant pieces of creativity"), each from the reference wall or his notes:
+  - **The word in the cut.** Films, Photos and Websites run the full width while the screen is gold, and swap the two colors: dark on the gold, gold on the dark (`word()` in the shader; the word is `step` in `goldScenes`).
+  - **The lamp.** A warm light on the wall behind Robert follows the mouse, and wanders by itself on a phone. Keep it low: it lifts the noise in the photo.
+  - **The sweeper** (`Sweeper`). The figure from the People Who Run Portland poster, drawn first, then his hi-vis vest arrives in dots. Hi-vis shows nowhere else on this page.
+  - **Your turn** (`YourTurn`). Type a business name and it turns gold. It stays in the field, nothing sends or saves it, and the privacy page says so. Keep that true.
+  - **The last scene** (`Close`, `lastScene`). A scene heading with Portland's real day and light, and Robert's one-business-day promise turned into the day itself ("you'll hear back by Monday"). It skips weekends and six holidays (`HOLIDAY`). Without JavaScript it's `replyPromise`, word for word. The lamp comes on when you get there.
 - **Pictures:** `scripts/gold/build.py` writes `public/home/gold/`. Each file is the picture on top and its cutout underneath, so they can't drift apart. The clips are cut from the 720p to 900p files on the site; the camera originals would be sharper full screen.
 - **Phone screenshots** in `phones.webp` were taken Dec 26, 2026. Take new ones when a client's homepage changes.
 

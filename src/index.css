@@ -1025,9 +1025,13 @@ html:has(.gold) ::-webkit-scrollbar-thumb { background: rgb(245 243 236 / 0.4); 
   .gold-pane { display: block; position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; }
   .gold-pane > * { display: block; width: 250px; height: 375px; margin: -188px 0 0 70px; object-fit: cover; object-position: 50% 0; border-radius: 14px; background: #0b0b0a; }
 }
-.gold-soon { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 60px; padding-top: clamp(100px, 12vw, 200px); }
-.gold-soon h2 { grid-area: 1 / 1 / span 3 / auto; max-width: 8em; }
+.gold-soon { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); grid-template-rows: auto auto auto auto 1fr; gap: 16px 40px; margin-top: clamp(100px, 12vw, 200px); border-bottom: 1px solid var(--color-line); }
+.gold-sheet .gold-soon h2 { max-width: 6em; margin-bottom: 12px; font-size: clamp(44px, 7.4vw, 140px); line-height: 0.92; letter-spacing: -0.06em; }
 .gold-soon p:first-child { font-weight: 500; }
+.gold-soon .gold-credit { align-self: end; padding-bottom: 26px; font-size: 16px; color: var(--color-ink-muted); }
+.gold-sweeper { position: relative; grid-area: 1 / 2 / span 5 / auto; align-self: end; justify-self: center; width: min(100%, 720px); aspect-ratio: 792 / 1070; }
+.gold-sweeper > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gold-sweeper[data-wait] img + img { opacity: 0; }
 .gold-soon p { max-width: 26em; font-size: clamp(19px, 1.6vw, 26px); }
 .gold-soon a { justify-self: start; }
 .gold-prices { padding-top: clamp(100px, 12vw, 200px); }
@@ -1040,8 +1044,25 @@ html:has(.gold) ::-webkit-scrollbar-thumb { background: rgb(245 243 236 / 0.4); 
 .gold-prices a:hover b { text-decoration: underline; text-decoration-thickness: 0.035em; text-underline-offset: 0.12em; }
 .gold .faq-sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 20px 60px; max-width: 2100px; margin: clamp(100px, 12vw, 200px) auto 0; padding: 0 var(--pad); background: none; box-shadow: none; transform: none; }
 
+/* your turn: the name you type is the headline */
+.gold-end { position: relative; background: #000; }
+.gold-turn { padding-block: clamp(110px, 13vw, 220px) clamp(60px, 7vw, 120px); }
+.gold-turn h2 { font-size: clamp(38px, 5vw, 88px); line-height: 1; }
+.gold-turn > p { margin: 14px 0 clamp(18px, 2.6vw, 44px); }
+.gold-name { position: relative; border-bottom: 1px solid rgb(245 243 236 / 0.3); }
+.gold-name:focus-within { border-color: var(--color-sun); }
+.gold-name input { display: block; width: 100%; height: clamp(104px, 21vw, 400px); padding: 0 0 0.02em; border: 0; outline: 0; background: none; color: var(--color-sun); caret-color: var(--color-sun); font-family: var(--font-sans); font-size: 13vw; font-weight: 400; line-height: 1.1; letter-spacing: -0.055em; }
+.gold-name input::placeholder { color: rgb(245 243 236 / 0.5); opacity: 1; }
+.gold-name canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gold-name > span { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none; font-family: var(--font-sans); font-size: 100px; line-height: 1; letter-spacing: -0.055em; }
+
 /* the last frame */
+.gold-close .gold-slug { margin: 0 0 clamp(18px, 2.4vw, 38px); font-family: var(--font-slug); font-size: clamp(17px, 1.3vw, 24px); letter-spacing: 0; text-transform: uppercase; }
 .gold-close { position: relative; overflow: hidden; display: grid; align-items: end; min-height: 100svh; background: #000; }
+.gold-close[data-lamp="off"] > img { opacity: 0; }
+.gold-close[data-lamp="on"] > img { opacity: 0.82; animation: lamp-on 1.5s linear; transition: opacity 0.5s; }
+.gold-close[data-lamp]:has(a:is(:hover, :focus-visible)) > img { opacity: 1; }
+@keyframes lamp-on { 0% { opacity: 0; } 5% { opacity: 0.5; } 10% { opacity: 0.06; } 24% { opacity: 0.08; } 28% { opacity: 0.62; } 34% { opacity: 0.2; } 100% { opacity: 0.82; } }
 .gold-close > img { position: absolute; right: -2vw; top: 0; height: 100%; width: auto; max-width: none; object-fit: contain; }
 .gold-close .gold-sec { width: 100%; padding-block: 120px clamp(40px, 6svh, 76px); }
 .gold-phone { display: block; margin-left: -0.04em; font-size: min(12.4vw, 27svh); line-height: 0.9; letter-spacing: -0.07em; white-space: nowrap; }
@@ -1071,12 +1092,15 @@ body:has(.gold) footer { position: relative; background: #000; }
   .gold-work a { grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 12px; }
   .gold-job { grid-column: 1 / -1; }
   .gold-soon, .gold .faq-sheet { grid-template-columns: minmax(0, 1fr); }
-  .gold-soon h2 { grid-area: auto; }
+  .gold-sheet .gold-soon h2 { max-width: none; }
+  .gold-close .gold-slug { font-size: 15px; }
+  .gold-sweeper { grid-area: auto; width: 100%; order: 6; margin-top: 10px; }
+  .gold-soon .gold-credit { padding-bottom: 0; }
   .gold-prices ul { grid-template-columns: minmax(0, 1fr); }
   .gold-prices li + li { border-left: 0; border-top: 1px solid var(--color-line); }
   .gold-prices a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px 0; align-items: end; }
   .gold-prices a b { grid-area: 1 / 2 / span 2 / auto; font-size: 68px; }
-  .gold-close > img { right: -34vw; height: 74%; }
+  .gold-close > img { right: -34vw; height: 64%; }
   body:has(.gold) .site-header nav { gap: 8px; }
   body:has(.gold) .site-header nav ul { gap: 18px; font-size: 16px; padding: 0 18px; }
   body:has(.gold) .site-header nav li:last-child a { width: 20px; overflow: hidden; }

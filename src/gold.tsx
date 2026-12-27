@@ -16,6 +16,9 @@ import type { LinkTo } from './pages';
 const ART = '/home/gold/';
 type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
 
+// Then, further down: the sweeper whose vest arrives second, a name you type that
+// turns gold, and a last scene set in Portland at whatever hour it is.
+
 // The scroll, in screens: how long each scene holds, and how long a cut takes.
 const HOLD = [0.5, 0.85, 0.85, 1];
 const CUT = 0.9;
@@ -26,8 +29,8 @@ const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uMouse; uniform float uDpr, uTime, uCut, uPush, uSpin; uniform int uA, uB;
-uniform sampler2D tMan, tFilm, tPhoto, tPanes, tPhones;
+uniform vec2 uRes, uMouse, uLamp; uniform float uDpr, uTime, uCut, uPush, uSpin; uniform int uA, uB;
+uniform sampler2D tMan, tFilm, tPhoto, tPanes, tPhones, tWord;
 out vec4 o;
 const vec3 DARK = vec3(.043,.043,.039), GOLD = vec3(.922,.710,.090);
 float tall;
@@ -46,6 +49,8 @@ vec4 man(vec2 p){
   vec2 u = (p - at) / vec2(w, h);
   float edge = smoothstep(0., .26, u.x) * smoothstep(.985, .78, u.x) * step(0., u.y) * smoothstep(1., .9, u.y);
   vec4 s = stacked(tMan, vec2(u.x * 1200. / 1728., u.y)); vec3 c = mix(DARK, s.rgb, edge); float m = s.a * step(0., u.x) * step(u.x, 1.436) * step(u.y, 1.);
+  vec2 lamp = (p - uLamp) / uRes.y; float lit = exp(-dot(lamp, lamp) * 7.) * (1. - m);   // the lamp: it lands on the wall, so it goes behind him
+  c = c * (1. + .55 * lit) + vec3(.085,.062,.030) * lit;
   float unit = mix(uRes.y * .5, uRes.x * .72, tall); vec2 q = (p - at - vec2(w * .475, h * .335)) / unit - uMouse * .02;
   const float D = 4.4; float R = mix(1.34, .98, tall); vec3 O = vec3(0., 0., D), d = vec3(q, -D);
   vec4 back = vec4(0.), front = vec4(0.); float zb = -9., zf = -9.;
@@ -88,6 +93,13 @@ vec4 scene(int i, vec2 p){
   if (i == 2) return stacked(tPhoto, cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + uPush * .06));
   return phones(p);
 }
+// The next word, as wide as the screen (on a phone it runs through instead)
+float word(vec2 p){
+  float W = uRes.x * mix(.94, 2., tall), H = W * 900. / 2048., s = clamp((uCut - .18) / .64, 0., 1.);
+  float x = mix((uRes.x - W) * .5 + (.5 - s) * uRes.x * .09, mix(uRes.x * .16, uRes.x * .84 - W, s), tall);
+  vec2 u = (p - vec2(x, (uRes.y - H) * .5)) / vec2(W, H);
+  return u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. ? 0. : smoothstep(.25, .75, texture(tWord, u).r);
+}
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr; tall = step(uRes.x, uRes.y * .9);
@@ -104,9 +116,14 @@ void main(){
     if (a <= 0.) c = scene(uA, p).rgb; else if (a < 1.) c = mix(c, scene(uA, p).rgb, DISC(.74 * (1. - a)));
     // dots on the way in and out, a clean edge while it's solid
     float still = smoothstep(.93, 1., smoothstep(.02, .30, d - .06 * far) * (1. - smoothstep(.80, .99, d))), whole = d < .5 ? scene(uA, p).a * step(d, .5) : scene(uB, p).a;
+    whole = smoothstep(.38, .62, whole);
     float turn = smoothstep(.36, .64, d), rim = d < .5 ? 1. - turn : turn;                     // the cut from one shape to the next
     float solid = still * smoothstep(.80, 1., rim) * step(.001, abs(ma - mb) + ma + whole);
-    c = mix(c, GOLD * (1.05 - .14 * p.y / uRes.y), mix(DISC(.74 * g), whole, solid));
+    float gold = mix(DISC(.74 * g), whole, solid);
+    // the word swaps the two colors: dark on the gold, gold on the dark
+    float k = smoothstep(.20, .36, d - .04 * far) * (1. - smoothstep(.64, .80, d - .04 * far)), L = k >= 1. ? word(p) : k > 0. ? DISC(.74 * k * word(mid)) : 0.;
+    gold = gold * (1. - L) + (1. - gold) * L;
+    c = mix(c, GOLD * (1.05 - .14 * p.y / uRes.y), gold);
     if (b >= 1.) c = scene(uB, p).rgb; else if (b > 0.) c = mix(c, scene(uB, p).rgb, DISC(.74 * b));
   }
   // room for the words
@@ -146,7 +163,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const U: Record<string, WebGLUniformLocation | null> = {};
-  for (const n of ['uRes', 'uMouse', 'uDpr', 'uTime', 'uCut', 'uPush', 'uSpin', 'uA', 'uB']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uMouse', 'uLamp', 'uDpr', 'uTime', 'uCut', 'uPush', 'uSpin', 'uA', 'uB']) U[n] = gl.getUniformLocation(prog, n);
 
   // Five pictures. Two of them move: the clip takes over from its still.
   const small = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) < 1100;
@@ -159,7 +176,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     { still: 'panes.webp', clip: 'panes.mp4', asked: false, ready: false, time: -1 },
     { still: 'phones.webp', asked: false, ready: false, time: -1 },
   ];
-  ['tMan', 'tFilm', 'tPhoto', 'tPanes', 'tPhones'].forEach((name, i) => {
+  ['tMan', 'tFilm', 'tPhoto', 'tPanes', 'tPhones', 'tWord'].forEach((name, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([11, 11, 10, 255]));
@@ -194,10 +211,32 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
       pic.film = v;
     }
   };
+  // The word inside each cut, set in the same type as the page.
+  const words = document.createElement('canvas');
+  words.width = 2048;
+  words.height = 900;
+  let wordFor = -1;
+  const setWord = (i: number) => {
+    const text = goldScenes[i]?.step, x = words.getContext('2d');
+    if (!text || !x || wordFor === i || !document.fonts.check('400 100px "Golden Boy Gothic"')) return;
+    wordFor = i;
+    x.fillStyle = '#000';
+    x.fillRect(0, 0, 2048, 900);
+    x.fillStyle = '#fff';
+    const set = (px: number) => {
+      x.font = `400 ${px}px "Golden Boy Gothic"`;
+      if ('letterSpacing' in x) x.letterSpacing = `${(-0.055 * px).toFixed(1)}px`;
+      return x.measureText(text);
+    };
+    const wide = set(400), px = (400 * 1990) / (wide.actualBoundingBoxLeft + wide.actualBoundingBoxRight), box = set(px);
+    x.fillText(text, 29 + box.actualBoundingBoxLeft, 450 + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
+    upload(5, words);
+  };
+  document.fonts.load('400 100px "Golden Boy Gothic"').catch(() => {});
   const uses = [[0, 3], [1], [2], [4]]; // which pictures each scene needs
 
   let w = 0, h = 0, dpr = 1, frame = 0, near = false, shown = -1;
-  let mx = 0, my = 0, tx = 0, ty = 0;
+  let mx = 0, my = 0, tx = 0, ty = 0, lamp = false;
   const measure = () => {
     w = stage.clientWidth;
     h = stage.clientHeight;
@@ -224,7 +263,10 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     }
     steps.forEach((el, n) => el.style.setProperty('--p', String(n + 1 < i ? 1 : n + 1 === i ? Math.min(1, into / HOLD[i]) : 0)));
     uses[i].forEach(fetchPic);
-    if (!last) uses[i + 1].forEach(fetchPic);
+    if (!last) {
+      uses[i + 1].forEach(fetchPic);
+      setWord(i);
+    }
     const wanted = cut > 0 ? [...uses[i], ...uses[i + 1]] : uses[i];
     pics.forEach((pic, n) => {
       const v = pic.film;
@@ -245,6 +287,10 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     ty += (my - ty) * 0.05;
     gl.uniform2f(U.uRes, w, h);
     gl.uniform2f(U.uMouse, tx, ty);
+    // The lamp follows the mouse. With no mouse it wanders over the wall by itself.
+    const idle = now / 1000;
+    if (lamp) gl.uniform2f(U.uLamp, (tx * 0.5 + 0.5) * w, (ty * 0.5 + 0.5) * h);
+    else gl.uniform2f(U.uLamp, w * (0.5 + 0.42 * Math.sin(idle * 0.33)), h * (0.22 + 0.13 * Math.sin(idle * 0.47)));
     gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uTime, (now / 1000) % 1000);
     gl.uniform1f(U.uCut, cut);
@@ -267,6 +313,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   const onMouse = (e: PointerEvent) => {
     mx = (e.clientX / window.innerWidth) * 2 - 1;
     my = (e.clientY / window.innerHeight) * 2 - 1;
+    lamp = true;
   };
   if (finePointer()) window.addEventListener('pointermove', onMouse, { passive: true });
   return () => {
@@ -396,6 +443,181 @@ function Work({ link }: { link: LinkTo }) {
   );
 }
 
+// ── The People Who Run Portland: a drawing from 1857, and one new thing ─────
+// The sweeper comes in as drawn. Then his vest arrives, in the same dots as the gold.
+function Sweeper() {
+  const box = React.useRef<HTMLDivElement>(null);
+  const cover = React.useRef<HTMLCanvasElement>(null);
+  React.useEffect(() => {
+    const el = box.current, cv = cover.current, x = cv?.getContext('2d');
+    if (!el || !cv || !x || reducedMotion()) return;
+    el.dataset.wait = '';
+    const vest = el.querySelectorAll('img')[1];
+    let frame = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      vest.decode().catch(() => {}).then(() => {
+        const W = (cv.width = 792), H = (cv.height = 1070), C = 11, t0 = performance.now();
+        const tick = (now: number) => {
+          const t = (now - t0) / 1500;
+          if (t >= 1) {
+            delete el.dataset.wait; // the real picture takes over
+            x.clearRect(0, 0, W, H);
+            return;
+          }
+          x.clearRect(0, 0, W, H);
+          x.save();
+          x.beginPath();
+          for (let cy = 180; cy < 800; cy += C)
+            for (let cx = 160; cx < 600; cx += C) {
+              const r = Math.min(1, Math.max(0, (t - 0.55 * ((800 - cy) / 620)) / 0.45)) * C * 0.75; // from the hem up
+              if (r > 0.4) {
+                x.moveTo(cx + r, cy);
+                x.arc(cx, cy, r, 0, 6.2832);
+              }
+            }
+          x.clip();
+          x.drawImage(vest, 0, 0, W, H);
+          x.restore();
+          frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.55 });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+      delete el.dataset.wait;
+    };
+  }, []);
+  return (
+    <div ref={box} className="gold-sweeper">
+      <img src={`${ART}sweeper.webp`} width={792} height={1070} loading="lazy" alt="An 1857 drawing of a street sweeper with his shovel over his shoulder, wearing a hi-vis vest" />
+      <img src={`${ART}vest.webp`} width={792} height={1070} loading="lazy" alt="" />
+      <canvas ref={cover} aria-hidden="true" />
+    </div>
+  );
+}
+
+// ── Your turn: type a name and it turns gold ───────────────────────────────
+// The letters are the input's own text. A black cover sits on top, and the dots
+// are holes opening in it. The name stays in this field: nothing sends or saves it.
+function YourTurn() {
+  const [name, setName] = React.useState('');
+  const input = React.useRef<HTMLInputElement>(null);
+  const ruler = React.useRef<HTMLSpanElement>(null);
+  const cover = React.useRef<HTMLCanvasElement>(null);
+  const before = React.useRef('');
+  React.useEffect(() => {
+    const el = input.current, r = ruler.current, cv = cover.current;
+    if (!el || !r || !cv) return;
+    const wide = (t: string) => {
+      r.textContent = t;
+      return r.offsetWidth / 100; // in ems
+    };
+    const fit = () => {
+      const room = el.clientWidth, px = Math.min(room / (wide(name || el.placeholder) + 0.25), room * 0.2, window.innerHeight * 0.42);
+      el.style.fontSize = `${px.toFixed(1)}px`;
+      return px;
+    };
+    const px = fit();
+    window.addEventListener('resize', fit);
+    let same = 0;
+    while (same < name.length && name[same] === before.current[same]) same++;
+    const x = cv.getContext('2d'), added = name.length > before.current.length;
+    before.current = name;
+    let frame = 0;
+    if (x && added && !reducedMotion()) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), W = el.clientWidth, H = el.clientHeight, C = Math.max(6, px / 26), from = Math.max(0, wide(name.slice(0, same)) * px - 2), to = Math.min(W, wide(name) * px + px * 0.1), t0 = performance.now();
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      x.scale(dpr, dpr);
+      const tick = (now: number) => {
+        const t = (now - t0) / 620;
+        x.clearRect(0, 0, W, H);
+        if (t >= 1) return;
+        x.fillStyle = '#000';
+        x.beginPath();
+        x.rect(from, 0, to - from, H);
+        for (let cx = from + C / 2; cx < to + C; cx += C)
+          for (let cy = C / 2; cy < H + C; cy += C) {
+            const hole = Math.min(1, Math.max(0, (t - 0.4 * (1 - cy / H)) / 0.6)) * C * 0.75;
+            if (hole > 0.3) {
+              x.moveTo(cx + hole, cy);
+              x.arc(cx, cy, hole, 0, 6.2832, true);
+            }
+          }
+        x.fill('nonzero');
+        frame = requestAnimationFrame(tick);
+      };
+      tick(t0);
+    } else x?.clearRect(0, 0, cv.width, cv.height);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fit);
+    };
+  }, [name]);
+  return (
+    <section id="your-turn" className="gold-sec gold-turn" data-spot="home-name" aria-labelledby="turn-h">
+      <h2 id="turn-h">Your turn.</h2>
+      <p>Everyone up there turned gold. Type your business name.</p>
+      <div className="gold-name">
+        <input ref={input} type="text" aria-label="Your business name" placeholder="Your business" maxLength={32} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()} />
+        <canvas ref={cover} aria-hidden="true" />
+        <span ref={ruler} aria-hidden="true" />
+      </div>
+    </section>
+  );
+}
+
+// ── The last scene ─────────────────────────────────────────────────────────
+// Set in Portland, right now. And "within one business day" turned into the day.
+const HOLIDAY = (d: Date) => {
+  const m = d.getUTCMonth(), day = d.getUTCDate(), dow = d.getUTCDay();
+  return (m === 0 && day === 1) || (m === 6 && day === 4) || (m === 11 && day === 25) || (m === 10 && dow === 4 && day > 21 && day < 29) || (m === 4 && dow === 1 && day > 24) || (m === 8 && dow === 1 && day < 8);
+};
+export function lastScene(now: Date) {
+  const part = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).formatToParts(now).map(p => [p.type, p.value]));
+  const today = new Date(Date.UTC(+part.year, +part.month - 1, +part.day));
+  // Where the sun is over Portland (45.5 N, 122.7 W), give or take a quarter hour.
+  const turn = Math.PI / 180, tilt = -23.44 * turn * Math.cos(((now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 1)) / 864e5 + 11) * ((2 * Math.PI) / 365.25));
+  const half = Math.acos((Math.sin(-0.833 * turn) - Math.sin(45.5 * turn) * Math.sin(tilt)) / (Math.cos(45.5 * turn) * Math.cos(tilt))) / turn / 15;
+  const fromNoon = ((now.getUTCHours() + now.getUTCMinutes() / 60 - 20.18 + 36) % 24) - 12;
+  const light = Math.abs(fromNoon) < half ? (+part.hour < 12 ? 'morning' : 'afternoon') : Math.abs(fromNoon) < half + 0.6 ? (fromNoon < 0 ? 'dawn' : 'dusk') : fromNoon < 0 && +part.hour < 12 ? 'before dawn' : 'night';
+  const reply = new Date(today);
+  do reply.setUTCDate(reply.getUTCDate() + 1);
+  while (reply.getUTCDay() % 6 === 0 || HOLIDAY(reply));
+  return { scene: `Ext. Portland, OR - ${part.weekday} ${light}`, reply: reply.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' }) };
+}
+
+function Close({ link }: { link: LinkTo }) {
+  const el = React.useRef<HTMLElement>(null);
+  const [now, setNow] = React.useState<ReturnType<typeof lastScene> | null>(null);
+  React.useEffect(() => {
+    setNow(lastScene(new Date()));
+    const box = el.current;
+    if (!box || reducedMotion()) return;
+    // Someone turns the lamp on when you get here.
+    box.dataset.lamp = 'off';
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (box.dataset.lamp = 'on'), { threshold: 0.45 });
+    io.observe(box);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section ref={el} id="contact-cta" className="gold-close" data-spot="home-close" aria-label="Start a project">
+      <img src={`${ART}close.webp`} width={1512} height={1536} alt="" loading="lazy" />
+      <div className="gold-sec">
+        <p className="gold-slug">{now?.scene ?? 'Ext. Portland, OR'}</p>
+        <a href={business.phoneHref} className="gold-phone" aria-label={`Call ${business.phoneBare}`}>{business.phoneBare}</a>
+        <p>{now ? `Robert reads every message himself. Write now and you'll hear back by ${now.reply}.` : replyPromise} Then a 15-minute call, and a written plan and price.</p>
+        <a {...link('/contact')} className="gold-pill">Start a project <ArrowRight size={20} aria-hidden="true" /></a>
+      </div>
+    </section>
+  );
+}
+
 export function GoldHome({ link, children }: { link: LinkTo; children?: React.ReactNode }) {
   const packages = services.find(s => s.slug === 'web-design')?.packages ?? [];
   return (
@@ -413,6 +635,8 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
             <h2 id={`soon-${s.art}`}>{s.title}</h2>
             <p>{s.about}</p>
             <a {...link(s.to)} className="gold-link">{s.ask}</a>
+            <Sweeper />
+            <p className="gold-credit">Street sweeper, Paris, about 1857. His name was not recorded.</p>
           </section>
         ))}
         <section id="websites" className="gold-sec gold-prices" data-spot="home-websites" aria-labelledby="sites-h">
@@ -431,14 +655,10 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
         </section>
         {children}
       </div>
-      <section id="contact-cta" className="gold-close" data-spot="home-close" aria-label="Start a project">
-        <img src={`${ART}close.webp`} width={1512} height={1536} alt="" loading="lazy" />
-        <div className="gold-sec">
-          <a href={business.phoneHref} className="gold-phone" aria-label={`Call ${business.phoneBare}`}>{business.phoneBare}</a>
-          <p>{replyPromise} Then a 15-minute call, and a written plan and price.</p>
-          <a {...link('/contact')} className="gold-pill">Start a project <ArrowRight size={20} aria-hidden="true" /></a>
-        </div>
-      </section>
+      <div className="gold-end">
+        <YourTurn />
+        <Close link={link} />
+      </div>
     </div>
   );
 }
