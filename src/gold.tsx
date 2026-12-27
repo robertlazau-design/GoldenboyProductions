@@ -29,7 +29,7 @@ const VERT = `#version 300 es
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 const FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uMouse, uLamp; uniform float uDpr, uTime, uCut, uPush, uSpin; uniform int uA, uB;
+uniform vec2 uRes, uMouse, uLamp; uniform float uDpr, uTime, uCut, uPush; uniform int uA, uB; uniform vec4 uPane[9], uSpot[9];   // each film: sin, cos, height, upper ring; and where it falls on screen
 uniform sampler2D tMan, tFilm, tPhoto, tPanes, tPhones, tWord;
 out vec4 o;
 const vec3 DARK = vec3(.043,.043,.039), GOLD = vec3(.922,.710,.090);
@@ -42,11 +42,13 @@ vec2 cover(vec2 p, float ar, float at, float zoom){           // where p falls o
 vec4 stacked(sampler2D t, vec2 u){ u = clamp(u, .002, .998); return vec4(texture(t, vec2(u.x, u.y * .5)).rgb, smoothstep(.1, .9, texture(t, vec2(u.x, .5 + u.y * .5)).r)); }
 
 // 1. Robert under the projector, his films turning around him
-vec4 man(vec2 p){
+void manAt(vec2 p, out vec2 at, out vec2 size){
   float h = uRes.y * mix(1.5, 1.06, tall), w = h * 1200. / 1802.;           // w: the photo. The file is wider, for the outline of his arm
   if (tall > .5 && w < uRes.x * 1.12) { w = uRes.x * 1.12; h = w * 1802. / 1200.; }
-  vec2 at = vec2(uRes.x * mix(.575, .47, tall) - w * .5, -h * mix(.115, .02, tall)) + uMouse * vec2(-10., -5.);
-  vec2 u = (p - at) / vec2(w, h);
+  at = vec2(uRes.x * mix(.575, .47, tall) - w * .5, -h * mix(.115, .02, tall)) + uMouse * vec2(-10., -5.); size = vec2(w, h);
+}
+vec4 man(vec2 p){
+  vec2 at, size; manAt(p, at, size); float w = size.x, h = size.y; vec2 u = (p - at) / size;
   float edge = smoothstep(0., .26, u.x) * smoothstep(.985, .78, u.x) * step(0., u.y) * smoothstep(1., .9, u.y);
   vec4 s = stacked(tMan, vec2(u.x * 1200. / 1728., u.y)); vec3 c = mix(DARK, s.rgb, edge); float m = s.a * step(0., u.x) * step(u.x, 1.436) * step(u.y, 1.);
   vec2 lamp = (p - uLamp) / uRes.y; float lit = exp(-dot(lamp, lamp) * 7.) * (1. - m);   // the lamp: it lands on the wall, so it goes behind him
@@ -55,8 +57,8 @@ vec4 man(vec2 p){
   const float D = 4.4; float R = mix(1.34, .98, tall); vec3 O = vec3(0., 0., D), d = vec3(q, -D);
   vec4 back = vec4(0.), front = vec4(0.); float zb = -9., zf = -9.;
   for (int i = 0; i < 9; i++) {
-    float f = float(i), th = f * .6981 + uSpin; float sn = sin(th), cs = cos(th);
-    float up = i % 3 == 1 ? 1. : 0., y = mix(i % 3 == 0 ? .45 : .54, -.36, up) + .04 * sin(f * 2.1 + uTime * .35); if (up > .5 && cs > .72) continue;  // nothing passes in front of his face
+    if (abs(q.x - uSpot[i].x) > uSpot[i].z || abs(q.y - uSpot[i].y) > uSpot[i].w) continue;
+    float f = float(i), sn = uPane[i].x, cs = uPane[i].y, y = uPane[i].z, up = uPane[i].w; if (up > .5 && cs > .72) continue;  // nothing passes in front of his face
     vec3 C = vec3(R * sn, y, R * cs), n = vec3(sn, 0., cs); float dn = dot(d, n); if (abs(dn) < .12) continue;
     float k = dot(C - O, n) / dn; vec3 l = O + d * k - C; vec2 v = vec2(dot(l, vec3(cs, 0., -sn)), l.y);
     if (cs < 0.) v.x = -v.x;
@@ -72,13 +74,15 @@ vec4 man(vec2 p){
   return vec4(c, m);
 }
 // 4. Four of the websites, on phones
-vec4 phones(vec2 p){
+vec4 phones(vec2 p, bool shape){
   float unit = uRes.y * mix(.445, .37, tall); vec2 q = (p - uRes * vec2(mix(.70, .5, tall), mix(.42, .36, tall))) / unit - uMouse * .025;
   vec3 c = DARK + vec3(.055,.048,.03) * exp(-dot(q - vec2(.2,.1), q - vec2(.2,.1)) * .55);
   const float D = 5.; vec3 O = vec3(0., 0., D), d = vec3(q, -D); float yaw = -.52 + uMouse.x * .05, sn = sin(yaw), cs = cos(yaw); float m = 0.; float zn = -99.; vec3 hit = vec3(0.); float al = 0.;
   for (int i = 0; i < 4; i++) {
-    float f = float(i); vec3 C = vec3((f - 1.35) * .86 - uPush * .32, (i % 2 == 0 ? -.10 : .13) + .03 * sin(uTime * .5 + f * 1.7), -f * .42 + .5), n = vec3(sn, 0., cs);
+    float f = float(i); vec3 C = vec3((f - 1.35) * .86 - uPush * .32, (i % 2 == 0 ? -.10 : .13) + .03 * sin(uTime * .5 + f * 1.7), -f * .42 + .5), n = vec3(sn, 0., cs); float near_ = D / (D - C.z);
+    if (abs(q.x - C.x * near_) > .46 * near_ || abs(q.y - C.y * near_) > .95 * near_) continue;
     float k = dot(C - O, n) / dot(d, n); vec3 l = O + d * k - C; vec2 v = vec2(dot(l, vec3(cs, 0., -sn)), l.y), b = vec2(.375, .80); float px = 1.2 / (unit * uDpr), e = box(v, b, .085), a = smoothstep(px, -px, e);
+    if (shape) { m = max(m, a); continue; }
     if (a <= 0. || C.z < zn) continue;
     vec2 s = b - .018; float si = smoothstep(px, -px, box(v, s, .068)); vec2 t = clamp(v / s * .5 + .5, .004, .996);
     vec3 pic = texture(tPhones, vec2((f + t.x) / 4., t.y)).rgb * (.98 - f * .13);
@@ -91,7 +95,17 @@ vec4 scene(int i, vec2 p){
   if (i == 0) return man(p);
   if (i == 1) return stacked(tFilm, cover(p, 16. / 9., mix(.56, .575, tall), 1.03 + uPush * .04));
   if (i == 2) return stacked(tPhoto, cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + uPush * .06));
-  return phones(p);
+  return phones(p, false);
+}
+// Only the outline of whoever is on screen: one look at a cutout, not the whole scene
+float shape(int i, vec2 p){
+  if (i == 3) return phones(p, true).a;
+  if (i == 0) {
+    vec2 at, size; manAt(p, at, size); vec2 u = (p - at) / size; if (u.x < 0. || u.x > 1.436 || u.y > 1.) return 0.;
+    return smoothstep(.1, .9, texture(tMan, vec2(clamp(u.x * 1200. / 1728., .002, .998), .5 + clamp(u.y, .002, .998) * .5)).r);
+  }
+  vec2 u = clamp(i == 1 ? cover(p, 16. / 9., mix(.56, .575, tall), 1.03 + uPush * .04) : cover(p, 16. / 9., mix(.5, .40, tall), 1.02 + uPush * .06), .002, .998); u.y = .5 + u.y * .5;
+  return smoothstep(.1, .9, i == 1 ? texture(tFilm, u).r : texture(tPhoto, u).r);
 }
 // The next word, as wide as the screen (on a phone it runs through instead)
 float word(vec2 p){
@@ -110,12 +124,13 @@ void main(){
     #define DISC(x) (smoothstep(x + w, x - w, r) * step(.012, x))
     float far = clamp(length((mid - uRes * vec2(.58, .42)) / uRes.y), 0., 1.) * .8 + hash(id) * .2;
     float a = clamp((d / .5 - (1. - far) * .55) / .45, 0., 1.), b = clamp((d - .56 - far * .2) / .24, 0., 1.);
-    float ma = d < .66 ? scene(uA, mid).a : 0., mb = d > .34 ? scene(uB, mid).a : 0.;
+    float ma = d < .66 ? shape(uA, mid) : 0., mb = d > .34 ? shape(uB, mid) : 0.;
     float g = mix(ma, mb, smoothstep(.36, .64, d)) * smoothstep(.02, .30, d - .06 * far) * (1. - smoothstep(.80, .99, d));
     c = DARK;
-    if (a <= 0.) c = scene(uA, p).rgb; else if (a < 1.) c = mix(c, scene(uA, p).rgb, DISC(.74 * (1. - a)));
+    float hole = a < 1. ? DISC(.74 * (1. - a)) : 0.;
+    if (a <= 0.) c = scene(uA, p).rgb; else if (hole > 0.) c = mix(c, scene(uA, p).rgb, hole);
     // dots on the way in and out, a clean edge while it's solid
-    float still = smoothstep(.93, 1., smoothstep(.02, .30, d - .06 * far) * (1. - smoothstep(.80, .99, d))), whole = d < .5 ? scene(uA, p).a * step(d, .5) : scene(uB, p).a;
+    float still = smoothstep(.93, 1., smoothstep(.02, .30, d - .06 * far) * (1. - smoothstep(.80, .99, d))), whole = still <= 0. ? 0. : shape(d < .5 ? uA : uB, p);
     whole = smoothstep(.38, .62, whole);
     float turn = smoothstep(.36, .64, d), rim = d < .5 ? 1. - turn : turn;                     // the cut from one shape to the next
     float solid = still * smoothstep(.80, 1., rim) * step(.001, abs(ma - mb) + ma + whole);
@@ -124,7 +139,8 @@ void main(){
     float k = smoothstep(.20, .36, d - .04 * far) * (1. - smoothstep(.64, .80, d - .04 * far)), L = k >= 1. ? word(p) : k > 0. ? DISC(.74 * k * word(mid)) : 0.;
     gold = gold * (1. - L) + (1. - gold) * L;
     c = mix(c, GOLD * (1.05 - .14 * p.y / uRes.y), gold);
-    if (b >= 1.) c = scene(uB, p).rgb; else if (b > 0.) c = mix(c, scene(uB, p).rgb, DISC(.74 * b));
+    hole = b > 0. ? DISC(.74 * b) : 0.;
+    if (b >= 1.) c = scene(uB, p).rgb; else if (hole > 0.) c = mix(c, scene(uB, p).rgb, hole);
   }
   // room for the words
   vec2 v = p / uRes; float low = smoothstep(.50, 1., v.y);
@@ -163,12 +179,12 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const U: Record<string, WebGLUniformLocation | null> = {};
-  for (const n of ['uRes', 'uMouse', 'uLamp', 'uDpr', 'uTime', 'uCut', 'uPush', 'uSpin', 'uA', 'uB']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uMouse', 'uLamp', 'uDpr', 'uTime', 'uCut', 'uPush', 'uA', 'uB', 'uPane', 'uSpot']) U[n] = gl.getUniformLocation(prog, n);
 
   // Five pictures. Two of them move: the clip takes over from its still.
   const small = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) < 1100;
   const size = small ? 900 : 1600;
-  type Pic = { still: string; clip?: string; asked: boolean; ready: boolean; film?: HTMLVideoElement; time: number };
+  type Pic = { still: string; clip?: string; asked: boolean; ready: boolean; film?: HTMLVideoElement; time: number; fresh?: boolean; at?: number };
   const pics: Pic[] = [
     { still: 'robert.webp', asked: false, ready: false, time: -1 },
     { still: `hayes-${size}.webp`, clip: `hayes-${size}.mp4`, asked: false, ready: false, time: -1 },
@@ -209,6 +225,14 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
       v.setAttribute('muted', '');
       v.setAttribute('playsinline', '');
       pic.film = v;
+      // Only copy a frame when there's a new one (24 a second, not 60).
+      if ('requestVideoFrameCallback' in v) {
+        const next = () => {
+          pic.fresh = true;
+          v.requestVideoFrameCallback(next);
+        };
+        v.requestVideoFrameCallback(next);
+      }
     }
   };
   // The word inside each cut, set in the same type as the page.
@@ -235,6 +259,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
   document.fonts.load('400 100px "Golden Boy Gothic"').catch(() => {});
   const uses = [[0, 3], [1], [2], [4]]; // which pictures each scene needs
 
+  const pane = new Float32Array(36), spot = new Float32Array(36);
   let w = 0, h = 0, dpr = 1, frame = 0, near = false, shown = -1;
   let mx = 0, my = 0, tx = 0, ty = 0, lamp = false;
   const measure = () => {
@@ -242,13 +267,37 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     h = stage.clientHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     // Never more than about 5 million pixels, so big screens stay smooth.
-    dpr = Math.min(dpr, Math.sqrt(5e6 / Math.max(1, w * h)));
+    dpr = Math.max(Math.min(dpr, 1), Math.min(dpr, Math.sqrt(5e6 / Math.max(1, w * h))) * sharp);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
+  // If the screen can't keep up, draw fewer pixels. If that didn't help, put them
+  // back: some phones cap the page at 30 frames a second to save battery.
+  let sharp = 1, before = 0, slow = 0, count = 0, tuned = false, lastFrame = 0;
+  const tune = (now: number) => {
+    const gap = now - lastFrame;
+    lastFrame = now;
+    if (tuned || gap > 120 || gap <= 0) return;
+    slow += gap;
+    if (++count < 45) return;
+    const mean = slow / count;
+    slow = count = 0;
+    if (before && mean > before * 0.93) {
+      sharp = Math.min(1, sharp / 0.8);
+      tuned = true;
+    } else if (mean > 20 && sharp > 0.52) {
+      before = mean;
+      sharp *= 0.8;
+    } else {
+      before = 0;
+      return;
+    }
+    measure();
+  };
   const steps = [...stage.querySelectorAll<HTMLElement>('[data-step]')];
   const draw = (now: number) => {
+    tune(now);
     frame = near ? requestAnimationFrame(draw) : 0;
     const s = Math.min(LENGTH, Math.max(0, -section.getBoundingClientRect().top / (h || 1)));
     let i = START.length - 1;
@@ -276,8 +325,10 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
         return;
       }
       if (v.paused) v.play().catch(() => {});
-      else if (v.readyState >= 2 && v.currentTime > 0 && v.currentTime !== pic.time) {
+      else if (v.readyState >= 2 && v.currentTime > 0 && v.currentTime !== pic.time && (pic.fresh || now - (pic.at ?? 0) > 80)) {
         pic.time = v.currentTime;
+        pic.fresh = false;
+        pic.at = now;
         pic.ready = true;
         upload(n, v);
       }
@@ -295,7 +346,19 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     gl.uniform1f(U.uTime, (now / 1000) % 1000);
     gl.uniform1f(U.uCut, cut);
     gl.uniform1f(U.uPush, last ? into / HOLD[i] : Math.min(1, into / (HOLD[i] + CUT)));
-    gl.uniform1f(U.uSpin, -0.35 + (now / 1000) * 0.07 + s * 0.9);
+    if (i === 0) {
+      // Where the nine films are on their way around him. R, the heights and the
+      // distance (4.4) match man() in the shader.
+      const tall = w <= h * 0.9, R = tall ? 0.98 : 1.34, spin = -0.35 + (now / 1000) * 0.07 + s * 0.9;
+      for (let n = 0; n < 9; n++) {
+        const th = n * 0.6981 + spin, up = n % 3 === 1, y = (up ? -0.36 : n % 3 === 0 ? 0.45 : 0.54) + 0.04 * Math.sin(n * 2.1 + ((now / 1000) % 1000) * 0.35);
+        const near = 4.4 / (4.4 - R * Math.cos(th));
+        pane.set([Math.sin(th), Math.cos(th), y, up ? 1 : 0], n * 4);
+        spot.set([R * Math.sin(th) * near, y * near, 0.37 * near, 0.24 * near], n * 4);
+      }
+      gl.uniform4fv(U.uPane, pane);
+      gl.uniform4fv(U.uSpot, spot);
+    }
     gl.uniform1i(U.uA, i);
     gl.uniform1i(U.uB, last ? i : i + 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
