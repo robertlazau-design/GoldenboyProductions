@@ -9,9 +9,10 @@
 // Pictures and clips: public/home/gold, made by scripts/gold/build.py.
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { goldAbout, goldScenes, services, thumbOf, wallSoon, wallWork, type JobPoster } from './data';
+import { goldAbout, goldScenes, services, wallSoon } from './data';
 import { finePointer, reducedMotion, saveData } from './effects';
 import { LastScene } from './scene';
+import { Spool } from './spool';
 import type { LinkTo } from './pages';
 
 const ART = '/home/gold/';
@@ -514,58 +515,6 @@ function Reel({ link }: { link: LinkTo }) {
   );
 }
 
-// ── The work: every job in one big paragraph, each name behind its own picture.
-// With a mouse, the film plays beside the cursor. ───────────────────────────────
-function Work({ link }: { link: LinkTo }) {
-  const [job, setJob] = React.useState<JobPoster | null>(null);
-  const pane = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    if (!finePointer() || reducedMotion()) return;
-    let x = 0, y = 0, cx = 0, cy = 0, frame = 0;
-    const move = (e: PointerEvent) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (!frame) frame = requestAnimationFrame(tick);
-    };
-    const tick = () => {
-      cx += (x - cx) * 0.14;
-      cy += (y - cy) * 0.14;
-      if (pane.current) pane.current.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
-      frame = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(tick) : 0;
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', move);
-    };
-  }, []);
-  return (
-    <section id="work" className="gold-sec gold-work" data-spot="home-work" aria-labelledby="work-h" onPointerLeave={() => setJob(null)}>
-      <h2 id="work-h">The work</h2>
-      <ul>
-        {wallWork.map(j => {
-          const out = /^https?:/.test(j.to);
-          const [first, ...rest] = j.title.split(' ');
-          return (
-            <li key={j.art} onPointerEnter={e => e.pointerType === 'mouse' && setJob(j)}>
-              <a {...(out ? { href: j.to, target: '_blank', rel: 'noopener' } : link(j.to))}>
-                <span className="gold-first"><img src={thumbOf(j)} alt="" width={420} height={280} loading="lazy" decoding="async" />{first}</span>
-                {rest.length > 0 && ` ${rest.join(' ')}`}
-                <span className="sr-only">: {j.meta}</span>
-              </a>{' '}
-            </li>
-          );
-        })}
-      </ul>
-      <div ref={pane} className="gold-pane" data-on={job ? true : undefined} aria-hidden="true">
-        {job?.under && (job.clip ? <video key={job.art} src={`/home/wall/film-${job.under}.mp4`} poster={`/home/wall/film-${job.under}.webp`} autoPlay muted loop playsInline /> : <img key={job.art} src={`/home/wall/under-${job.under}.webp`} alt="" />)}
-        {job && <p>{job.meta}</p>}
-      </div>
-      <a {...link('/work')} className="gold-link">See all the work</a>
-    </section>
-  );
-}
-
 // ── The People Who Run Portland: a drawing from 1857, and one new thing ─────
 // The sweeper comes in as drawn. Then his vest arrives, in the same dots as the gold.
 function Sweeper() {
@@ -705,7 +654,7 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
           <p>{goldAbout}</p>
           <a {...link('/about')} className="gold-link">More about Robert</a>
         </section>
-        <Work link={link} />
+        <Spool link={link} />
         {wallSoon.map(s => (
           <div key={s.art} className="gold-block">
           <section className="gold-sec gold-soon" data-spot="home-soon" aria-labelledby={`soon-${s.art}`}>

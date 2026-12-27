@@ -1109,6 +1109,8 @@ export const wallWork: JobPoster[] = [
 ];
 // The small picture beside a job's name (made by scripts/gold/cuts.py thumbs).
 export const thumbOf = (p: JobPoster) => `/cuts/t-${p.slug ?? p.art}.webp`;
+// Its frame on the homepage's film reel (made by scripts/gold/cuts.py reel).
+export const frameOf = (p: JobPoster) => `/cuts/r-${p.slug ?? p.art}.webp`;
 export const posterOf = (slug: string) => wallWork.find(p => p.slug === slug);
 // Client websites, by address: the photo under the poster is the real homepage.
 export const posterOfSite = (url: string): JobPoster | undefined => {
