@@ -119,11 +119,12 @@ function start(f: From, shot: Shot, leave: () => void) {
   if (f.first) box.append(f.first);
   const W = el.clientWidth, H = el.clientHeight, tall = W <= H * 0.9;
 
-  let grown = false, up = false, gone = false, land = () => {};
+  let grown = false, up = false, down = false, gone = false, land = () => {};
   const timers: number[] = [];
   const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
   const settle = () => {
-    if (!grown || !up || gone) return;
+    if (!grown || !up || gone || down) return;
+    down = true;
     land();
     // Both pictures are in the same place, so all you see is the page's own shade and words coming up.
     el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = () => {
@@ -170,15 +171,17 @@ function start(f: From, shot: Shot, leave: () => void) {
     }
     const how: KeyframeAnimationOptions = { duration: GROW, fill: 'both' };
     pic.animate(inner, how);
-    box.animate(outer, how).onfinish = () => {
+    const full = () => {
       grown = true;
       settle();
     };
+    box.animate(outer, how).onfinish = full;
+    later(full, 2400);
     f.first?.animate([{ opacity: 1 }, { opacity: 1, offset: 0.22 }, { opacity: 0, offset: 0.36 }, { opacity: 0 }], how);
     if (tall) add('carry-foot', el).animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1, offset: 0.8 }, { opacity: 1 }], how);
   };
   // The page changes once it's dark around the frame.
-  const go = (growing = true) => night.finished.then(() => {
+  const go = (growing = true) => Promise.race([night.finished, new Promise(r => { window.setTimeout(r, 900); })]).then(() => { // 900: never let a click hang on an animation
     if (gone) return;
     el.style.pointerEvents = 'none';
     if (!growing) now = null; // too slow: the page arrives through gold instead
