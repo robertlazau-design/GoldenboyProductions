@@ -757,6 +757,15 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .open-stage.is-live ~ .contact-open .is-sent { color: var(--word); background: var(--dark); }
 .open-stage.is-live ~ .contact-open .is-sent::before { display: none; }
 .open-stage.is-live ~ .contact-open .sent-thanks { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 761px) and (max-height: 800px) {
+  .gold .open.contact-open { padding-top: 84px; padding-bottom: 46px; }
+  .contact-page .contact-card { padding: 22px 28px; }
+  .contact-page .contact-card h2 + p { margin-top: 6px; }
+  .contact-page .contact-form { gap: 9px; margin-top: 12px; }
+  .contact-page .contact-form :is(input:not([type="checkbox"]), select) { min-height: 38px; padding: 2px 0; }
+  .contact-page .contact-form textarea { height: 78px; padding: 2px 0; }
+  .contact-page .contact-send { min-height: 50px; }
+}
 @keyframes turn-gold { from { transform: scale(0); } }
 .contact-form { display: grid; gap: clamp(13px, 1.9svh, 20px); margin-top: clamp(16px, 2.4svh, 26px); }
 .contact-form label { display: block; padding-bottom: 3px; font-weight: 500; }

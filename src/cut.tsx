@@ -82,7 +82,8 @@ const smooth = (a: number, b: number, x: number) => {
 
 // The word, set in the page's own type and as big as it goes. Two lines on wide
 // screens when it's long, one word to a line on a phone.
-function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean, oneLine = false) {
+function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean, lift = -1) { // lift: how far above the middle; a thank-you is one line, and sits above its card
+  const oneLine = lift >= 0;
   const x = canvas.getContext('2d');
   if (!x) return;
   const parts = word.split(' ');
@@ -107,7 +108,7 @@ function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean, oneLine
   };
   const px = Math.min((300 * 2010) / set(300), (H * 0.98) / (0.94 * lines.length));
   set(px);
-  const top = (H - lines.length * px * 0.92) / 2 - (oneLine && !tall ? H * 0.13 : 0); // a thank-you sits higher: the card is under it
+  const top = (H - lines.length * px * 0.92) / 2 - (oneLine && !tall ? Math.min(lift, H / 2 - px * 0.5) : 0);
   lines.forEach((l, i) => x.fillText(l, -0.02 * px, top + (i + 0.79) * px * 0.92));
 }
 
@@ -153,6 +154,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
   const words = document.createElement('canvas');
   words.width = 2048;
   words.height = 2400;
+  const lift = () => (0.16 * h * 2048) / (0.94 * w); // in the word picture's own pixels
   const measure = () => {
     w = stage.clientWidth;
     h = stage.clientHeight;
@@ -162,7 +164,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     gl.viewport(0, 0, canvas.width, canvas.height);
     if (ready && tall !== w <= h * 0.9) {
       tall = w <= h * 0.9;
-      setWord(words, said || shot.word, tall, !!said);
+      setWord(words, said || shot.word, tall, said ? lift() : -1);
       upload(2, words);
     }
   };
@@ -194,7 +196,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     if (!from) from = now;
     if (to.say && to.say !== said && tall !== null) {
       said = to.say;
-      setWord(words, said, tall, true);
+      setWord(words, said, tall, lift());
       upload(2, words);
     }
     if (film) {
