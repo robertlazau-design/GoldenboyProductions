@@ -59,7 +59,7 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | `src/seo.ts` | Routes and meta tags |
 | `src/effects.tsx` | The sun mark, and the effects from the last design |
 | `src/index.css` | Brand tokens, and the look of every page (`.gold`) |
-| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages). Not part of the build |
+| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages, `share.py` for the share pictures). Not part of the build |
 | `scripts/posters/` | Prints the film posters from the last design. Not used on the site now |
 
 ## Brand (the one place for the look)
@@ -136,7 +136,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 - **On a gold block the custom cursor is dark** (`isOnGold` in `App.tsx`). Blended with gold it came out blue.
 - **The lamp** on the wall behind Robert follows the mouse. Keep it low: it lifts the noise in the photo.
 - **An open spot between the reel and the prices** (Robert, Dec 27: "omit the flagger and the people whor un portland from the website, we will pick something else"). The gold "Coming in 2027" block for the documentary The People Who Run Portland was here, with a street sweeper, then an animated road flagger. Don't bring the project or the flagger back, and don't fill the spot until Robert picks something. Only a project he says can be announced. The flagger's last version and its Blender scripts are in git history (commit 07a0572).
-- **Your turn:** the business name someone types stays in the field. Nothing sends or saves it, and the privacy page says so. Keep that true.
+- **Your turn** (the button is from Dec 27, 2026): type a business name and "Start a project for <name>" appears under it. It opens the contact form with "This is for <name>." in the message, and the name runs through the gold as the page opens. It never writes over a message someone has started. The name is only in the page's memory: nothing is stored, it's not in the address or in an event, and it's only sent if they send the form. The privacy page says exactly that. Keep it true.
 
 ### Inner pages (`src/pages.tsx`, `src/cut.tsx`; Contact is in `src/App.tsx`)
 
@@ -153,13 +153,21 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 - **The last scene** (`src/scene.tsx`): a scene heading with Portland's real day and light, and the one-business-day promise turned into the day itself ("you'll hear back by Monday"). It skips weekends and six holidays (`HOLIDAY`). Without JavaScript it's `replyPromise`, word for word.
 - `public/404.html` is its own static copy of the look: update it by hand.
 
+### Share pictures and the video label (Dec 27, 2026)
+
+- **The picture people see when a link is shared** is `public/share/<name>.jpg` (1200 x 630, under 200 KB): one for the site, one per film, and one each for video production, nonprofit video, web design and the trades page. `shareOf` in `src/seo.ts` picks it, and the build stops if one is missing. `public/og-image.jpg` is a copy of the site's, for old links.
+- `python3 scripts/gold/share.py` makes them from the pictures in `public/cuts/`; `--look` writes them all to one sheet, `/tmp/share.png`. Same idea as the site: whoever is in the shot is solid gold and the title swaps color where it crosses them.
+- Apps keep an old picture for a while. To refresh one, paste the page's address into Facebook's Sharing Debugger or LinkedIn's Post Inspector.
+- **`VideoObject` on film pages** tells Google the page is for watching that film. It needs the real date the video went up (`uploaded` in `data.ts`, from Google Drive or YouTube) and is left off without one. Matman Trucking has none yet: ask Robert for its YouTube date. Never guess. When a film moves to YouTube, change its date with its link.
+
 ### Adding a job
 
 1. **A film:** pick a clean shot with a clear shape in it (a person, a horse, an exit bar). Real footage only, no burned-in titles. Add it to `SHOTS` in `scripts/gold/cuts.py` and run `python3 scripts/gold/cuts.py <models folder> <slug>`. It writes the first frame, its cutout and the clip to `public/cuts/`. Check that the shot doesn't run into the next one, and look at the shape before using it.
 2. Add its line to `shots` in `data.ts` (word, where to look, alt text).
 3. For its tile: `film-<name>.mp4` and a first-frame `.webp` in `public/home/wall/` (2:3, no audio), or `under-<name>.webp` for a photo. Then a line in `wallWork`.
 4. Every job also needs its small picture for the Work page (`thumbOf`) and its frame for the homepage reel (`frameOf`, 800 x 500): add it to `THUMBS` in `scripts/gold/cuts.py` (a website goes in `reel()` too, with a 1440 x 900 screenshot of its homepage), then `python3 scripts/gold/cuts.py <models folder> thumbs reel`.
-5. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (FX4 is from Dec 27, 2026, Royal Brand, Tow Guys, Kyree Films and Pasture & Paw from Dec 26, Maple from Dec 22). `web-design.webp` shows four of them too. For the homepage, add it to `SITES` in `sites.py`, to the `phones` line in `build.py` and to `goldSites`; the shader draws six.
+5. A film also needs its share picture (a line in `PICS` in `scripts/gold/share.py`, then run it) and its `uploaded` date.
+6. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (FX4 is from Dec 27, 2026, Royal Brand, Tow Guys, Kyree Films and Pasture & Paw from Dec 26, Maple from Dec 22). `web-design.webp` shows four of them too. For the homepage, add it to `SITES` in `sites.py`, to the `phones` line in `build.py` and to `goldSites`; the shader draws six.
 
 The clips are cut from the 720p to 900p files on the site; the camera originals would be sharper full screen.
 

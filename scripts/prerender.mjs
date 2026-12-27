@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const DIST = 'dist';
-const { render, ALL_PATHS, SITE_URL, canonicalUrl, pageFromPath, pageMeta, pageJsonLd } = await import(
+const { render, ALL_PATHS, SITE_URL, canonicalUrl, pageFromPath, pageMeta, pageJsonLd, shareOf } = await import(
   path.resolve('dist-server/entry-server.js')
 );
 
@@ -33,6 +33,11 @@ for (const pagePath of ALL_PATHS) {
   html = setTag(html, /(<meta name="twitter:url" content=")[^"]*(")/, url);
   html = setTag(html, /(<meta name="twitter:title" content=")[^"]*(")/, route.title);
   html = setTag(html, /(<meta name="twitter:description" content=")[^"]*(")/, route.description);
+  const share = shareOf(page);
+  if (!fs.existsSync(path.join(DIST, share.src))) throw new Error(`prerender: no share picture at ${share.src} (scripts/gold/share.py makes them)`);
+  html = setTag(html, /(<meta property="og:image" content=")[^"]*(")/, canonicalUrl(share.src));
+  html = setTag(html, /(<meta property="og:image:alt" content=")[^"]*(")/, share.alt);
+  html = setTag(html, /(<meta name="twitter:image" content=")[^"]*(")/, canonicalUrl(share.src));
   const jsonLd = pageJsonLd(page)
     .map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`)
     .join('\n    ');

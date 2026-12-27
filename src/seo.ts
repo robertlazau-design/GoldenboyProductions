@@ -1,6 +1,6 @@
 // Routing and per-page search metadata. Used by the app when navigating and
 // by scripts/prerender.mjs when it writes a static HTML file for each page.
-import { faqs, finishedProjects, recentWork, services, biography, trades, type Project, type Service } from './data';
+import { faqs, finishedProjects, recentWork, services, shots, biography, trades, type Project, type Service } from './data';
 import { recaps, type Recap } from './recaps';
 
 export const SITE_URL = 'https://www.robertlazau.com';
@@ -150,6 +150,17 @@ export const pageMeta = (page: Page): { path: string; title: string; description
 
 export const canonicalUrl = (path: string) => `${SITE_URL}${path}`;
 
+// The picture people see when a page's link is shared (made by scripts/gold/share.py).
+// Films, and the services in this list, have their own. Everything else uses the site's.
+const SHARED = ['video-production', 'nonprofit-video', 'web-design'];
+export const shareOf = (page: Page): { src: string; alt: string } => {
+  const own = page.kind === 'project' ? page.project.slug : page.kind === 'trades' ? 'trucking-towing-trades' : page.kind === 'service' && SHARED.includes(page.service.slug) ? page.service.slug : '';
+  const shot = own && shots[page.kind === 'trades' ? 'trades' : own];
+  return shot
+    ? { src: `/share/${own}.jpg`, alt: `${shot.alt}.` }
+    : { src: '/share/golden-boy.jpg', alt: 'Robert Lazau in solid gold with his films flying around him, and the words Golden Boy' };
+};
+
 const ORG = { '@type': 'Organization', name: 'Golden Boy Productions', url: `${SITE_URL}/` };
 const PERSON = { '@type': 'Person', name: 'Robert Lazau', url: `${SITE_URL}/` };
 const AREA = ['Portland, OR', 'Gresham, OR', 'Fairview, OR', 'Pacific Northwest', 'Tigard, OR', 'Oregon'];
@@ -237,6 +248,21 @@ export const pageJsonLd = (page: Page): object[] => {
           ...(p.client ? { sourceOrganization: { '@type': 'Organization', name: p.client } } : {}),
           ...(p.location ? { locationCreated: { '@type': 'Place', name: p.location } } : {}),
         },
+        // Tells Google the page is for watching this film. It needs the real date the video went up.
+        ...(p.video && p.uploaded
+          ? [{
+              '@context': 'https://schema.org',
+              '@type': 'VideoObject',
+              name: p.title,
+              description: p.description,
+              thumbnailUrl: [canonicalUrl(shots[p.slug] ? `/cuts/${shots[p.slug].art}.webp` : p.image)],
+              uploadDate: p.uploaded,
+              ...(p.length ? { duration: p.length } : {}),
+              embedUrl: p.video,
+              creator: PERSON,
+              productionCompany: ORG,
+            }]
+          : []),
         breadcrumbs([['Home', '/'], ['Work', WORK_PATH], [p.title, projectPath(p)]]),
       ];
     }

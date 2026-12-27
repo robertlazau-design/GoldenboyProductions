@@ -864,8 +864,10 @@ function Reel({ link }: { link: LinkTo }) {
 // ── Your turn: type a name and it turns gold ───────────────────────────────
 // The letters are the input's own text. A black cover sits on top, and the dots
 // are holes opening in it. The name stays in this field: nothing sends or saves it.
-function YourTurn() {
-  const [name, setName] = React.useState('');
+// `start`: a link to the contact form that takes the name along (src/App.tsx).
+function YourTurn({ start, was = '' }: { start: Start; was?: string }) {
+  const [name, setName] = React.useState(was);
+  const who = name.trim();
   const input = React.useRef<HTMLInputElement>(null);
   const ruler = React.useRef<HTMLSpanElement>(null);
   const cover = React.useRef<HTMLCanvasElement>(null);
@@ -928,11 +930,16 @@ function YourTurn() {
         <canvas ref={cover} aria-hidden="true" />
         <span ref={ruler} aria-hidden="true" />
       </div>
+      <p className="gold-go">
+        {who.length > 1 && <a {...start(who)} className="gold-pill is-gold"><span>Start a project for {who}</span> <ArrowRight size={20} aria-hidden="true" /></a>}
+      </p>
     </section>
   );
 }
 
-export function GoldHome({ link, children }: { link: LinkTo; children?: React.ReactNode }) {
+type Start = (business: string) => ReturnType<LinkTo>;
+
+export function GoldHome({ link, start, was, children }: { link: LinkTo; start: Start; was?: string; children?: React.ReactNode }) {
   const packages = services.find(s => s.slug === 'web-design')?.packages ?? [];
   return (
     <div className="gold">
@@ -960,7 +967,7 @@ export function GoldHome({ link, children }: { link: LinkTo; children?: React.Re
         {children}
       </div>
       <div className="gold-end">
-        <YourTurn />
+        <YourTurn start={start} was={was} />
         <LastScene link={link} />
       </div>
     </div>
