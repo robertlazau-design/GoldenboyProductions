@@ -51,7 +51,7 @@ vec3 pic(vec2 p){
 }
 float shape(vec2 p){ vec2 u = clamp(on(p), .004, .985); return smoothstep(.36, .64, uClip > .5 ? texture(tPic, vec2(u.x, .5 + u.y * .5)).r : texture(tShape, u).r); }
 float word(vec2 p){
-  float W = uRes.x * .92, H = W * mix(1024., 2400., tall) / 2048.; vec2 u = (p - vec2(uRes.x * .04, (uRes.y - H) * .5)) / vec2(W, H);
+  float W = uRes.x * .92, H = W * mix(1024., 2400., tall) / 2048.; vec2 u = (p - vec2(uRes.x * .04, uRes.y * mix(.5, .36, tall) - H * .5)) / vec2(W, H);
   if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) return 0.;
   return smoothstep(.25, .75, texture(tWord, vec2(u.x, u.y * mix(1024., 2400., tall) / 2400.)).r);
 }
@@ -269,7 +269,12 @@ export function Opening({ shot, children, className = '' }: { shot?: Shot; child
     const born = performance.now();
     let told = !arriving;
     let start = arriving ? 0 : -1; // when the gold lets go; 0: not yet, -1: it never held
-    const lateBy = setTimeout(() => setArriving(false), 1600); // whatever happens, the words show
+    // Slow connection: show the words, and skip the gold.
+    const lateBy = setTimeout(() => {
+      if (!start) start = -1;
+      told = true;
+      setArriving(false);
+    }, 1600);
     const stop = run(st, canvas.current, img.current, shot, () => {
       const now = performance.now();
       // How far the page has slid up over the picture.
