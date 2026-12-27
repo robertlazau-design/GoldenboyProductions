@@ -945,3 +945,141 @@ h1.painted.flat { font-size: clamp(54px, 8.1vw, 138px); }
   .poster-shade, .flyer-tabs a, .flyer-ask, .contact-send, .tabs button { transition: none; }
   .poster-shade { display: none; }
 }
+
+/* ── "Everyone turns gold" (src/gold.tsx) ──────────────────────────────────
+   One dark screen you scroll through, one plain line at a time, then a clean
+   light page. Golden Boy Gothic Regular, big and tight. Gold is only light on
+   screen and the one button that matters. */
+.gold { --dark: #0b0b0a; --light: #f4f3ef; --word: #f5f3ec; --pad: clamp(18px, 2.4vw, 40px); position: relative; color: var(--word); background: var(--dark); font-size: clamp(19px, 1.2vw, 24px); line-height: 1.42; letter-spacing: -0.012em; }
+body:has(.gold) { background: var(--light, #f4f3ef); }
+html:has(.gold) { scroll-behavior: smooth; }
+html:has(.gold) ::-webkit-scrollbar-track { background: #0b0b0a; }
+html:has(.gold) ::-webkit-scrollbar-thumb { background: rgb(245 243 236 / 0.4); }
+.gold h1, .gold h2, .gold-mark p, .gold-about p, .gold-job, .gold-phone, .gold-prices b { font-family: var(--font-sans); font-weight: 400; letter-spacing: -0.045em; text-wrap: balance; }
+.gold a:focus-visible, .gold button:focus-visible { outline: 3px solid var(--color-sun); outline-offset: 4px; }
+.gold-pill { display: inline-flex; align-items: center; gap: 12px; min-height: max(56px, 3.4vw); padding: 0 1.45em; border-radius: 99px; background: rgb(245 243 236 / 0.12); color: var(--word); font-size: clamp(18px, 1.12vw, 22px); font-weight: 500; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(245 243 236 / 0.22); transition: background-color 0.25s, color 0.25s; }
+.gold-pill svg { transition: transform 0.35s var(--ease-cinematic); }
+.gold-pill:hover { background: var(--word); color: #12110d; }
+.gold-pill:hover svg { transform: translateX(4px); }
+.gold-mark .gold-pill, .gold-close .gold-pill { background: var(--color-sun); color: var(--color-on-sun); box-shadow: none; }
+.gold-mark .gold-pill:hover, .gold-close .gold-pill:hover { background: #fff; }
+.gold-link { font-weight: 500; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+
+/* stacked and still by default */
+.gold-stage > canvas { display: none; }
+.gold-scene { position: relative; padding: 0 var(--pad) 90px; }
+.gold-scene > .gold-still { display: block; width: calc(100% + 2 * var(--pad)); max-width: none; height: 78svh; margin: 0 calc(-1 * var(--pad)) 32px; object-fit: cover; }
+.gold-scene[data-first] > .gold-still { object-position: 50% 21%; }
+.gold h1 { max-width: 13.5em; font-size: clamp(23px, 1.95vw, 34px); line-height: 1.14; letter-spacing: -0.03em; }
+.gold-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 18px clamp(20px, 2.4vw, 40px); margin-top: 24px; }
+.gold-mark p { font-size: min(15.2vw, 31svh); line-height: 0.86; letter-spacing: -0.065em; white-space: nowrap; margin-left: -0.045em; }
+.gold-scene h2 { max-width: 12em; font-size: clamp(38px, 5vw, 88px); line-height: 0.98; }
+.gold-scene > p { max-width: 30em; margin: 18px 0 26px; }
+.gold-steps { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (overflow: clip) {
+    html.js .gold-reel:not(.is-still) { height: calc((1 + var(--len)) * 100svh); }
+    html.js .gold-reel:not(.is-still) .gold-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    html.js .gold-reel:not(.is-still) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+    html.js .gold-reel:not(.is-still) .gold-still { display: none; }
+    html.js .gold-reel:not(.is-still) .gold-scene { position: absolute; inset: auto 0 0; padding: 0 var(--pad) clamp(26px, 4.4svh, 46px) calc(var(--pad) + clamp(120px, 10vw, 168px)); pointer-events: none; }
+    html.js .gold-reel:not(.is-still) .gold-scene[data-first] { inset: 0; padding-left: var(--pad); display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(104px, 14svh, 150px); }
+    html.js .gold-reel:not(.is-still) .gold-scene[data-on] a { pointer-events: auto; }
+    /* each line comes up from behind its own edge */
+    html.js .gold-reel:not(.is-still) .gold-scene :is(h1, h2, p) { overflow: hidden; padding-bottom: 0.14em; margin-bottom: calc(26px - 0.14em); }
+    html.js .gold-reel:not(.is-still) .gold-scene h2 { margin-bottom: -4px; }
+    html.js .gold-reel:not(.is-still) .gold-mark { margin: 0; }
+    html.js .gold-reel:not(.is-still) .gold-mark p { margin-bottom: 0; padding-right: 0.06em; }
+    html.js .gold-reel:not(.is-still) .gold-scene :is(h1, h2, p) > span { display: block; transform: translateY(112%); transition: transform 0.45s var(--ease-cut); }
+    html.js .gold-reel:not(.is-still) .gold-scene .gold-pill { opacity: 0; transition: opacity 0.3s, background-color 0.25s, color 0.25s; }
+    html.js .gold-reel:not(.is-still) .gold-scene[data-on] :is(h1, h2, p) > span { transform: none; transition: transform 0.9s var(--ease-cinematic); }
+    html.js .gold-reel:not(.is-still) .gold-scene[data-on] p > span { transition-delay: 0.08s; }
+    html.js .gold-reel:not(.is-still) .gold-scene[data-on] .gold-pill { opacity: 1; transition-delay: 0.18s, 0s, 0s; }
+    /* 01, 02, 03: which one you're on, and how far through it */
+    html.js .gold-reel:not(.is-still) .gold-steps { position: absolute; left: var(--pad); bottom: clamp(26px, 4.4svh, 46px); display: grid; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+    html.js .gold-reel:not(.is-still) .gold-stage:not(:has([data-first][data-on])) .gold-steps { opacity: 1; pointer-events: auto; }
+    .gold-steps button { position: relative; overflow: hidden; min-height: max(44px, 2.6vw); padding: 0 18px; border-radius: 99px; color: rgb(245 243 236 / 0.78); background: rgb(11 11 10 / 0.78); box-shadow: inset 0 0 0 1px rgb(245 243 236 / 0.2); font-size: clamp(16px, 1vw, 19px); text-align: left; cursor: pointer; }
+    .gold-steps i { position: absolute; inset: 0; background: rgb(245 243 236 / 0.2); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+    .gold-steps button[aria-current] { color: #fff; }
+    .gold-steps span { position: relative; }
+  }
+}
+
+/* the light page */
+.gold-sheet { position: relative; z-index: 2; margin-top: -28px; padding-bottom: clamp(90px, 10vw, 170px); border-radius: 28px 28px 0 0; color: #14130f; background: var(--light); --color-ink: #14130f; --color-ink-muted: #55524a; --color-line: rgb(20 19 15 / 0.16); --color-accent: #14130f; }
+.gold-sec { position: relative; max-width: 2100px; margin-inline: auto; padding-inline: var(--pad); }
+.gold-about { padding-block: clamp(90px, 11vw, 190px) clamp(80px, 9vw, 150px); }
+.gold-about p { max-width: 21em; margin-bottom: 34px; font-size: clamp(30px, 4.1vw, 74px); line-height: 1.06; text-wrap: pretty; }
+.gold-sheet h2 { font: 400 clamp(38px, 5vw, 88px) / 1 var(--font-sans); letter-spacing: -0.045em; }
+.gold-work ul { margin-top: clamp(28px, 3.4vw, 56px); border-top: 1px solid var(--color-line); }
+.gold-work a { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1fr) 24px; gap: 4px 28px; align-items: center; padding: clamp(14px, 1.5vw, 24px) 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink-muted); transition: opacity 0.25s; }
+.gold-job { color: var(--color-ink); font-size: clamp(27px, 2.9vw, 50px); line-height: 1.08; transition: transform 0.45s var(--ease-cinematic); }
+.gold-work a > span:nth-child(3) { display: block; }
+.gold-work a > span:nth-child(3)::first-letter { text-transform: uppercase; }
+.gold-work svg { justify-self: end; color: var(--color-ink); }
+.gold-pane { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .gold-work ul:hover a:not(:hover) { opacity: 0.38; }
+  .gold-work a:hover .gold-job { transform: translateX(14px); }
+  .gold-pane { display: block; position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; }
+  .gold-pane > * { display: block; width: 250px; height: 375px; margin: -188px 0 0 70px; object-fit: cover; object-position: 50% 0; border-radius: 14px; background: #0b0b0a; }
+}
+.gold-soon { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 60px; padding-top: clamp(100px, 12vw, 200px); }
+.gold-soon h2 { grid-area: 1 / 1 / span 3 / auto; max-width: 8em; }
+.gold-soon p:first-child { font-weight: 500; }
+.gold-soon p { max-width: 26em; font-size: clamp(19px, 1.6vw, 26px); }
+.gold-soon a { justify-self: start; }
+.gold-prices { padding-top: clamp(100px, 12vw, 200px); }
+.gold-prices ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(28px, 3.4vw, 56px); border-block: 1px solid var(--color-line); }
+.gold-prices li + li { border-left: 1px solid var(--color-line); }
+.gold-prices a { display: grid; gap: clamp(26px, 5vw, 84px) 0; height: 100%; padding: 22px 0 26px clamp(16px, 2vw, 34px); transition: background-color 0.25s; }
+.gold-prices li:first-child a { padding-left: 0; }
+.gold-prices a > span:first-child { font-size: 22px; font-weight: 500; }
+.gold-prices b { font-size: clamp(54px, 8.4vw, 150px); line-height: 0.86; letter-spacing: -0.065em; }
+.gold-prices a:hover b { text-decoration: underline; text-decoration-thickness: 0.035em; text-underline-offset: 0.12em; }
+.gold .faq-sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 20px 60px; max-width: 2100px; margin: clamp(100px, 12vw, 200px) auto 0; padding: 0 var(--pad); background: none; box-shadow: none; transform: none; }
+
+/* the last frame */
+.gold-close { position: relative; overflow: hidden; display: grid; align-items: end; min-height: 100svh; background: #000; }
+.gold-close > img { position: absolute; right: -2vw; top: 0; height: 100%; width: auto; max-width: none; object-fit: contain; }
+.gold-close .gold-sec { width: 100%; padding-block: 120px clamp(40px, 6svh, 76px); }
+.gold-phone { display: block; margin-left: -0.04em; font-size: min(12.4vw, 27svh); line-height: 0.9; letter-spacing: -0.07em; white-space: nowrap; }
+.gold-phone:hover { color: var(--color-sun); }
+.gold-close p { max-width: 27em; margin: 24px 0 28px; font-size: 21px; }
+
+/* the header, as two dark pills */
+body:has(.gold) .site-header nav.paper { justify-content: space-between; width: 100%; max-width: 2100px; margin-top: clamp(14px, 1.6vw, 26px); padding: 0 clamp(18px, 2.4vw, 40px); background: none; box-shadow: none; transform: none; --color-ink: #f5f3ec; --color-ink-muted: rgb(245 243 236 / 0.86); --color-accent: #ebb517; }
+body:has(.gold) .site-header nav > a, body:has(.gold) .site-header nav ul { height: 48px; padding: 0 20px; border-radius: 99px; background: rgb(18 18 16 / 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+body:has(.gold) .site-header nav > a { padding: 0 20px 0 9px; font-family: var(--font-sans); font-size: 19px; font-weight: 500; letter-spacing: -0.03em; }
+body:has(.gold) .site-header nav > a svg { width: 31px; height: 31px; color: var(--color-sun); }
+body:has(.gold) .site-header nav ul { gap: 28px; font-family: var(--font-sans); font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+body:has(.gold) .site-header nav ul a { border: 0; padding: 0; }
+body:has(.gold) footer { position: relative; background: #000; }
+
+@media (max-width: 760px) {
+  .gold { font-size: 17px; line-height: 1.38; }
+  .gold h1 { font-size: 22px; max-width: 14em; }
+  .gold-mark p { font-size: 20.6vw; }
+  .gold-scene h2, .gold-sheet h2 { font-size: 40px; }
+  html.js .gold-reel:not(.is-still) .gold-scene { padding-left: var(--pad); padding-bottom: 92px; }
+  html.js .gold-reel:not(.is-still) .gold-scene[data-first] { padding-top: 0; padding-bottom: 26px; justify-content: flex-end; }
+  html.js .gold-reel:not(.is-still) .gold-scene[data-first] h1 { order: 2; margin: 14px 0 0; }
+  html.js .gold-reel:not(.is-still) .gold-mark { display: contents; }
+  html.js .gold-reel:not(.is-still) .gold-mark .gold-pill { order: 3; align-self: flex-start; margin-top: 20px; }
+  html.js .gold-reel:not(.is-still) .gold-steps { grid-auto-flow: column; bottom: 24px; }
+  .gold-work a { grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 12px; }
+  .gold-job { grid-column: 1 / -1; }
+  .gold-soon, .gold .faq-sheet { grid-template-columns: minmax(0, 1fr); }
+  .gold-soon h2 { grid-area: auto; }
+  .gold-prices ul { grid-template-columns: minmax(0, 1fr); }
+  .gold-prices li + li { border-left: 0; border-top: 1px solid var(--color-line); }
+  .gold-prices a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px 0; align-items: end; }
+  .gold-prices a b { grid-area: 1 / 2 / span 2 / auto; font-size: 68px; }
+  .gold-close > img { right: -34vw; height: 74%; }
+  body:has(.gold) .site-header nav { gap: 8px; }
+  body:has(.gold) .site-header nav ul { gap: 18px; font-size: 16px; padding: 0 18px; }
+  body:has(.gold) .site-header nav li:last-child a { width: 20px; overflow: hidden; }
+  body:has(.gold) .site-header nav li:last-child svg { width: 17px; height: 17px; flex: none; }
+  body:has(.gold) .site-header nav > a { padding: 0 9px; }
+}

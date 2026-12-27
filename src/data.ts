@@ -1117,6 +1117,27 @@ export const posterOfSite = (url: string): JobPoster | undefined => {
   return p?.art === 'door' ? { ...p, under: 'royal', cta: 'Visit the site' } : p;
 };
 
+// The "everyone turns gold" homepage (src/gold.tsx): one line per scene, in order.
+export const goldAbout =
+  'Robert Lazau runs a video production and web design studio in Portland, Oregon. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.';
+export const goldScenes: Array<{ step: string; title: string; text: string; cta: string; to: string; still: string; alt: string }> = [
+  {
+    step: 'Films', title: 'Films about the people who do the work.',
+    text: 'Commercials, nonprofit films, PSAs and website videos. This one is for Hayes Hustle, a nonprofit that gets kids around horses, nature and wildlife.',
+    cta: 'Watch Hayes Hustle', to: '/work/hayes-hustle', still: 'still-hayes.webp', alt: 'A boy with his hand on a horse in a barn, from the film Hayes Hustle',
+  },
+  {
+    step: 'Photos', title: 'Photos of how it gets made.',
+    text: 'One cabinet door at Royal Brand Woodworking, from the first cut to the finish. Photos by Grant Pauli. Book them with a film day, or on their own.',
+    cta: 'Book photos', to: '/contact', still: 'still-royal.webp', alt: 'Red work gloves guiding a board through a machine at Royal Brand Woodworking',
+  },
+  {
+    step: 'Websites', title: 'Websites to put them on.',
+    text: 'Robert designs and builds them. These are Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw.',
+    cta: 'See websites and prices', to: '/services/web-design', still: 'still-phones.webp', alt: 'Four client websites on phones',
+  },
+];
+
 export const wallAbout =
   "Only the star goes up there, and at Golden Boy Productions that's you. Robert Lazau runs a video production and web design studio in Portland, Oregon. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.";
 

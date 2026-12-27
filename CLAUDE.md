@@ -49,7 +49,8 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | File | What's in it |
 | --- | --- |
 | `src/App.tsx` | App shell, header, routes, Contact page and custom cursor |
-| `src/home.tsx` | The homepage, plus the shared `Poster` and `PhoneTabs` |
+| `src/gold.tsx` | The homepage, "Everyone turns gold" (see its section) |
+| `src/home.tsx` | The poster-wall homepage (not shown while the gold one is), plus the shared `Poster` and `PhoneTabs` |
 | `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
@@ -91,6 +92,19 @@ Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette color
 - **Libraries:** don't add animation libraries. `motion` is already in the bundle.
 - **Phones:** check that nothing makes the page scroll sideways (`scrollWidth` must equal the viewport width).
 - **Intro card:** `index.html` shows it once per browser session; after that `html.intro-seen` is set. The same head script sets `html.js`, which the homepage header needs before first paint.
+
+## "Everyone turns gold" (Dec 26, 2026, a direction Robert is looking at)
+
+A second look for the homepage only. Robert found the shadows version "blotchy" and asked for "a more autopilot version of the website" (launch.joinautopilot.com, by OFF+BRAND). What came over is the idea: one dark screen you scroll through, one plain line at a time. What's ours: Robert under the projector with his own films turning around him, and at every cut whoever is on screen turns solid October Gold. Every other page still has the wall.
+
+- **To go back to the wall:** render `HomePage` instead of `GoldHome` in `src/App.tsx`. Nothing in `src/home.tsx` changed.
+- **Order:** Robert, Films (Hayes Hustle), Photos (Royal Brand), Websites (four client sites on phones), then a light page: about, the work as a list, Coming in 2027, website prices, the FAQ, and the phone number on black.
+- **Keep it clean.** No paint, paper, grain or texture on this page. The dots only show while the gold is arriving or leaving; while it's solid the edge comes from the cutout.
+- **Words** are plain HTML in `goldAbout` and `goldScenes` (`data.ts`). The canvas is decoration (one WebGL2 shader, no library). Prices come from `packages`, the list from `wallWork`.
+- **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens.
+- **Fallback:** reduce motion, no WebGL2 or no JavaScript shows the same scenes stacked, with stills. Save-Data: stills in the canvas, no clips.
+- **Pictures:** `scripts/gold/build.py` writes `public/home/gold/`. Each file is the picture on top and its cutout underneath, so they can't drift apart. The clips are cut from the 720p to 900p files on the site; the camera originals would be sharper full screen.
+- **Phone screenshots** in `phones.webp` were taken Dec 26, 2026. Take new ones when a client's homepage changes.
 
 ## "The wall" (Dec 22, 2026)
 

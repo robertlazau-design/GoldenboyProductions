@@ -6,7 +6,8 @@ import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone } from 'lucide-react';
 import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services } from './data';
 import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
 import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
-import { HomePage, PhoneTabs } from './home';
+import { GoldHome } from './gold';
+import { PhoneTabs } from './home';
 import { SunMark } from './effects';
 
 // What the contact form asks for (Nov 24, 2026): a few plain choices instead of
@@ -496,8 +497,8 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4 }}
               >
-                {/* "The wall": every job is a film poster (src/home.tsx) */}
-                <HomePage link={link}>
+                {/* "Everyone turns gold" (src/gold.tsx). The poster wall is still in src/home.tsx. */}
+                <GoldHome link={link}>
                   <section id="faq" className="paper faq-sheet scroll-mt-12" aria-label="Frequently Asked Questions">
                     <h2>Questions</h2>
                     <div>
@@ -506,7 +507,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                       ))}
                     </div>
                   </section>
-                </HomePage>
+                </GoldHome>
               </motion.div>
             )}
 
