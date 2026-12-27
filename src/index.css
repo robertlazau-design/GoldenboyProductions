@@ -555,7 +555,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .sticker {
   position: absolute;
   z-index: 4;
-  left: calc(50% + var(--w) * 0.42);
+  left: calc(50% + var(--w) * 0.36);
   top: min(100svh - var(--w) * 0.29, var(--w) * 1.33 + var(--y));
   width: calc(var(--w) * 0.25);
   aspect-ratio: 1;
@@ -911,14 +911,14 @@ h1.painted.flat { font-size: clamp(54px, 8.1vw, 138px); }
   .site-header nav > a svg { width: 27px; height: 27px; }
   .site-header nav ul { gap: 15px; font-size: 15px; }
   .site-header nav li:first-child { display: none; }
-  .wall-hero { --w: 98vw; display: grid; grid-template-columns: 1fr 1fr; gap: 0 2px; height: auto; padding-top: calc(74px + var(--name) * 0.9); }
+  .wall-hero { --w: 98vw; display: grid; grid-template-columns: 1fr 1fr; gap: 0 2px; height: auto; padding-top: calc(74px + var(--name) * 1.45); }
   .hero-name { top: calc(72px - var(--size) * 0.09); background-size: 720px auto; }
   .wall-hero h1 { grid-area: 2 / 1 / auto / -1; }
   .wall-hero .poster { position: relative; left: auto; top: auto; width: auto; }
   .wall-hero .hero-main { grid-area: 1 / 1 / auto / -1; margin-inline: -2px; }
   .hero-left figcaption, .hero-right figcaption { display: block; }
   .snipe { position: relative; display: block; left: auto; top: auto; width: auto; margin: -26px 14px 18px; font-size: 25px; }
-  .sticker { left: auto; right: 6px; top: calc(54px + var(--name) + 98vw * 0.5); width: 104px; font-size: 19px; }
+  .sticker { left: auto; right: 6px; top: calc(54px + var(--name) * 1.5 + 98vw * 0.5); width: 104px; font-size: 19px; }
   .poster figcaption { font-size: 16px; }
   .poster-cta { padding: 9px 11px 8px; font-size: 15px; }
   .wall-soon, .yours, .wall-photos, .sites-top, .flyers { grid-template-columns: minmax(0, 1fr); }
