@@ -50,6 +50,7 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | --- | --- |
 | `src/App.tsx` | App shell, header, routes, Contact page and custom cursor |
 | `src/home.tsx` | The homepage, plus the shared `Poster` and `PhoneTabs` |
+| `src/shadows.tsx` | The white stretch of fence on the homepage: shadows that print into film |
 | `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
@@ -96,7 +97,7 @@ Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette color
 
 Robert picked this design ("4A") from three rounds of mockups, replacing "Through the O" (Nov 18). It's a green plywood fence with a wheat-pasted film poster for every job. The wall has its own colors and one typeface per film. The same day he asked for every other page in the same theme ("redesign all the other pages on this site as well? same theme?"), so it's the whole site now. The homepage comes first below, the other pages after.
 
-- **Order:** three posters and the H1 strip → "Your name above the title" (about) → five more films → Coming soon → "Now put yours up" (type a name onto a poster) → Photos → Websites (prices as tear-off flyers) → the credits → FAQ (kept for the FAQ structured data) → the phone number.
+- **Order:** "Robert Lazau" painted the full width of the fence with three posters over the foot of it and the rest of the H1 on a strip → the shadows, ending in "Your name above the title" (about; see "The shadows" below) → five more films → Coming soon → "Now put yours up" (type a name onto a poster) → Photos → Websites (prices as tear-off flyers) → the credits → FAQ (kept for the FAQ structured data) → the phone number.
 - **What the page says:** the client is the star. The credits are about them, never about Robert's gear or crew.
 - **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with"). Matman is off the homepage; it has its own page and the trades page.
 - **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
@@ -113,13 +114,27 @@ Robert picked this design ("4A") from three rounds of mockups, replacing "Throug
 - **Painted headings:** `.painted` clips a chipped-paint picture to the letters, over a pale fill in case the picture fails. They have `pointer-events: none` because tall letters overlap the buttons below.
 - **`.paper`** turns the text tokens to ink on cream for anything printed on paper (header, slips, flyers, credits, FAQ).
 
+### The shadows (Dec 26, 2026)
+
+Robert sent surya-aditya.com as a style he likes and asked for it, plus more design choices, on this site. What came over is the idea, not the design: a name as wide as the screen, one black shadow, one loud color. Here it's a stretch of the fence somebody painted white for movie night, and the shadows are people from Robert's own films.
+
+- **What happens:** a shadow walks in under a film title set edge to edge. Wherever the shadow crosses a letter, the letter turns hi-vis. Keep scrolling and the real shot prints onto the boards the way a poster is printed (yellow, magenta, cyan, black dots), then plays. Three films, then Robert's own shadow under "Your name above the title".
+- **Hi-vis** (`#ccf121`, `--vis`) is only for words on black: here, and a line you point at in "The full list" on `/work`. Ink on white, hi-vis on black, both over 14:1.
+- **Code:** `src/shadows.tsx`, styles under `.shades` in `index.css`, content in `wallShadows` in `data.ts`. The credits are the ones printed on each poster. EMOPI has no "directed by" because Robert co-directed it.
+- **One canvas (WebGL2, no library)** draws the boards, shadow, film and lettering. The lettering is copied from the real HTML, which stays in the page (opacity 0 while the canvas is live), so change words and sizes in the HTML and CSS and the canvas follows.
+- **Fallback:** reduce motion, no WebGL2, Safari before 16 or no JavaScript gets the same words stacked on the white boards, each with a still shadow (`shade-<n>.webp`). Save-Data gets stills instead of clips.
+- **Clips:** `shadow-<n>-1280.mp4` and `-768.mp4` are the shot on top and its cutout underneath, in one file. Each downloads as its turn gets near: 1.7 MB for all three on a computer, 0.7 MB on a phone. Made by `scripts/posters/shadows.py` from `public/home/hayes.mp4`, `armadas.mp4` and `hero.mp4`, so **keep those three files** even though no page plays them.
+- **Tall screens** set titles a word to a line so the shadow can reach them. `at` and `zoom` in `wallShadows` frame each shot there.
+- **Pinning** needs `overflow: clip` on `.wall`. `overflow: hidden` breaks it.
+- **Keyboard:** tabbing to a film's link scrolls to that film.
+
 ### The other pages
 
 All in `src/pages.tsx`, except Contact (`src/App.tsx`, because it holds the form). Shared pieces: `Slips` (torn notices), `Steps` (painted numbers, only for things that happen in order), `Prints` (photos with torn edges), `PosterRow`, `SitePosters`, `OpenSpot` and `Close` (heading, phone number, reply promise, button).
 
 | Page | What hangs there |
 | --- | --- |
-| `/work` | Every job as a poster, edge to edge, with filters, then "The full list" on paper: every job in words. Order and links are in `wallWork` (`data.ts`). `BIG` in `pages.tsx` says which sheets are double size for each filter, so the wall comes out as a full rectangle: check all four filters after adding a poster |
+| `/work` | Every job as a poster, edge to edge, with filters, then "The full list" on paper: every job in words, titles in League Gothic, and the whole line is the link (it goes black and hi-vis under a mouse). Order and links are in `wallWork` (`data.ts`). `BIG` in `pages.tsx` says which sheets are double size for each filter, so the wall comes out as a full rectangle: check all four filters after adding a poster |
 | `/work/<slug>` | The fence is painted in the film's color (`data-paint`, one block per poster in `index.css`), and the title is set in the film's typeface (`face` and `em` in `wallWork`; `em` is the title's width in ems, whole and by its longest word). Then the poster, the player, a slip of facts, photos, more films |
 | `/services/web-design` | A poster per client site with the real homepage underneath, then the packages as full flyers with phone tabs |
 | `/services/video-production` | What Robert makes on slips, then six posters |
@@ -155,7 +170,7 @@ To change a genre poster, edit its `g_<name>()` in `scripts/posters/genres.py` a
 | Matemasie | Cousin Jerry, the sticker, "Monster movie" |
 | Exile | Strain, "Dark comedy" |
 | Barrio | Disaster Preparedness, "Disaster" |
-| League Gothic | Credits and small print |
+| League Gothic | Robert's name on the first screen, the shadows, "The full list", credits and small print |
 | Danfo, Bodoni Moda, Interlope, Cantique, Climate Crisis | Film titles on their own pages: Matman, Refined Kollective, Valentines, Hive Recovery, EMOPI. Each loads only there |
 
 The lettering on every poster is part of the picture. Fonts used only there (Trickster, Blaka, Gajraj One, Fruktur, Risque, Jacquard 12, Gasoek One, Playwrite US Trad) are in `scripts/posters/fonts/`. Font files are the original, unmodified releases, because at least one has a reserved font name.
@@ -190,7 +205,7 @@ Robert asked for an SEO pass with the redesign: "make sure all the right things 
 - ProfessionalService (a LocalBusiness type) has the profile's phone, `hasMap` and `sameAs`; no street address, since it's a service-area business.
 - Armadas Exterior has no project page yet (no full film on YouTube); its homepage poster goes to Contact. Add a project once Robert sends the film and its year.
 - The Disaster Preparedness ad's storm, rescue and grocery shots look like stock footage, so the posters use only its siren, exit-bar and map shots. Ask Robert before using the others.
-- The old homepage's videos and photos in `public/home/` (everything outside `wall/`), `InstrumentSerif-Italic.woff2`, `public/work/clips/` and `public/work/site-maple-classic-guide.webp` and `site-tow-guys.webp` aren't used any more. Robert decides if they get deleted.
+- The old homepage's videos and photos in `public/home/` (everything outside `wall/`, except `hayes.mp4`, `armadas.mp4` and `hero.mp4`, which `shadows.py` reads), `InstrumentSerif-Italic.woff2`, `public/work/clips/` and `public/work/site-maple-classic-guide.webp` and `site-tow-guys.webp` aren't used any more. Robert decides if they get deleted.
 
 ## Packages, the client page and the trades page (Nov 24, 2026)
 

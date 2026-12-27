@@ -10,9 +10,10 @@
 // still. Nothing under a poster downloads until it's lifted.
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { business, replyPromise, services, wallAbout, wallCredits, wallDoor, wallFilms, wallFlyers, wallHero, wallSoon, type WallPoster } from './data';
+import { business, replyPromise, services, wallCredits, wallDoor, wallFilms, wallFlyers, wallHero, wallSoon, type WallPoster } from './data';
 import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
+import { Shadows } from './shadows';
 
 const ART = '/home/wall/';
 export type Vars = React.CSSProperties & Record<`--${string}`, string | number>;
@@ -424,7 +425,7 @@ const ADVANCE =
   '154 177 260 614 306 500 423 151 274 274 331 518 151 217 157 352 354 240 363 352 351 342 342 307 340 342 177 177 517 517 517 343 426 389 364 358 372 327 301 363 380 188 212 375 295 484 395 358 352 358 357 338 332 368 362 512 374 358 316 263 387 263 538 591 500 320 304 299 320 301 234 345 314 161 168 304 161 471 309 299 304 304 237 300 232 309 293 437 301 301 296 336 174 336 603'
     .split(' ')
     .map(Number);
-const advance = (text: string) => [...text].reduce((sum, ch) => sum + (ADVANCE[ch.charCodeAt(0) - 32] ?? 360), 0) / 1000;
+export const advance = (text: string) => [...text].reduce((sum, ch) => sum + (ADVANCE[ch.charCodeAt(0) - 32] ?? 360), 0) / 1000;
 const SMALL = 0.5; // the small words are half the size of the big ones
 
 function CreditLine({ parts }: { parts: string[]; key?: React.Key }) {
@@ -539,7 +540,12 @@ export function HomePage({ link, children }: { link: LinkTo; children?: React.Re
   return (
     <div className="wall">
       <section className="wall-hero" data-spot="hero" aria-label="Golden Boy Productions">
-        <h1 className="snipe">Robert Lazau makes films, photos and websites for the people who run Portland.</h1>
+        <h1>
+          <span className="hero-name" style={{ '--fit': advance('ROBERT LAZAU').toFixed(3) } as Vars}>
+            Robert Lazau
+          </span>{' '}
+          <span className="snipe">makes films, photos and websites for the people who run Portland.</span>
+        </h1>
         <Poster poster={wallHero.golden} link={link} className="hero-main" widths={[1092, 640]} sizes="(max-width: 760px) 98vw, 40vw" eager first handle={golden} onTouched={onTouched} />
         <Poster poster={wallHero.strain} link={link} className="hero-left" sizes={`${half}30vw`} eager onTouched={onOther} />
         <Poster poster={wallHero.jerry} link={link} className="hero-right" sizes={`${half}30vw`} eager onTouched={onOther} />
@@ -548,23 +554,7 @@ export function HomePage({ link, children }: { link: LinkTo; children?: React.Re
         </button>
       </section>
 
-      <section id="about" className="wall-sec wall-lead" data-spot="home-about" aria-labelledby="lead-h">
-        <h2 id="lead-h" className="painted text-[clamp(54px,12.4vw,196px)]">
-          Your name <br />
-          above the title
-        </h2>
-        <div className="lead-text">
-          <p>{wallAbout}</p>
-          <p className="flex flex-wrap items-center gap-x-7 gap-y-4 mt-6">
-            <a href="#yours" className="wall-btn">
-              Put your poster up
-            </a>
-            <a {...link('/about')} className="wall-link">
-              More about Robert
-            </a>
-          </p>
-        </div>
-      </section>
+      <Shadows link={link} />
 
       <section id="work" className="wall-sec wall-films" data-spot="home-work" aria-labelledby="work-h">
         <h2 id="work-h" className="sr-only">

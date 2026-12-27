@@ -718,7 +718,7 @@ export function WorkPage({ link }: { link: LinkTo }) {
             {ENTRIES.filter(e => shows(e.kinds)).map(e => (
               <li key={e.title}>
                 <h3>{e.title}</h3>
-                <p>{e.what}{e.date && <><br />{e.date}</>}</p>
+                <p>{[e.what, e.date].filter(Boolean).join(', ')}</p>
                 <div>
                   <p>{e.desc}</p>
                   {e.role && <p>Role: {e.role}</p>}

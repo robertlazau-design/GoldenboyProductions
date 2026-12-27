@@ -1066,6 +1066,36 @@ export const wallFilms: WallPoster[] = [
   { art: 'hive', under: 'hive', clip: false, title: 'Hive Recovery Collective', meta: 'Website film, Gresham, 2025', cta: 'See the project', to: '/work/hive-recovery', cursor: 'View' },
 ];
 
+// The shadows on the white stretch of fence (src/shadows.tsx). Three shots from the
+// films, cut out by scripts/posters/shadows.py. The credits are the ones printed on
+// each poster. `from` is the side a shadow walks in from; `focus` is what stays in
+// view when the shot is wider than the screen; `at` and `zoom` frame it on a phone.
+export type WallShadow = Pick<WallPoster, 'art' | 'title' | 'cta' | 'to' | 'cursor'> & {
+  credits: [string, string][]; // small words, big words
+  alt: string;
+  from: -1 | 1;
+  focus: number;
+  at: number;
+  zoom: number;
+};
+export const wallShadows: WallShadow[] = [
+  {
+    art: 'hayes', title: 'Hayes Hustle', cta: 'Watch the film', to: '/work/hayes-hustle', cursor: 'Watch',
+    credits: [['a nonprofit film with', 'kids, horses and sewing machines'], ['directed by', 'Robert Lazau']],
+    alt: 'The shadow of a horse and the boy looking after it', from: 1, focus: 0.62, at: 0.6, zoom: 2.05,
+  },
+  {
+    art: 'jerry', title: 'Cousin Jerry', cta: 'Get a commercial', to: '/contact', cursor: 'Watch',
+    credits: [['vs.', 'the gutter'], ['a commercial for', 'Armadas Exterior'], ['directed by', 'Robert Lazau']],
+    alt: 'The shadow of a man in a hard hat reaching up for a gutter', from: -1, focus: 0.2, at: 0.36, zoom: 2.3,
+  },
+  {
+    art: 'emopi', title: 'EMOPI', cta: 'Watch the film', to: '/work/emopi', cursor: 'Watch',
+    credits: [['the people behind', 'the program'], ['filmed in', 'Gresham, Oregon']],
+    alt: 'The shadows of three people meeting on a basketball court, two of them shaking hands', from: 1, focus: 0.5, at: 0.545, zoom: 1.86,
+  },
+];
+
 // Coming soon: jobs that aren't out yet. Add one here and its poster and note
 // show up by themselves. Only projects Robert has said can be announced.
 export const wallSoon: Array<WallPoster & { about: string; ask: string }> = [
