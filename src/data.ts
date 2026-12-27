@@ -1,4 +1,5 @@
 import robertPortrait from '../assets/robert_portrait.webp';
+import type { Shot } from './cut';
 
 // Google Drive video embed URLs (using /preview for iframe embedding)
 const projVideo1 = 'https://drive.google.com/file/d/1TaUrXIMbKXiIAWJynMxWxxQfIVW0_Hhy/preview';
@@ -1083,33 +1084,29 @@ export const wallDoor: WallPoster = {
 // posters above; `slug` ties a poster to its project page, where the fence is painted
 // to match (`data-paint` in index.css) and the title is set in that film's typeface.
 // `em` is how wide the title is in that face, whole and by its longest word, in ems.
-export type JobPoster = WallPoster & { kinds: WorkKind[]; slug?: string; face?: string; em?: [number, number] };
+export type JobPoster = WallPoster & { kinds: WorkKind[]; slug?: string };
 const job = (p: WallPoster, kinds: WorkKind[], more: Partial<JobPoster> = {}): JobPoster => ({ ...p, kinds, ...more });
 const film = (art: string) => wallFilms.find(p => p.art === art) as WallPoster;
 const site = (art: string, title: string, meta: string, to: string, under = art): JobPoster => ({
   art, under, clip: false, title, meta, cta: 'Visit the site', to, cursor: 'View', kinds: ['website'],
 });
 export const wallWork: JobPoster[] = [
-  job(wallHero.strain, ['film'], { slug: 'strain', face: 'Exile', em: [3.8, 3.8] }),
+  job(wallHero.strain, ['film'], { slug: 'strain' }),
   job(wallDoor, ['photo', 'website']),
-  job(film('hayes'), ['film'], { slug: 'hayes-hustle', face: 'Savate', em: [6.2, 3.2] }),
+  job(film('hayes'), ['film'], { slug: 'hayes-hustle' }),
   site('kyree', 'Kyree Films', 'Website, Portland', 'https://kyreefilms.com'),
-  job(film('dis'), ['film'], { slug: 'disaster-preparedness', face: 'Barrio', em: [11, 6.5] }),
-  job(film('emopi'), ['film'], { slug: 'emopi', face: 'Climate Crisis', em: [4.8, 4.8] }),
+  job(film('dis'), ['film'], { slug: 'disaster-preparedness' }),
+  job(film('emopi'), ['film'], { slug: 'emopi' }),
   site('paw', 'Pasture & Paw', 'Website, Enumclaw, WA', 'https://www.pasturepaw.com'),
-  job(film('val'), ['film'], { slug: 'valentines-model-mash', face: 'Interlope', em: [9.9, 4.2] }),
+  job(film('val'), ['film'], { slug: 'valentines-model-mash' }),
   site('towguys', 'Tow Guys', 'Website, Gresham', 'https://www.towguysgresham.com'),
   job(wallHero.jerry, ['film']),
-  { art: 'refined', under: 'refined', clip: false, title: 'Refined Kollective', meta: 'Fashion film, 2025', cta: 'Watch the film', to: '/work/refined-kollective', cursor: 'Watch', kinds: ['film'], slug: 'refined-kollective', face: 'Bodoni Moda', em: [9.3, 5.2] },
+  { art: 'refined', under: 'refined', clip: false, title: 'Refined Kollective', meta: 'Fashion film, 2025', cta: 'Watch the film', to: '/work/refined-kollective', cursor: 'Watch', kinds: ['film'], slug: 'refined-kollective' },
   site('maple', 'Maple Classic Guide', 'Website, our own', 'https://mapleclassicguide.com'),
-  { art: 'matman', under: 'matman', clip: true, title: 'Matman Trucking', meta: 'Website film and photos, Gresham, 2026', cta: 'Watch the film', to: '/work/matman-trucking', cursor: 'Watch', kinds: ['film', 'photo'], slug: 'matman-trucking', face: 'Danfo', em: [9.3, 5] },
-  job(film('hive'), ['film'], { slug: 'hive-recovery', face: 'Cantique', em: [7.9, 4.8] }),
+  { art: 'matman', under: 'matman', clip: true, title: 'Matman Trucking', meta: 'Website film and photos, Gresham, 2026', cta: 'Watch the film', to: '/work/matman-trucking', cursor: 'Watch', kinds: ['film', 'photo'], slug: 'matman-trucking' },
+  job(film('hive'), ['film'], { slug: 'hive-recovery' }),
   site('fx4', 'FX4 Logistics', 'Website, Wood Village', 'https://www.fx4logistics.com'),
 ];
-// The poster on the nonprofit page. It isn't a job, so it stays out of wallWork.
-export const wallCause: WallPoster = {
-  art: 'cause', under: 'hayes', clip: true, title: 'Your Cause', meta: 'Starring the people who show up', cta: 'Start yours', to: '/contact', cursor: 'Start',
-};
 export const posterOf = (slug: string) => wallWork.find(p => p.slug === slug);
 // Client websites, by address: the photo under the poster is the real homepage.
 export const posterOfSite = (url: string): JobPoster | undefined => {
@@ -1117,48 +1114,45 @@ export const posterOfSite = (url: string): JobPoster | undefined => {
   return p?.art === 'door' ? { ...p, under: 'royal', cta: 'Visit the site' } : p;
 };
 
-export const wallAbout =
-  "Only the star goes up there, and at Golden Boy Productions that's you. Robert Lazau runs a video production and web design studio in Portland, Oregon. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.";
+// The "everyone turns gold" homepage (src/gold.tsx): one line per scene, in order.
+export const goldAbout =
+  'Robert Lazau runs a video production and web design studio in Portland, Oregon. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.';
+export const goldScenes: Array<{ step: string; title: string; text: string; cta: string; to: string; still: string; alt: string }> = [
+  {
+    step: 'Films', title: 'Films about the people who do the work.',
+    text: 'Commercials, nonprofit films, PSAs and website videos. This one is for Hayes Hustle, a nonprofit that gets kids around horses, nature and wildlife.',
+    cta: 'Watch Hayes Hustle', to: '/work/hayes-hustle', still: 'still-hayes.webp', alt: 'A boy with his hand on a horse in a barn, from the film Hayes Hustle',
+  },
+  {
+    step: 'Photos', title: 'Photos of how it gets made.',
+    text: 'One cabinet door at Royal Brand Woodworking, from the first cut to the finish. Photos by Grant Pauli. Book them with a film day, or on their own.',
+    cta: 'Book photos', to: '/contact', still: 'still-royal.webp', alt: 'Red work gloves guiding a board through a machine at Royal Brand Woodworking',
+  },
+  {
+    step: 'Websites', title: 'Websites to put them on.',
+    text: 'Robert designs and builds them. These are Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw.',
+    cta: 'See websites and prices', to: '/services/web-design', still: 'still-phones.webp', alt: 'Four client websites on phones',
+  },
+];
 
-// Tear-off flyers, one per website package. Prices come from `packages` below.
-// `torn` lists the phone tabs already taken.
-export const wallFlyers = {
-  Starter: { site: '/work/site-pasture-and-paw.webp', alt: 'The Pasture & Paw website', pos: '50% 0', line: 'Up to 3 pages.', torn: [2] },
-  Standard: { site: '/work/site-royal-brand.webp', alt: 'The Royal Brand Woodworking website', pos: '50% 0', line: 'Most clients start here.', torn: [1, 4, 5] },
-  Signature: { site: '/work/site-kyree-films.webp', alt: 'The Kyree Films website', pos: '50% 50%', line: 'Adds a half-day shoot.', torn: [6] },
-} as Record<string, { site: string; alt: string; pos: string; line: string; torn: number[] }>;
-
-// The credits belong to the client. Each line is [small, BIG, small, BIG, ...];
-// {name} is the name typed under "Now put yours up", or YOU.
-export const wallCredits: { wide: string[][]; narrow: string[][] } = {
-  wide: [
-    ['Golden Boy Productions presents', '{name}', 'as', '{self}'],
-    ['with', "THE ONE WHO'S BEEN THERE SINCE DAY ONE", 'and introducing', 'THE NEW HIRE'],
-    ['', 'YOUR FIRST CUSTOMER', 'as the one who', 'TOLD EVERYBODY'],
-    ['also starring', 'THE DOG BEHIND THE COUNTER', 'as', 'HIMSELF'],
-    ['lighting by', '5 A.M.', 'stunts by', 'WHOEVER GETS THE LADDER', 'catering by', 'THE PLACE NEXT DOOR'],
-    ['wardrobe', 'WHAT YOU WORE TO WORK', 'hair and makeup', 'A HAT', 'directed by', 'ROBERT LAZAU'],
-    ['', 'COMING SOON', 'to', 'YOUR WEBSITE'],
-  ],
-  narrow: [
-    ['Golden Boy Productions presents'],
-    ['', '{name}'],
-    ['with the one who has been there'],
-    ['', 'SINCE DAY ONE'],
-    ['and introducing', 'THE NEW HIRE'],
-    ['', 'YOUR FIRST CUSTOMER'],
-    ['as the one who', 'TOLD EVERYBODY'],
-    ['', 'THE DOG BEHIND THE COUNTER'],
-    ['as', 'HIMSELF', 'lighting by', '5 A.M.'],
-    ['stunts by', 'WHOEVER GETS THE LADDER'],
-    ['wardrobe', 'WHAT YOU WORE TO WORK'],
-    ['hair and makeup', 'A HAT'],
-    ['directed by', 'ROBERT LAZAU'],
-    ['', 'COMING SOON'],
-    ['to', 'YOUR WEBSITE'],
-  ],
+// The opening shot of each inner page (src/cut.tsx), by project or service slug.
+// `word` runs through the gold. `at` is where to look, 0 to 1 across the picture:
+// on a wide screen, then on a phone. Files: scripts/gold/cuts.py → public/cuts.
+export const shots: Record<string, Shot> = {
+  'matman-trucking': { art: 'matman-trucking', word: 'Matman Trucking', clip: true, at: [0.5, 0.58], alt: 'Three Matman Trucking drivers from behind, in hi-vis jackets, facing their trucks' },
+  strain: { art: 'strain', word: 'Strain', clip: true, at: [0.5, 0.46], alt: 'A man in a dark blue room throwing a shirt over his shoulders, from the film Strain' },
+  'valentines-model-mash': { art: 'valentines-model-mash', word: 'Valentines Model Mash', clip: true, at: [0.5, 0.48], alt: 'A model in profile while someone holds up her long red hair' },
+  'disaster-preparedness': { art: 'disaster-preparedness', word: 'Disaster Preparedness', clip: true, at: [0.5, 0.5], alt: 'An emergency exit bar with a red alarm warning on it' },
+  'hive-recovery': { art: 'hive-recovery', word: 'Hive Recovery', at: [0.5, 0.56], alt: 'A woman lying back with her eyes closed while someone works on her neck and head' },
+  emopi: { art: 'emopi', word: 'EMOPI', clip: true, at: [0.5, 0.5], alt: 'Two people reaching out to shake hands on a basketball court' },
+  'refined-kollective': { art: 'refined-kollective', word: 'Refined Kollective', at: [0.5, 0.56], alt: 'A black Refined Kollective bag, close up' },
+  'hayes-hustle': { art: 'hayes-hustle', word: 'Hayes Hustle', clip: true, at: [0.5, 0.38], alt: 'A man in a cowboy hat walking a brown horse on a long rope, from the film Hayes Hustle' },
+  'video-production': { art: 'video', word: 'Films', clip: true, at: [0.5, 0.56], alt: 'Three people in a gym with their arms stretched out, from one of the films' },
+  'nonprofit-video': { art: 'nonprofit', word: 'Nonprofits', clip: true, at: [0.5, 0.5], alt: 'A man in a yellow shirt talking outdoors, from the film Hayes Hustle' },
+  'web-design': { art: 'web-design', word: 'Websites', at: [0.5, 0.7], alt: 'Four client websites on phones: Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw' },
+  trades: { art: 'trades', word: 'Haul, tow, build', clip: true, at: [0.5, 0.44], alt: 'A Matman Trucking driver in a hi-vis jacket working on a trailer' },
+  about: { art: 'about', word: 'Robert Lazau', at: [0.5, 0.76], alt: 'Robert Lazau in the light of a projector' },
 };
-
 
 // The privacy page (/privacy). It has to match what the site really does: update it in the
 // same PR as any new form field, tracker, embed or outside image host, and change `updated`.
@@ -1167,7 +1161,7 @@ export const privacy: {
   intro: string;
   sections: Array<{ title: string; text: string[]; links?: Array<{ label: string; href: string }>; contact?: boolean }>;
 } = {
-  updated: 'December 22, 2026',
+  updated: 'December 26, 2026',
   intro: 'What robertlazau.com collects, who else sees it, and how to have it fixed or deleted.',
   sections: [
     {
@@ -1184,7 +1178,7 @@ export const privacy: {
         "Vercel hosts this site, so its servers see your IP address when they send you a page. Vercel also counts visits for Robert: the page, the site that sent you, your city, your device and your browser, plus how fast the page loaded. The count uses no cookies, and Vercel says it drops a visitor's session after 24 hours.",
         'Taps on the phone, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
         "Your browser remembers that the opening title has played so you don't see it twice. That stays on your device and clears when you close the tab.",
-        "The name you type on the homepage poster stays on your screen. It isn't sent or saved anywhere, and it's gone when you leave the page.",
+        "The name you type on the homepage stays on your screen. It isn't sent or saved anywhere, and it's gone when you leave the page.",
       ],
       links: [{ label: 'How Vercel counts visits', href: 'https://vercel.com/docs/analytics/privacy-policy' }],
     },

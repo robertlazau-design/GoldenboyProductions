@@ -1,109 +1,119 @@
 // Every page but the homepage: one per project (/work/<slug>), one per service
-// (/services/<slug>), /work, /about, /trucking-towing-trades and /privacy. They hang
-// on the same fence as the homepage (styles under "The wall" in index.css). A film's
-// page repaints the fence in that film's color.
+// (/services/<slug>), /work, /about, /trucking-towing-trades and /privacy. Same
+// look as the homepage ("Everyone turns gold"): a dark opening shot, a clean light
+// page, and a last scene on black. Openings are in src/cut.tsx, the last scene in
+// src/scene.tsx, styles under "Inner pages" in index.css, words in data.ts.
 import React from 'react';
-import { ArrowRight, Play } from 'lucide-react';
-import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, replyPromise, services, sunStar, trades, wallCause, wallFlyers, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WallPoster, type WorkKind } from './data';
+import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
+import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, services, shots, sunStar, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
 import { ABOUT_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
-import { PAPERS, PhoneTabs, Poster, type Vars } from './home';
+import { NextFilm, Opening } from './cut';
+import { SunMark, finePointer, reducedMotion, saveData } from './effects';
+import { LastScene } from './scene';
 
 export type LinkTo = (to: string) => { href: string; onClick: (e: React.MouseEvent) => void };
 
 // ── Pieces every page uses ─────────────────────────────────────────────────
 
-const TextLink = ({ link, to, children }: { link: LinkTo; to: string; children: React.ReactNode; key?: React.Key }) => (
-  <a {...link(to)} className="wall-link">
-    {children}
-  </a>
-);
-
 const isInternal = (to: string) => to.startsWith('/');
-const AnyLink = ({ link, to, children, className = 'wall-link' }: { link: LinkTo; to: string; children: React.ReactNode; className?: string }) =>
+const TextLink = ({ link, to, children, className = 'gold-link' }: { link: LinkTo; to: string; children: React.ReactNode; className?: string; key?: React.Key }) =>
   isInternal(to) ? <a {...link(to)} className={className}>{children}</a> : <a href={to} target="_blank" rel="noopener" className={className}>{children}</a>;
 
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 const isPosted = (p: JobPoster | undefined): p is JobPoster => !!p;
 
-// Notices: short texts, each on its own torn piece of paper.
-function Slips({ items, className = '' }: { items: Array<{ title: string; desc: string }>; className?: string }) {
-  return (
-    <ul className={`slips ${className}`}>
-      {items.map((o, i) => (
-        <li key={o.title} className="slip" style={{ '--paper': PAPERS[(i * 2 + 1) % PAPERS.length] } as Vars}>
-          <div className="paper">
-            <h3>{o.title}</h3>
-            <p>{o.desc}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const Sec = ({ id, title, children, className = '', intro }: { id: string; title: string; children: React.ReactNode; className?: string; intro?: React.ReactNode }) => (
+  <section className={`gold-sec page-sec ${className}`} aria-labelledby={id}>
+    <h2 id={id}>{title}</h2>
+    {intro && <p className="page-intro">{intro}</p>}
+    {children}
+  </section>
+);
 
-// Numbered steps, painted straight on the boards. Only for things that happen in order.
-function Steps({ items, label }: { items: Array<{ title: string; desc: string }>; label?: string }) {
-  return (
-    <ol className="steps" aria-label={label} style={{ '--n': items.length } as Vars}>
-      {items.map((s, i) => (
-        <li key={s.title}>
-          <span className="painted" aria-hidden="true">{i + 1}</span>
-          <h3>{s.title}</h3>
-          <p>{s.desc}</p>
-        </li>
-      ))}
-    </ol>
-  );
-}
+// Short texts in rows: the name on the left, what it means on the right.
+const Rows = ({ items }: { items: Array<{ title: string; desc: string }> }) => (
+  <ul className="rows">
+    {items.map(o => (
+      <li key={o.title}>
+        <h3>{o.title}</h3>
+        <p>{o.desc}</p>
+      </li>
+    ))}
+  </ul>
+);
+
+// Numbered steps. Only for things that happen in order.
+const Steps = ({ items, label }: { items: Array<{ title: string; desc: string }>; label?: string }) => (
+  <ol className="steps" aria-label={label} style={{ '--n': items.length } as React.CSSProperties}>
+    {items.map((s, i) => (
+      <li key={s.title}>
+        <span aria-hidden="true">{i + 1}</span>
+        <h3>{s.title}</h3>
+        <p>{s.desc}</p>
+      </li>
+    ))}
+  </ol>
+);
 
 // What happens after someone writes in (nextSteps in data.ts).
 export const NextSteps = () => <Steps items={nextSteps} label="What happens next" />;
 
-// Photos pasted up as prints, with torn edges.
-function Prints({ photos, credit, className = '' }: { photos: StoryPhoto[]; credit?: string; className?: string }) {
-  return (
-    <figure className={`prints ${className}`}>
-      <div>
-        {photos.map((ph, i) => (
-          <span key={ph.src} className="print" style={{ '--torn': `url("/home/wall/torn-${(i % 2) + 1}.webp")` } as Vars}>
-            <img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" width={1200} height={800} />
-          </span>
-        ))}
-      </div>
-      {credit && <figcaption>{credit}</figcaption>}
-    </figure>
-  );
-}
-
-// A row of posters from the Work page.
-const PosterRow = ({ posters, link, className = '' }: { posters: JobPoster[]; link: LinkTo; className?: string }) => (
-  <div className={`poster-row ${className}`} style={{ '--n': posters.length } as Vars}>
-    {posters.map(p => (
-      <React.Fragment key={p.art}>
-        <Poster poster={p} link={link} sizes="(max-width: 760px) 48vw, 32vw" />
-      </React.Fragment>
-    ))}
-  </div>
+const Photos = ({ photos, credit }: { photos: StoryPhoto[]; credit?: string }) => (
+  <figure className="photos">
+    <div>
+      {photos.map(ph => <img key={ph.src} src={ph.src} alt={ph.alt} loading="lazy" decoding="async" width={1200} height={800} />)}
+    </div>
+    {credit && <figcaption>{credit}</figcaption>}
+  </figure>
 );
 
-// The bottom of every page: what to do next, and the number painted on the fence.
-function Close({ link, heading, cta, steps }: { link: LinkTo; heading: string; cta?: ReturnType<LinkTo> & { label: string }; steps?: boolean }) {
+const MoreLinks = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <nav className="gold-sec more-links" aria-label={label}>{children}</nav>
+);
+
+// One job: its own footage, or the client's homepage on a phone. With a mouse the
+// clip plays while you point at it; on a phone, while it's in the middle of the
+// screen. Nothing downloads before that.
+const SITE_ART = ['kyree', 'paw', 'towguys', 'maple', 'fx4', 'royal'];
+function Tile({ job, link, eager, bare }: { job: JobPoster; link: LinkTo; eager?: boolean; bare?: boolean; key?: React.Key }) {
+  const box = React.useRef<HTMLAnchorElement>(null);
+  const [play, setPlay] = React.useState(false);
+  const site = job.under && SITE_ART.includes(job.under) ? job.under : null;
+  React.useEffect(() => {
+    const el = box.current;
+    if (!el || !job.clip || finePointer() || reducedMotion() || saveData()) return;
+    const io = new IntersectionObserver(([e]) => setPlay(e.isIntersecting), { rootMargin: '-38% 0px -38% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const can = () => job.clip && !reducedMotion() && !saveData();
+  const to = isInternal(job.to) ? link(job.to) : { href: job.to, target: '_blank', rel: 'noopener' };
   return (
-    <section id="contact-cta" className="wall-sec wall-gap wall-close" data-spot="page-close" aria-label="Get in touch">
-      <h2 className="painted flat">{heading}</h2>
-      {steps && <NextSteps />}
-      <a href={business.phoneHref} className="wall-phone" aria-label={`Call ${business.phoneBare}`}>
-        <span className="painted">{business.phoneBare}</span>
-      </a>
-      <div className="close-row">
-        <p>{replyPromise}{!steps && ' Then a 15-minute call, and a written plan and price.'}</p>
-        <a {...(cta ? { href: cta.href, onClick: cta.onClick } : link(TAB_ROUTES.contact.path))} className="wall-btn">
-          {cta?.label ?? 'Start a project'}
-        </a>
-      </div>
-    </section>
+    <a
+      ref={box}
+      {...to}
+      className="tile"
+      data-cursor={job.cursor}
+      onPointerEnter={e => e.pointerType === 'mouse' && can() && setPlay(true)}
+      onPointerLeave={e => e.pointerType === 'mouse' && setPlay(false)}
+      onFocus={e => e.currentTarget.matches(':focus-visible') && can() && setPlay(true)}
+      onBlur={() => finePointer() && setPlay(false)}
+    >
+      <span className={`tile-pic ${site ? 'is-site' : ''}`}>
+        {site
+          ? <img src={`/cuts/site-${site}.webp`} alt="" width={480} height={1038} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+          : <img src={job.clip ? `/home/wall/film-${job.under}.webp` : `/home/wall/under-${job.under}.webp`} alt="" width={560} height={840} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+        {play && <video src={`/home/wall/film-${job.under}.mp4`} muted loop playsInline autoPlay aria-hidden="true" />}
+      </span>
+      {bare ? <span className="sr-only">{job.title}</span> : (
+        <span className="tile-words">
+          <span className="tile-name">{job.title}</span>
+          <span className="tile-meta">{job.meta}</span>
+        </span>
+      )}
+    </a>
   );
 }
 
@@ -132,8 +142,10 @@ function ProjectVideo({ project }: { project: Project }) {
   );
 }
 
+// How big a title can be: as wide as the screen, or its longest word on a phone.
+const titleSize = (t: string) => ({ '--em': Math.max(5.2, t.length * 0.475).toFixed(2), '--em-word': Math.max(4.4, Math.max(...t.split(' ').map(x => x.length)) * 0.53).toFixed(2) }) as React.CSSProperties;
+
 export function ProjectPage({ project, link }: { project: Project; link: LinkTo }) {
-  const poster = posterOf(project.slug);
   const extra = featuredExtras[project.slug];
   const facts: Array<[string, string]> = [
     ['Kind', project.type],
@@ -143,335 +155,234 @@ export function ProjectPage({ project, link }: { project: Project; link: LinkTo 
     ...(project.location ? [['Where', project.location] as [string, string]] : []),
     ...(extra?.facts ?? []),
   ];
-  // The next four posters along the wall.
+  // The films in the order they hang on the Work page: three more, then the next one.
   const films = wallWork.filter(p => p.slug);
   const at = films.findIndex(p => p.slug === project.slug);
-  const more = Array.from({ length: 4 }, (_, i) => films[(at + 1 + i) % films.length]).filter(isPosted);
+  const next = films[(at + 1) % films.length];
+  const more = [2, 3, 4, 5].map(i => films[(at + i) % films.length]).filter(isPosted);
   const videoService = services.find(s => s.slug === 'video-production');
   const nonprofit = services.find(s => s.films);
   const story = trades.stories.find(st => st.project === project.slug);
-  const [whole, word] = poster?.em ?? [10, 5];
 
   return (
-    <article className="wall" data-paint={poster?.art}>
-      <header className="wall-sec wall-top job-head">
+    <article className="gold page">
+      <Opening shot={shots[project.slug]} className="film-open">
         <TextLink link={link} to={WORK_PATH}>All work</TextLink>
-        <h1 className="painted flat" style={{ fontFamily: poster?.face ? `"${poster.face}", "Sprat Condensed", serif` : undefined, '--em': whole, '--em-word': word } as Vars}>
-          {project.title}
-        </h1>
-      </header>
-
-      <div className="wall-sec job">
-        {poster && <Poster poster={{ ...poster, to: '#film', cta: 'Watch the film' }} link={link} className="job-poster" sizes="(max-width: 760px) 70vw, 30vw" eager />}
-        <section id="film" className="job-film scroll-mt-28" aria-label="The film">
-          <ProjectVideo project={project} />
-        </section>
-        <div className="job-about">
-          <h2 className="sr-only">About the project</h2>
-          <p>{project.description}</p>
-          {videoService && (
-            <p className="mt-6">
-              {nonprofit?.films?.includes(project.slug) && !project.type.startsWith('PSA')
-                ? <TextLink link={link} to={servicePath(nonprofit)}>Nonprofit video production in Portland</TextLink>
-                : <TextLink link={link} to={servicePath(videoService)}>Video production in Portland</TextLink>}
-            </p>
-          )}
+        <div className="film-title">
+          <h1 style={titleSize(project.title)}>{project.title}</h1>
+          <a href="#film" className="gold-pill is-gold">Watch the film <Play size={18} aria-hidden="true" /></a>
         </div>
-        <dl className="paper job-facts">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+      </Opening>
+
+      <div className="page-dark">
+        <section id="film" className="gold-sec film-player" aria-label="The film">
+          <div><ProjectVideo project={project} /></div>
+        </section>
       </div>
 
-      {extra && extra.photos.length > 0 && (
-        <section className="wall-sec wall-gap" aria-labelledby="photos-h">
-          <h2 id="photos-h" className="painted flat">{extra.kinds.includes('photo') ? 'The photos' : 'Stills'}</h2>
-          <Prints photos={extra.photos} credit={extra.credit && (/^stills/i.test(extra.credit) ? extra.credit : `Photos: ${extra.credit}`)} />
+      <div className="gold-sheet">
+        <section className="gold-sec film-about" aria-labelledby="about-h">
+          <h2 id="about-h" className="sr-only">About the project</h2>
+          <div>
+            <p className="statement">{project.description}</p>
+            {videoService && (
+              nonprofit?.films?.includes(project.slug) && !project.type.startsWith('PSA')
+                ? <TextLink link={link} to={servicePath(nonprofit)}>Nonprofit video production in Portland</TextLink>
+                : <TextLink link={link} to={servicePath(videoService)}>Video production in Portland</TextLink>
+            )}
+          </div>
+          <dl className="facts">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
-      )}
 
-      {story && (
-        <section className="wall-sec wall-gap" aria-labelledby="bts-h">
-          <h2 id="bts-h" className="painted flat">Behind the scenes</h2>
-          <p className="wall-intro">{story.text[story.text.length - 1]}</p>
-          <Prints photos={story.photos} credit={story.credit} />
-          <p className="mt-9">
+        {extra && extra.photos.length > 0 && (
+          <Sec id="photos-h" title={extra.kinds.includes('photo') ? 'The photos' : 'Stills'}>
+            <Photos photos={extra.photos} credit={extra.credit && (/^stills/i.test(extra.credit) ? extra.credit : `Photos: ${extra.credit}`)} />
+          </Sec>
+        )}
+
+        {story && (
+          <Sec id="bts-h" title="Behind the scenes" intro={story.text[story.text.length - 1]}>
+            <Photos photos={story.photos} credit={story.credit} />
             <TextLink link={link} to={TRADES_PATH}>More work for trucking, towing and the trades</TextLink>
-          </p>
-        </section>
-      )}
+          </Sec>
+        )}
 
-      <section className="wall-sec wall-gap" aria-labelledby="more-h">
-        <h2 id="more-h" className="painted flat">More films</h2>
-        <PosterRow posters={more} link={link} />
-      </section>
+        <Sec id="more-h" title="More films">
+          <div className="tiles is-row">{more.map(p => <Tile key={p.art} job={p} link={link} />)}</div>
+        </Sec>
+      </div>
 
-      <Close link={link} heading="Planning something similar?" />
+      {next?.slug && shots[next.slug] && <NextFilm key={next.slug} shot={shots[next.slug]} title={next.title} to={next.to} link={link} />}
+      <LastScene link={link} heading="Planning something similar?" />
     </article>
   );
 }
 
 // ── Services ───────────────────────────────────────────────────────────────
 
-// The three website packages, as full flyers: the price, everything in it, and
-// phone tabs to tear off. Prices and items come from `packages` in data.ts.
-function PackageFlyers({ packages, quote, link }: { packages: Package[]; quote?: ReturnType<LinkTo>; link: LinkTo }) {
-  return (
-    <ul className="flyers flyers-full">
-      {packages.map((pk, i) => (
-        <li key={pk.name} className="paper flyer" style={{ '--paper': PAPERS[i % PAPERS.length] } as Vars}>
-          <div className="flyer-body">
-            <h3 className="flyer-name">{pk.name}</h3>
-            <p className="flyer-price">{usd(pk.price)}</p>
-            {pk.tag && <p className="flyer-tag">{pk.tag}</p>}
-            <p className="mt-4">{pk.summary}</p>
-            <ul className="flyer-list">
-              {pk.items.map(item => <li key={item}>{item}</li>)}
-            </ul>
-            {pk.note && <p className="mt-5">{pk.note}</p>}
-            <a {...(quote ?? link(TAB_ROUTES.contact.path))} className="flyer-ask">
-              Ask about {pk.name}
-            </a>
-          </div>
-          <PhoneTabs label={`Call ${business.phoneBare} about the ${pk.name} website`} torn={wallFlyers[pk.name]?.torn ?? []} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-// The open spot at the end of a row of client posters.
-const OpenSpot = ({ text, link }: { text: string; link: LinkTo }) => (
-  <article className="site-job">
-    <div className="site-open" aria-hidden="true">
-      <span className="painted flat">Yours?</span>
-    </div>
-    <div>
-      <h3>This spot is open</h3>
-      <p className="mt-3">{text}</p>
-      <p className="mt-4">
-        <TextLink link={link} to={TAB_ROUTES.contact.path}>Ask for your poster</TextLink>
-      </p>
-    </div>
-  </article>
+// The three website packages in full. Prices and items come from `packages` in data.ts.
+const Packages = ({ packages, quote, link }: { packages: Package[]; quote?: ReturnType<LinkTo>; link: LinkTo }) => (
+  <ul className="plans">
+    {packages.map(pk => (
+      <li key={pk.name}>
+        <h3>{pk.name}</h3>
+        <p className="plan-price">{usd(pk.price)}</p>
+        <p className="plan-tag">{pk.tag ?? '\u00a0'}</p>
+        <p className="plan-sum">{pk.summary}</p>
+        <ul>
+          {pk.items.map(item => <li key={item}>{item}</li>)}
+        </ul>
+        {pk.note && <p className="plan-note">{pk.note}</p>}
+        <a {...(quote ?? link(TAB_ROUTES.contact.path))} className={`gold-pill ${pk.tag ? 'is-gold' : ''}`}>Ask about {pk.name} <ArrowRight size={18} aria-hidden="true" /></a>
+      </li>
+    ))}
+  </ul>
 );
 
+// The open spot at the end of a row of clients.
+const OpenSpot = ({ text, link }: { text: string; link: LinkTo }) => (
+  <article className="card">
+    <a {...link(TAB_ROUTES.contact.path)} className="tile" tabIndex={-1} aria-hidden="true"><span className="tile-pic is-yours">Yours next.</span></a>
+    <h3>This spot is open</h3>
+    <p>{text}</p>
+    <p><TextLink link={link} to={TAB_ROUTES.contact.path}>Start a project</TextLink></p>
+  </article>
+);
 const siteSpot = (from: number) => `Websites start at ${usd(from)}, and you'll see the price in writing before anything gets built.`;
 
-// Films one by one, with what they are: a poster and a few lines each.
-function FilmPosters({ slugs, link, spot }: { slugs: string[]; link: LinkTo; spot: string }) {
-  return (
-    <div className="site-jobs">
-      {slugs.map(slug => {
-        const project = finishedProjects.find(p => p.slug === slug);
-        const poster = posterOf(slug);
-        if (!project || !poster) return null;
-        return (
-          <article key={slug} className="site-job">
-            <Poster poster={poster} link={link} sizes="(max-width: 760px) 44vw, 24vw" />
-            <div>
-              <h3>{project.title}</h3>
-              <p className="site-kind">{project.type}, {project.year}</p>
-              <p>{project.description}</p>
-              <p className="mt-4"><TextLink link={link} to={projectPath(project)}>Watch the film<span className="sr-only">: {project.title}</span></TextLink></p>
-            </div>
-          </article>
-        );
-      })}
-      <OpenSpot text={spot} link={link} />
-    </div>
-  );
-}
-
-// Client websites: a poster each, with the real homepage underneath.
-function SitePosters({ sites, link, from }: { sites: NonNullable<Service['sites']>; link: LinkTo; from?: number }) {
-  return (
-    <div className="site-jobs">
-      {sites.map(site => {
-        const poster = posterOfSite(site.url);
-        const domain = site.url.replace(/^https?:\/\/(www\.)?/, '');
-        return (
-          <article key={site.url} className="site-job">
-            {poster && <Poster poster={poster} link={link} sizes="(max-width: 760px) 44vw, 24vw" />}
-            <div>
-              <h3>{site.name}</h3>
-              <p className="site-kind">{site.type}, {site.location}</p>
-              <p>{site.desc}</p>
-              {site.result && <p className="mt-3">{site.result}</p>}
-              <p className="mt-4">
-                <a href={site.url} target="_blank" rel="noopener" className="wall-link">Visit {domain}</a>
-              </p>
-            </div>
-          </article>
-        );
-      })}
-      {from && <OpenSpot text={siteSpot(from)} link={link} />}
-    </div>
-  );
-}
-
-// Media consulting: the offerings as a page of a script that someone has marked up.
-function ScriptPage({ items }: { items: Service['offerings'] }) {
-  return (
-    <div className="paper script">
-      <ol>
-        {items.map((o, i) => (
-          <li key={o.title}>
-            <h3>
-              {o.title}
-              {/* pencil: a ring, an underline, a double underline, a tick */}
-              <svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true" className={`pencil pencil-${i % 4}`}>
-                <path
-                  d={[
-                    'M34 60C-18 42 8 10 120 7S392 4 396 38 250 78 130 74 14 62 22 36',
-                    'M4 66C90 58 250 72 396 60',
-                    'M4 60C120 70 280 52 396 62M18 74C130 80 250 66 372 74',
-                    'M30 62C2 40 40 8 190 6S398 18 394 44 210 80 80 70',
-                  ][i % 4]}
-                />
-              </svg>
-            </h3>
-            <p>{o.desc}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
+const Card = ({ job, link, name, kind, desc, result, to, label }: { job?: JobPoster; link: LinkTo; name: string; kind: string; desc: string; result?: string; to?: string; label?: React.ReactNode; key?: React.Key }) => (
+  <article className="card">
+    {job && <Tile job={job} link={link} bare />}
+    <h3>{name}</h3>
+    <p className="card-kind">{kind}</p>
+    <p>{desc}</p>
+    {result && <p>{result}</p>}
+    {to && <p><TextLink link={link} to={to}>{label}</TextLink></p>}
+  </article>
+);
 
 // `quote` opens the contact form with this service already picked.
 export function ServicePage({ service, link, quote }: { service: Service; link: LinkTo; quote?: ReturnType<LinkTo> }) {
   const work = service.projectSlugs.map(posterOf).filter(isPosted);
   const others = services.filter(s => s.slug !== service.slug);
   const consulting = service.slug === 'media-consulting';
-  const hero: WallPoster[] = consulting
-    ? []
-    : service.films
-      ? [wallCause]
-      : (service.sites ? ['paw', 'towguys'] : ['hayes', 'dis']).map(art => wallWork.find(p => p.art === art)).filter(isPosted);
   const nonprofit = services.find(s => s.films);
+  const [lede, ...rest] = service.intro;
+  const seen = work.length > 0 || service.sites || service.films;
 
   return (
-    <article className="wall">
-      <header className={`wall-sec wall-top service-head ${hero.length ? '' : 'is-plain'}`}>
-        <div>
-          <h1 className="painted flat">{service.heading}</h1>
-          <div className="service-intro">
-            {service.intro.map(p => <p key={p}>{p}</p>)}
-            <p className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-2">
-              <a {...(quote ?? link(TAB_ROUTES.contact.path))} className="wall-btn">Get a quote</a>
-              {service.packages && <a href="#packages" className="wall-link">Prices</a>}
-              {(work.length > 0 || service.sites || service.films) && <a href="#results" className="wall-link">{service.sites ? 'Client websites' : service.films ? 'See the films' : 'See the work'}</a>}
-            </p>
-          </div>
-        </div>
-        {hero.length > 0 && (
-          <div className={`service-posters ${hero.length === 1 ? 'is-one' : ''}`}>
-            {hero.map(p => (
-              <React.Fragment key={p.art}>
-                <Poster poster={p} link={link} sizes={hero.length === 1 ? '(max-width: 760px) 86vw, 38vw' : '(max-width: 760px) 48vw, 28vw'} eager first={hero.length === 1} />
-              </React.Fragment>
-            ))}
-          </div>
+    <article className="gold page">
+      <Opening shot={shots[service.slug]} className="service-open">
+        <h1>{service.heading}</h1>
+        <p className="open-lede">{lede}</p>
+        <p className="open-row">
+          <a {...(quote ?? link(TAB_ROUTES.contact.path))} className="gold-pill is-gold">Get a quote <ArrowRight size={20} aria-hidden="true" /></a>
+          {service.packages && <a href="#packages" className="gold-pill">Prices</a>}
+          {seen && <a href="#results" className="gold-pill">{service.sites ? 'Client websites' : service.films ? 'See the films' : 'See the work'}</a>}
+        </p>
+      </Opening>
+
+      <div className="gold-sheet">
+        <section className="gold-sec page-first" aria-label="About this service">
+          {rest.map(p => <p key={p} className="statement">{p}</p>)}
+        </section>
+
+        {service.films && (
+          <Sec id="films-h" title="Films about people doing good work" className="scroll-mt" >
+            <div className="cards" id="results">
+              {service.films.map(slug => {
+                const project = finishedProjects.find(p => p.slug === slug);
+                return project && <Card key={slug} job={posterOf(slug)} link={link} name={project.title} kind={`${project.type}, ${project.year}`} desc={project.description} to={projectPath(project)} label={<>Watch the film<span className="sr-only">: {project.title}</span></>} />;
+              })}
+            </div>
+            <p className="page-intro">Tell Robert who you serve and what the film has to do. You'll have a written plan and price before anyone films. <TextLink link={link} to={TAB_ROUTES.contact.path}>Start a project</TextLink></p>
+          </Sec>
         )}
-      </header>
 
-      {service.films && (
-        <section className="wall-sec wall-gap" id="results" aria-labelledby="films-h">
-          <h2 id="films-h" className="painted flat">Films about people doing good work</h2>
-          <FilmPosters slugs={service.films} link={link} spot="Tell Robert who you serve and what the film has to do. You'll have a written plan and price before anyone films." />
-        </section>
-      )}
+        {service.sites && service.sites.length > 0 && (
+          <Sec id="sites-h" title="Websites Robert builds and looks after" intro="Live sites for real local businesses, designed for the phone first and built to be found on Google.">
+            <div className="cards" id="results">
+              {service.sites.map(site => (
+                <Card key={site.url} job={posterOfSite(site.url)} link={link} name={site.name} kind={`${site.type}, ${site.location}`} desc={site.desc} result={site.result} to={site.url} label={`Visit ${site.url.replace(/^https?:\/\/(www\.)?/, '')}`} />
+              ))}
+              {service.packages && <OpenSpot text={siteSpot(service.packages[0].price)} link={link} />}
+            </div>
+          </Sec>
+        )}
 
-      {service.sites && service.sites.length > 0 && (
-        <section className="wall-sec wall-gap" id="results" aria-labelledby="sites-h">
-          <h2 id="sites-h" className="painted flat">Websites Robert builds and looks after</h2>
-          <p className="wall-intro">Live sites for real local businesses, designed for the phone first and built to be found on Google. Lift a poster to see the real homepage.</p>
-          <SitePosters sites={service.sites} link={link} from={service.packages?.[0].price} />
-        </section>
-      )}
+        {service.packages && (
+          <section className="gold-sec page-sec" id="packages" aria-labelledby="packages-h">
+            <h2 id="packages-h">What a small business website costs</h2>
+            <p className="page-intro">Clear prices for the build. Every package starts the same way: a 15-minute call, then a written plan and price.</p>
+            <Packages packages={service.packages} quote={quote} link={link} />
+            <p className="page-intro">Run a trucking, towing or trade business? <TextLink link={link} to={TRADES_PATH}>See the work for businesses like yours</TextLink>.</p>
+          </section>
+        )}
 
-      {service.packages && (
-        <section className="wall-sec wall-gap scroll-mt-8" id="packages" aria-labelledby="packages-h">
-          <h2 id="packages-h" className="painted flat">What a small business website costs</h2>
-          <p className="wall-intro">Clear prices for the build. Every package starts the same way: a 15-minute call, then a written plan and price.</p>
-          <PackageFlyers packages={service.packages} quote={quote} link={link} />
-          <p className="wall-intro mt-10">
-            Run a trucking, towing or trade business? <TextLink link={link} to={TRADES_PATH}>See the work for businesses like yours</TextLink>.
-          </p>
-        </section>
-      )}
+        {service.hub && (
+          <section className="gold-sec page-sec" aria-labelledby="hub-h">
+            <div className="hub">
+              <div>
+                <h2 id="hub-h">{service.hub.heading}</h2>
+                {service.hub.text.map(t => <p key={t}>{t}</p>)}
+                <a href={service.hub.url} target="_blank" rel="noopener" className="gold-pill">{service.hub.label} <ArrowUpRight size={20} aria-hidden="true" /></a>
+              </div>
+              <img src={service.hub.image} alt={service.hub.alt} loading="lazy" decoding="async" width={540} height={1169} />
+            </div>
+          </section>
+        )}
 
-      {service.hub && (
-        <section className="wall-sec wall-gap hub" aria-labelledby="hub-h">
-          <div>
-            <h2 id="hub-h" className="painted flat">{service.hub.heading}</h2>
-            {service.hub.text.map(t => <p key={t} className="mt-5">{t}</p>)}
-            <p className="mt-7">
-              <a href={service.hub.url} target="_blank" rel="noopener" className="wall-btn">{service.hub.label}</a>
-            </p>
-          </div>
-          <div className="hub-phone">
-            <img src={service.hub.image} alt={service.hub.alt} loading="lazy" decoding="async" width={540} height={1169} />
-          </div>
-        </section>
-      )}
+        {consulting ? (
+          <section className="gold-sec page-sec" aria-labelledby="included-h">
+            <h2 id="included-h" className="sr-only">What Robert can help with</h2>
+            <ol className="script">
+              {service.offerings.map(o => (
+                <li key={o.title}>
+                  <h3><span>{o.title}</span></h3>
+                  <p>{o.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : (
+          <Sec id="included-h" title={service.offeringsHeading ?? (service.sites ? "What's included" : 'What Robert makes')}>
+            <Rows items={service.offerings} />
+            {work.length > 0 && nonprofit && (
+              <p className="page-intro">Run a nonprofit? <TextLink link={link} to={servicePath(nonprofit)}>See nonprofit video production</TextLink>.</p>
+            )}
+          </Sec>
+        )}
 
-      {consulting ? (
-        <section className="wall-sec script-sec" aria-labelledby="included-h">
-          <h2 id="included-h" className="sr-only">What Robert can help with</h2>
-          <ScriptPage items={service.offerings} />
-        </section>
-      ) : (
-        <section className="wall-sec wall-gap" aria-labelledby="included-h">
-          <h2 id="included-h" className="painted flat">{service.offeringsHeading ?? (service.sites ? "What's included" : 'What Robert makes')}</h2>
-          <Slips items={service.offerings} />
-          {work.length > 0 && nonprofit && (
-            <p className="wall-intro mt-10">
-              Run a nonprofit? <TextLink link={link} to={servicePath(nonprofit)}>See nonprofit video production</TextLink>.
-            </p>
-          )}
-        </section>
-      )}
+        {work.length > 0 && (
+          <Sec id="work-h" title="Watch the films">
+            <div className="tiles is-row is-six" id="results">{work.map(p => <Tile key={p.art} job={p} link={link} />)}</div>
+            <TextLink link={link} to={WORK_PATH}>See all the work</TextLink>
+          </Sec>
+        )}
 
-      {work.length > 0 && (
-        <section id="results" className="wall-sec wall-gap" aria-labelledby="work-h">
-          <h2 id="work-h" className="painted flat">Lift a poster, watch the film</h2>
-          <PosterRow posters={work} link={link} className="is-six" />
-          <p className="mt-9"><TextLink link={link} to={WORK_PATH}>See all the work</TextLink></p>
-        </section>
-      )}
+        <Sec id="how-h" title="How it works"><Steps items={service.steps ?? clientApproach.points} /></Sec>
 
-      <section className="wall-sec wall-gap" aria-labelledby="how-h">
-        <h2 id="how-h" className="painted flat">How it works</h2>
-        <Steps items={service.steps ?? clientApproach.points} />
-      </section>
+        {service.faqs && (
+          <Sec id="faq-h" title="Questions nonprofits ask">
+            <Rows items={service.faqs.map(f => ({ title: f.question, desc: f.answer }))} />
+          </Sec>
+        )}
 
-      {service.faqs && (
-        <section className="wall-sec wall-gap" aria-labelledby="faq-h">
-          <div className="paper sheet">
-            <h2 id="faq-h" className="sheet-title">Questions nonprofits ask</h2>
-            {service.faqs.map(f => (
-              <section key={f.question}>
-                <h3>{f.question}</h3>
-                <div><p>{f.answer}</p></div>
-              </section>
-            ))}
-          </div>
-        </section>
-      )}
+        <MoreLinks label="Other services">
+          {others.map(s => <TextLink key={s.slug} link={link} to={servicePath(s)}>{s.name}</TextLink>)}
+          <TextLink link={link} to={TRADES_PATH}>Trucking, towing &amp; trades</TextLink>
+          <TextLink link={link} to={ABOUT_PATH}>About Robert</TextLink>
+        </MoreLinks>
+      </div>
 
-      <nav className="wall-sec more-links" aria-label="Other services">
-        {others.map(s => <TextLink key={s.slug} link={link} to={servicePath(s)}>{s.name}</TextLink>)}
-        <TextLink link={link} to={TRADES_PATH}>Trucking, towing &amp; trades</TextLink>
-        <TextLink link={link} to={ABOUT_PATH}>About Robert</TextLink>
-      </nav>
-
-      <Close link={link} heading={service.films ? 'Get your people up there' : 'Get your name up there'} cta={quote && { ...quote, label: 'Get a quote' }} />
+      <LastScene link={link} heading={service.films ? 'Get your people on screen.' : 'Your turn.'} cta={quote && { ...quote, label: 'Get a quote' }} />
     </article>
   );
 }
@@ -485,155 +396,163 @@ export function TradesPage({ link }: { link: LinkTo }) {
   const standard = pk.find(p => p.tag);
   const starter = pk[0];
   const signature = pk[pk.length - 1];
+  // The first sentence opens the page; the rest starts the light one.
+  const [first, ...others] = trades.intro;
+  const stop = first.indexOf('. ') + 1;
+  const lede = first.slice(0, stop), rest = [first.slice(stop + 1), ...others];
 
   return (
-    <article className="wall">
-      <header className="wall-sec wall-top trades-head">
-        <p className="snipe snipe-line">{trades.kicker}</p>
-        <h1 className="painted flat">{trades.heading}</h1>
-        <div className="service-intro">
-          {trades.intro.map(p => <p key={p}>{p}</p>)}
-          <p className="flex flex-wrap items-center gap-x-7 gap-y-4 pt-2">
-            <a {...link(TAB_ROUTES.contact.path)} className="wall-btn">Start a project</a>
-            <a href="#stories" className="wall-link">Behind the scenes</a>
-          </p>
-        </div>
-      </header>
+    <article className="gold page">
+      <Opening shot={shots.trades} className="service-open">
+        <p className="open-kicker">{trades.kicker}</p>
+        <h1>{trades.heading}</h1>
+        <p className="open-lede">{lede}</p>
+        <p className="open-row">
+          <a {...link(TAB_ROUTES.contact.path)} className="gold-pill is-gold">Start a project <ArrowRight size={20} aria-hidden="true" /></a>
+          <a href="#stories" className="gold-pill">Behind the scenes</a>
+        </p>
+      </Opening>
 
-      <section className="wall-sec wall-gap" aria-labelledby="work-h">
-        <h2 id="work-h" className="painted flat">Clients who haul, tow and build</h2>
-        <div className="site-jobs">
-          {trades.work.map(w => {
-            const poster = wallWork.find(p => p.art === TRADE_ART[w.name]);
-            return (
-              <article key={w.name} className="site-job">
-                {poster && <Poster poster={posterOfSite(poster.to) ?? poster} link={link} sizes="(max-width: 760px) 44vw, 24vw" />}
-                <div>
-                  <h3>{w.name}</h3>
-                  <p className="site-kind">{w.what}{w.where ? `, ${w.where}` : ''}</p>
-                  <p>{w.desc}</p>
-                  {w.to && <p className="mt-4"><AnyLink link={link} to={w.to}>{w.label}</AnyLink></p>}
-                </div>
-              </article>
-            );
-          })}
-          {starter && <OpenSpot text={siteSpot(starter.price)} link={link} />}
-        </div>
-      </section>
-
-      <section className="wall-sec wall-gap" aria-labelledby="needs-h">
-        <h2 id="needs-h" className="painted flat">Built for the way your customers find you</h2>
-        <Slips items={trades.needs} className="is-four" />
-      </section>
-
-      <section id="stories" className="wall-sec wall-gap scroll-mt-8" aria-labelledby="stories-h">
-        <h2 id="stories-h" className="painted flat">Two jobs, start to finish</h2>
-        {trades.stories.map(st => (
-          <article key={st.slug} className="story" aria-labelledby={`story-${st.slug}`}>
-            <div>
-              <span className="slug">{st.slugline}</span>
-              <h3 id={`story-${st.slug}`}>{st.heading}</h3>
-              {st.text.map(t => <p key={t} className="mt-4">{t}</p>)}
-              <p className="mt-6"><AnyLink link={link} to={st.link.to}>{st.link.label}</AnyLink></p>
-            </div>
-            <Prints photos={st.photos} credit={st.credit} />
-          </article>
-        ))}
-      </section>
-
-      {web && starter && standard && signature && (
-        <section className="wall-sec wall-gap" aria-labelledby="price-h">
-          <h2 id="price-h" className="painted flat">What a site costs</h2>
-          <p className="wall-intro">
-            Websites start at {usd(starter.price)}. Most clients start with {standard.name} at {usd(standard.price)}: a page for every service, a quote form and full local SEO. {signature.name}, at {usd(signature.price)}, adds a half-day Golden Boy shoot of your crew and equipment.
-          </p>
-          <p className="mt-6"><TextLink link={link} to={`${servicePath(web)}#packages`}>See all three packages</TextLink></p>
+      <div className="gold-sheet">
+        <section className="gold-sec page-first" aria-label="How it works">
+          {rest.map(p => <p key={p} className="statement">{p}</p>)}
         </section>
-      )}
 
-      <Close link={link} heading="Tell Robert what you haul, fix or build" steps />
+        <Sec id="work-h" title="Clients who haul, tow and build">
+          <div className="cards">
+            {trades.work.map(w => {
+              const poster = wallWork.find(p => p.art === TRADE_ART[w.name]);
+              return <Card key={w.name} job={poster && (posterOfSite(poster.to) ?? poster)} link={link} name={w.name} kind={`${w.what}${w.where ? `, ${w.where}` : ''}`} desc={w.desc} to={w.to || undefined} label={w.label} />;
+            })}
+            {starter && <OpenSpot text={siteSpot(starter.price)} link={link} />}
+          </div>
+        </Sec>
+
+        <Sec id="needs-h" title="Built for the way your customers find you"><Rows items={trades.needs} /></Sec>
+
+        <section id="stories" className="gold-sec page-sec" aria-labelledby="stories-h">
+          <h2 id="stories-h">Two jobs, start to finish</h2>
+          {trades.stories.map(st => (
+            <article key={st.slug} className="story" aria-labelledby={`story-${st.slug}`}>
+              <div>
+                <p className="gold-slug">{st.slugline}</p>
+                <h3 id={`story-${st.slug}`}>{st.heading}</h3>
+                {st.text.map(t => <p key={t}>{t}</p>)}
+                <TextLink link={link} to={st.link.to}>{st.link.label}</TextLink>
+              </div>
+              <Photos photos={st.photos} credit={st.credit} />
+            </article>
+          ))}
+        </section>
+
+        {web && starter && standard && signature && (
+          <Sec id="price-h" title="What a site costs" intro={<>
+            Websites start at {usd(starter.price)}. Most clients start with {standard.name} at {usd(standard.price)}: a page for every service, a quote form and full local SEO. {signature.name}, at {usd(signature.price)}, adds a half-day Golden Boy shoot of your crew and equipment.
+          </>}>
+            <TextLink link={link} to={`${servicePath(web)}#packages`}>See all three packages</TextLink>
+          </Sec>
+        )}
+
+        <Sec id="next-h" title="What happens next"><NextSteps /></Sec>
+      </div>
+
+      <LastScene link={link} heading="Tell Robert what you haul, fix or build." />
     </article>
   );
 }
 
 // ── About ──────────────────────────────────────────────────────────────────
 
+// The sun star turns as you scroll past it.
+function BigSun() {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+    let frame = 0;
+    const turn = () => {
+      frame = 0;
+      const r = el.parentElement!.getBoundingClientRect();
+      if (r.bottom > -200 && r.top < innerHeight + 200) el.style.transform = `rotate(${((r.top / innerHeight) * -60).toFixed(2)}deg)`;
+    };
+    const ask = () => { if (!frame) frame = requestAnimationFrame(turn); };
+    turn();
+    window.addEventListener('scroll', ask, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', ask);
+    };
+  }, []);
+  return <span ref={ref} role="img" aria-label="Golden Boy Productions sun star logo"><SunMark solid /></span>;
+}
+
 export function AboutPage({ link }: { link: LinkTo }) {
+  const [lede, ...rest] = biography.text.split('\n\n');
   return (
-    <article className="wall">
-      <header className="wall-sec wall-top about-head">
-        <img
-          src="/home/wall/print-robert-912.webp"
-          srcSet="/home/wall/print-robert-480.webp 480w, /home/wall/print-robert-912.webp 912w"
-          sizes="(max-width: 760px) 80vw, 38vw"
-          width={912}
-          height={1322}
-          alt="Robert Lazau, director and producer in Portland, Oregon"
-          fetchPriority="high"
-        />
-        <div>
-          <h1 className="painted flat">About Robert Lazau</h1>
-          <div className="service-intro">
-            {biography.text.split('\n\n').map(p => <p key={p}>{p}</p>)}
+    <article className="gold page">
+      <Opening shot={shots.about} className="service-open about-open">
+        <h1>About Robert Lazau</h1>
+        <p className="open-lede">{lede}</p>
+      </Opening>
+
+      <div className="gold-sheet">
+        <section className="gold-sec page-first" aria-label="Robert">
+          {rest.map(p => <p key={p} className="statement">{p}</p>)}
+        </section>
+
+        <figure className="gold-sec page-sec about-quote">
+          <blockquote>{biography.quote}</blockquote>
+          <figcaption>Robert Lazau</figcaption>
+        </figure>
+
+        <Sec id="how-h" title={clientApproach.title} intro={clientApproach.text}><Steps items={clientApproach.points} /></Sec>
+
+        <section className="gold-sec page-sec" aria-labelledby="sun-h">
+          <div className="sun-card">
+            <BigSun />
+            <div>
+              <h2 id="sun-h">{sunStar.title}</h2>
+              {sunStar.text.map(p => <p key={p}>{p}</p>)}
+            </div>
           </div>
-        </div>
-      </header>
+        </section>
 
-      <figure className="wall-sec wall-gap about-quote">
-        <blockquote className="painted flat">{biography.quote}</blockquote>
-        <figcaption>Robert Lazau</figcaption>
-      </figure>
+        <MoreLinks label="Services">
+          {services.map(s => <TextLink key={s.slug} link={link} to={servicePath(s)}>{s.name}</TextLink>)}
+          <TextLink link={link} to={WORK_PATH}>See the work</TextLink>
+        </MoreLinks>
+      </div>
 
-      <section className="wall-sec wall-gap" aria-labelledby="how-h">
-        <h2 id="how-h" className="painted flat">{clientApproach.title}</h2>
-        <p className="wall-intro">{clientApproach.text}</p>
-        <Steps items={clientApproach.points} />
-      </section>
-
-      <section className="wall-sec wall-gap about-sun" aria-labelledby="sun-h">
-        <span role="img" aria-label="Golden Boy Productions sun star logo" className="painted-sun" />
-        <div>
-          <h2 id="sun-h" className="painted flat">{sunStar.title}</h2>
-          {sunStar.text.map(p => <p key={p} className="mt-5">{p}</p>)}
-        </div>
-      </section>
-
-      <nav className="wall-sec more-links" aria-label="Services">
-        {services.map(s => <TextLink key={s.slug} link={link} to={servicePath(s)}>{s.name}</TextLink>)}
-        <TextLink link={link} to={WORK_PATH}>See the work</TextLink>
-      </nav>
-
-      <Close link={link} heading="Work with Robert" />
+      <LastScene link={link} heading="Work with Robert." />
     </article>
   );
 }
 
 // What the site collects and who sees it (privacy in data.ts). Keep it true to the code.
 export function PrivacyPage() {
-  const linkClass = 'underline underline-offset-4 decoration-2 hover:text-accent transition-colors';
   return (
-    <article className="wall">
-      <div className="wall-sec wall-top wall-end">
-        <div className="paper sheet">
-          <h1>Privacy</h1>
-          <p>Updated {privacy.updated}</p>
-          <p className="sheet-lead">{privacy.intro}</p>
+    <article className="gold page">
+      <Opening className="text-open">
+        <h1>Privacy</h1>
+        <p className="open-lede">{privacy.intro}</p>
+        <p>Updated {privacy.updated}</p>
+      </Opening>
+      <div className="gold-sheet">
+        <div className="gold-sec page-first text-rows">
           {privacy.sections.map(s => (
             <section key={s.title}>
               <h2>{s.title}</h2>
               <div>
                 {s.text.map(p => <p key={p}>{p}</p>)}
                 {s.contact && (
-                  <p className="flex flex-wrap gap-x-8 gap-y-3">
-                    <a href="mailto:robertlazau@gmail.com" className={linkClass}>robertlazau@gmail.com</a>
-                    <a href={business.phoneHref} className={linkClass}><span className="sr-only">Call </span>{business.phone}</a>
+                  <p className="text-links">
+                    <a href="mailto:robertlazau@gmail.com" className="gold-link">robertlazau@gmail.com</a>
+                    <a href={business.phoneHref} className="gold-link"><span className="sr-only">Call </span>{business.phone}</a>
                   </p>
                 )}
                 {s.links && (
-                  <p className="flex flex-wrap gap-x-8 gap-y-3">
-                    {s.links.map(l => (
-                      <a key={l.href} href={l.href} target="_blank" rel="noopener" className={linkClass}>{l.label}</a>
-                    ))}
+                  <p className="text-links">
+                    {s.links.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener" className="gold-link">{l.label}</a>)}
                   </p>
                 )}
               </div>
@@ -668,53 +587,43 @@ const ENTRIES: Entry[] = [
   ...(armadas ? [{ title: armadas.name, kinds: ['film'] as WorkKind[], what: armadas.what, date: '', desc: armadas.desc, to: TAB_ROUTES.contact.path, label: 'Get a commercial' }] : []),
 ];
 
-// Which sheets are printed twice the size, for each filter, so the wall comes out
-// as a full rectangle, four sheets wide. Check these after adding a poster.
-const BIG: Record<WorkFilter, number[]> = { all: [0, 5, 10], film: [0], photo: [0, 1], website: [0, 3] };
-
 export function WorkPage({ link }: { link: LinkTo }) {
   const [filter, setFilter] = React.useState<WorkFilter>('all');
   const shows = (kinds: WorkKind[]) => filter === 'all' || kinds.includes(filter);
   const filters: Array<[WorkFilter, string]> = [['all', 'Everything'], ['film', 'Films'], ['photo', 'Photos'], ['website', 'Websites']];
   const count = (k: WorkFilter) => wallWork.filter(p => k === 'all' || p.kinds.includes(k)).length;
-  const posters = wallWork.filter(p => shows(p.kinds));
   const videoService = services.find(s => s.slug === 'video-production');
   const webService = services.find(s => s.slug === 'web-design');
 
   return (
-    <article className="wall">
-      <header className="wall-sec wall-top work-head">
-        <h1 className="painted flat">Films, photos and websites made around Portland</h1>
-        <div>
-          <p>Every job gets a poster. Lift one to see what's under it. The work is for businesses, nonprofits and cities around Portland and Gresham.</p>
-          <div role="group" aria-label="Filter the work" className="tabs">
-            {filters.map(([k, name]) => (
-              <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
-                {name} <span>{count(k)}</span>
-              </button>
-            ))}
-          </div>
+    <article className="gold page">
+      <Opening className="work-open">
+        <h1>Films, photos and websites made around Portland</h1>
+        <p className="open-lede">The work is for businesses, nonprofits and cities around Portland and Gresham.</p>
+        {/* the filter is the headline */}
+        <div role="group" aria-label="Filter the work" className="big-tabs">
+          {filters.map(([k, name]) => (
+            <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+              {name} <span>{count(k)}</span>
+            </button>
+          ))}
         </div>
-      </header>
+      </Opening>
 
-      <section className="wall-sec hoarding" aria-label="Posters">
-        {posters.map((p, i) => (
-          <React.Fragment key={p.art}>
-            <Poster
-              poster={p}
-              link={link}
-              className={BIG[filter].includes(i) ? 'is-big' : ''}
-              sizes={BIG[filter].includes(i) ? '(max-width: 760px) 98vw, 48vw' : '(max-width: 760px) 49vw, 25vw'}
-              eager={i < 3}
-            />
-          </React.Fragment>
-        ))}
+      <section className="page-dark is-flat" aria-label="The work">
+        <div className="gold-sec tiles is-wall" key={filter}>
+          {wallWork.filter(p => shows(p.kinds)).map((p, i) => <Tile key={p.art} job={p} link={link} eager={i < 4} />)}
+          <a {...link(TAB_ROUTES.contact.path)} className="tile">
+            <span className="tile-pic is-yours" aria-hidden="true">Yours next.</span>
+            <span className="tile-words"><span className="tile-name">Start a project</span><span className="tile-meta">A film, photos or a website</span></span>
+          </a>
+        </div>
       </section>
 
-      <section id="films" className="wall-sec wall-gap scroll-mt-8" aria-labelledby="list-h">
-        <div className="paper programme">
+      <div className="gold-sheet">
+        <section id="films" className="gold-sec page-first" aria-labelledby="list-h">
           <h2 id="list-h">The full list</h2>
-          <ul>
+          <ul className="programme">
             {ENTRIES.filter(e => shows(e.kinds)).map(e => (
               <li key={e.title}>
                 <h3>{e.title}</h3>
@@ -723,26 +632,25 @@ export function WorkPage({ link }: { link: LinkTo }) {
                   <p>{e.desc}</p>
                   {e.role && <p>Role: {e.role}</p>}
                 </div>
-                <AnyLink link={link} to={e.to}>{e.label}<span className="sr-only">: {e.title}</span></AnyLink>
+                <TextLink link={link} to={e.to}>{e.label}<span className="sr-only">: {e.title}</span></TextLink>
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      {currentProjects.length > 0 && filter === 'all' && (
-        <section className="wall-sec wall-gap" aria-labelledby="in-production">
-          <h2 id="in-production" className="painted flat">In production</h2>
-          <Slips items={currentProjects.map(p => ({ title: p.title, desc: `${p.type}. ${p.description} ${p.status}` }))} />
         </section>
-      )}
 
-      <nav className="wall-sec more-links" aria-label="Services">
-        {videoService && <TextLink link={link} to={servicePath(videoService)}>Video production in Portland</TextLink>}
-        {webService && <TextLink link={link} to={servicePath(webService)}>Web design in Portland and Gresham</TextLink>}
-      </nav>
+        {currentProjects.length > 0 && filter === 'all' && (
+          <Sec id="in-production" title="In production">
+            <Rows items={currentProjects.map(p => ({ title: p.title, desc: `${p.type}. ${p.description} ${p.status}` }))} />
+          </Sec>
+        )}
 
-      <Close link={link} heading="Have a project in mind?" />
+        <MoreLinks label="Services">
+          {videoService && <TextLink link={link} to={servicePath(videoService)}>Video production in Portland</TextLink>}
+          {webService && <TextLink link={link} to={servicePath(webService)}>Web design in Portland and Gresham</TextLink>}
+        </MoreLinks>
+      </div>
+
+      <LastScene link={link} heading="Have a project in mind?" />
     </article>
   );
 }
@@ -752,43 +660,44 @@ export function WorkPage({ link }: { link: LinkTo }) {
 // /recaps: every project recap, newest first.
 export function RecapsPage({ link }: { link: LinkTo }) {
   return (
-    <article className="wall">
-      <header className="wall-sec wall-top">
-        <h1 className="painted flat">Behind the work</h1>
-        <p className="wall-intro">
+    <article className="gold page">
+      <Opening className="text-open">
+        <h1>Behind the work</h1>
+        <p className="open-lede">
           After every project, Robert sits down to talk it through: what went right, what surprised him and what caught him off guard. Each recap has the
           interview, behind-the-scenes photos and video from the set, and a link to the finished work.
         </p>
-      </header>
+      </Opening>
 
-      {recaps.length > 0 ? (
-        <section className="wall-sec recaps" aria-label="All recaps">
-          {recaps.map(r => (
-            <a key={r.slug} {...link(recapPath(r))} className="paper recap-card">
-              {r.cover && <img src={r.cover} alt={`Behind the scenes of ${r.title}`} loading="lazy" />}
-              <h2>{r.title}</h2>
-              <p>{[r.client, formatRecapDate(r.date)].filter(Boolean).join(', ')}</p>
-              {r.summary && <p className="mt-3">{r.summary}</p>}
-            </a>
-          ))}
-        </section>
-      ) : (
-        <section className="wall-sec wall-gap" aria-labelledby="covers-h">
-          <h2 id="covers-h" className="painted flat">What every recap covers</h2>
-          <Slips
-            className="is-four"
-            items={[
-              { title: 'The interview', desc: 'Robert on camera, talking through the project start to finish.' },
-              { title: 'Wins', desc: 'What worked, and what the client got out of it.' },
-              { title: 'Surprises', desc: "What he didn't see coming, and how the team handled it." },
-              { title: 'From the set', desc: 'Behind-the-scenes photos and video from every shoot.' },
-            ]}
-          />
-          <p className="mt-10">First recaps in January 2027. <TextLink link={link} to={WORK_PATH}>See the finished work</TextLink></p>
-        </section>
-      )}
+      <div className="gold-sheet">
+        {recaps.length > 0 ? (
+          <section className="gold-sec page-first cards" aria-label="All recaps">
+            {recaps.map(r => (
+              <a key={r.slug} {...link(recapPath(r))} className="card recap-card">
+                {r.cover && <img src={r.cover} alt={`Behind the scenes of ${r.title}`} loading="lazy" />}
+                <h2>{r.title}</h2>
+                <p>{[r.client, formatRecapDate(r.date)].filter(Boolean).join(', ')}</p>
+                {r.summary && <p>{r.summary}</p>}
+              </a>
+            ))}
+          </section>
+        ) : (
+          <section className="gold-sec page-first" aria-labelledby="covers-h">
+            <h2 id="covers-h">What every recap covers</h2>
+            <Rows
+              items={[
+                { title: 'The interview', desc: 'Robert on camera, talking through the project start to finish.' },
+                { title: 'Wins', desc: 'What worked, and what the client got out of it.' },
+                { title: 'Surprises', desc: "What he didn't see coming, and how the team handled it." },
+                { title: 'From the set', desc: 'Behind-the-scenes photos and video from every shoot.' },
+              ]}
+            />
+            <p className="page-intro">First recaps in January 2027. <TextLink link={link} to={WORK_PATH}>See the finished work</TextLink></p>
+          </section>
+        )}
+      </div>
 
-      <Close link={link} heading="Your project could be next" />
+      <LastScene link={link} heading="Your project could be next." />
     </article>
   );
 }
@@ -814,60 +723,50 @@ export function RecapPage({ recap, link }: { recap: Recap; link: LinkTo }) {
   const project = finishedProjects.find(p => p.slug === recap.project);
   const others = recaps.filter(r => r.slug !== recap.slug).slice(0, 3);
   const meta = [recap.client, formatRecapDate(recap.date)].filter(Boolean).join(', ');
-
   const poster = project && posterOf(project.slug);
   return (
-    <article className="wall" data-paint={poster?.art}>
-      <header className="wall-sec wall-top">
+    <article className="gold page">
+      <Opening shot={project && shots[project.slug]} className={project ? 'service-open' : 'text-open'}>
         <TextLink link={link} to={TAB_ROUTES.recaps.path}>All recaps</TextLink>
-        <h1 className="painted flat mt-6">{recap.title}</h1>
-        {meta && <p className="mt-6">{meta}</p>}
-        {recap.summary && <p className="wall-intro">{recap.summary}</p>}
-      </header>
+        <h1>{recap.title}</h1>
+        {meta && <p>{meta}</p>}
+        {recap.summary && <p className="open-lede">{recap.summary}</p>}
+      </Opening>
 
       {recap.video && (
-        <section className="wall-sec" aria-label="Recap interview">
-          <div className="job-film"><RecapVideo recap={recap} /></div>
-        </section>
+        <div className="page-dark">
+          <section className="gold-sec film-player" aria-label="Recap interview"><div><RecapVideo recap={recap} /></div></section>
+        </div>
       )}
 
-      {recap.sections.length > 0 && (
-        <section className="wall-sec wall-gap" aria-label="The recap">
-          <div className="paper sheet">
+      <div className="gold-sheet">
+        {recap.sections.length > 0 && (
+          <section className="gold-sec page-first text-rows" aria-label="The recap">
             {recap.sections.map(sec => (
               <section key={sec.heading}>
                 <h2>{sec.heading}</h2>
                 <div>{sec.paragraphs.map(p => <p key={p}>{p}</p>)}</div>
               </section>
             ))}
-          </div>
-        </section>
-      )}
+          </section>
+        )}
+        {recap.photos.length > 0 && (
+          <Sec id="set-h" title="Behind the scenes">
+            <Photos
+              photos={recap.photos.map(ph => ({ src: ph.src, alt: ph.caption || `Behind the scenes of ${recap.title}` }))}
+              credit={recap.photographer ? `Photos by ${recap.photographer}` : undefined}
+            />
+          </Sec>
+        )}
+        {poster && <Sec id="done-h" title="The finished work"><div className="tiles is-row"><Tile job={poster} link={link} /></div></Sec>}
+        {others.length > 0 && (
+          <MoreLinks label="More recaps">
+            {others.map(r => <TextLink key={r.slug} link={link} to={recapPath(r)}>{r.title}</TextLink>)}
+          </MoreLinks>
+        )}
+      </div>
 
-      {recap.photos.length > 0 && (
-        <section className="wall-sec wall-gap" aria-labelledby="set-h">
-          <h2 id="set-h" className="painted flat">Behind the scenes</h2>
-          <Prints
-            photos={recap.photos.map(ph => ({ src: ph.src, alt: ph.caption || `Behind the scenes of ${recap.title}` }))}
-            credit={recap.photographer ? `Photos by ${recap.photographer}` : undefined}
-          />
-        </section>
-      )}
-
-      {poster && (
-        <section className="wall-sec wall-gap" aria-labelledby="done-h">
-          <h2 id="done-h" className="painted flat">The finished work</h2>
-          <PosterRow posters={[poster]} link={link} />
-        </section>
-      )}
-
-      {others.length > 0 && (
-        <nav className="wall-sec more-links" aria-label="More recaps">
-          {others.map(r => <TextLink key={r.slug} link={link} to={recapPath(r)}>{r.title}</TextLink>)}
-        </nav>
-      )}
-
-      <Close link={link} heading="Your project could be next" />
+      <LastScene link={link} heading="Your project could be next." />
     </article>
   );
 }
