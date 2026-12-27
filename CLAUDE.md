@@ -50,6 +50,7 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | --- | --- |
 | `src/App.tsx` | App shell, header, footer, routes, Contact page and custom cursor |
 | `src/gold.tsx` | The homepage |
+| `src/spool.tsx` | The film reel on the homepage ("The work") |
 | `src/cut.tsx` | The opening shot of every inner page, and the "next film" link |
 | `src/scene.tsx` | The last scene, at the bottom of every page but Contact and Privacy |
 | `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
@@ -110,10 +111,16 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 ### The homepage (`src/gold.tsx`)
 
 - **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
-- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand), Websites (four client sites on phones), then: about, the work as one big paragraph of names and pictures, Coming in 2027 (the gold block), website prices, the FAQ (kept for its structured data), Your turn, the last scene.
+- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand), Websites (four client sites on phones), then: about, the work on a film reel, Coming in 2027 (the gold block), website prices, the FAQ (kept for its structured data), Your turn, the last scene.
 - **Words** are `goldAbout` and `goldScenes` in `data.ts`. Prices come from `packages`, the list from `wallWork`.
 - **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens. If a screen can't keep up, `tune()` draws fewer pixels, and only switches in the middle of a cut.
 - **No jitter when a scene takes over** (Robert hit this Dec 27). Two rules: anything that moves with the scroll needs its own clock per scene (`push()`), because one shared clock restarts at the takeover and the picture snaps. And nothing big is copied to the graphics chip mid-scroll: pictures and words are made ahead (`whenStill`). To check, step the scroll evenly across each `START` and compare neighboring frames: the change should stay flat.
+- **The work is one reel of film** (`src/spool.tsx`, Dec 27). Robert found the list of names "a bit messy" and asked for Kyree's logo case, but as "a film reel where you can unspool the film for more of my work". One real object with every job on it, and a label for the one in the light.
+  - The reel is the sun star: its six petals are the spokes. It's drawn in a shader, so it turns under real light. The roll gets smaller as film comes off and is nearly bare at the end.
+  - Pull the film, swipe, scroll sideways, click the reel or the loop, use the arrows, or tab through the frames. The frame in the light opens its job; any other frame comes to the light first.
+  - It opens on a 3, 2, 1 leader, once, when it's on screen. The last frame is always "Yours next."
+  - The links are real HTML on top of the canvas, frame for frame. With reduce motion or no WebGL2 they're a strip that scrolls sideways, with the names under it.
+  - It only draws when something moves. While a clip plays, only that frame is redrawn.
 - **The lamp** on the wall behind Robert follows the mouse. Keep it low: it lifts the noise in the photo.
 - **Coming in 2027:** `wallSoon`. Only a project Robert says can be announced. The sweeper is drawn first, then his vest arrives in dots.
 - **Your turn:** the business name someone types stays in the field. Nothing sends or saves it, and the privacy page says so. Keep that true.
@@ -133,7 +140,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 1. **A film:** pick a clean shot with a clear shape in it (a person, a horse, an exit bar). Real footage only, no burned-in titles. Add it to `SHOTS` in `scripts/gold/cuts.py` and run `python3 scripts/gold/cuts.py <models folder> <slug>`. It writes the first frame, its cutout and the clip to `public/cuts/`. Check that the shot doesn't run into the next one, and look at the shape before using it.
 2. Add its line to `shots` in `data.ts` (word, where to look, alt text).
 3. For its tile: `film-<name>.mp4` and a first-frame `.webp` in `public/home/wall/` (2:3, no audio), or `under-<name>.webp` for a photo. Then a line in `wallWork`.
-4. Every job also needs its small picture: add it to `THUMBS` in `scripts/gold/cuts.py`, then `python3 scripts/gold/cuts.py <models folder> thumbs`.
+4. Every job also needs its small picture for the Work page (`thumbOf`) and its frame for the homepage reel (`frameOf`, 800 x 500): add it to `THUMBS` in `scripts/gold/cuts.py` (a website goes in `reel()` too, with a 1440 x 900 screenshot of its homepage), then `python3 scripts/gold/cuts.py <models folder> thumbs reel`.
 5. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (Royal Brand, Tow Guys, Kyree Films and Pasture & Paw are from Dec 26, 2026; FX4 and Maple from Dec 22). `phones.webp` and `web-design.webp` show four of them too.
 
 The clips are cut from the 720p to 900p files on the site; the camera originals would be sharper full screen.

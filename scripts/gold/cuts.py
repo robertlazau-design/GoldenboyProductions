@@ -118,6 +118,23 @@ def thumbs():
     put('jerry', cv2.imread(str(H / 'wall/film-jerry.webp')), y=.52); f = cv2.imread(str(H / 'gold/royal.webp')); put('door', f[:f.shape[0] // 2], .35)
     for n, y in dict(kyree=.13, paw=0, towguys=.42, maple=.12, fx4=0).items(): put(n, cv2.imread(str(OUT / f'site-{n}.webp')), y=y)
 
-EXTRA = {'hive-recovery': lambda: still('hive-recovery', 'public/projects/hive-recovery.webp'), 'refined-kollective': lambda: still('refined-kollective', 'public/projects/refined-kollective.webp', True), 'about': about, 'contact': contact, 'thumbs': thumbs, 'web-design': web}
+# The film on the homepage reel (src/spool.tsx): one 800 x 500 frame per job. Films come
+# from their opening shot, websites from a 1440 x 900 screenshot of the live homepage
+# (<models folder>/sites/wide-<name>). Then the one clip that isn't a page opening.
+def reel():
+    def put(n, f, box=None):
+        if box: x, y, w, h = box; f = f[y:y + h, x:x + w]
+        h, w = f.shape[:2]; cw, ch = (round(h * 1.6), h) if w / h > 1.6 else (w, round(w / 1.6)); x0, y0 = (w - cw) // 2, (h - ch) // 2
+        webp(f'r-{n}.webp', cv2.resize(f[y0:y0 + ch, x0:x0 + cw], (800, 500), interpolation=cv2.INTER_AREA if cw > 800 else cv2.INTER_CUBIC), 74)
+    for n in THUMBS: put(n, cv2.imread(str(OUT / f'{n}.webp')))
+    f = cv2.imread(str(H / 'gold/royal.webp')); put('door', f[:f.shape[0] // 2])
+    for n, box in {'kyree': (70, 80, 1310, 819), 'towguys': (0, 0, 1372, 857), 'paw': (0, 0, 1372, 857), 'fx4': (0, 0, 1372, 857), 'maple': (40, 20, 760, 475)}.items():
+        put(n, cv2.imread(str(next((MODELS / 'sites').glob(f'wide-{n}.*')))), box)
+    c = cv2.VideoCapture(str(H / 'armadas.mp4')); fs = [c.read()[1] for _ in range(198)]; put('jerry', fs[88])
+    q = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', '1280x720', '-r', '24', '-i', '-', '-vf', 'scale=960:540', '-c:v', 'libx264', '-preset', 'slow', '-crf', '25', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', str(OUT / 'jerry.mp4')], stdin=subprocess.PIPE)
+    for f in fs[88:122] + fs[64:88]: q.stdin.write(f.tobytes())
+    q.stdin.close(); q.wait(); print('  jerry.mp4', (OUT / 'jerry.mp4').stat().st_size // 1024, 'KB')
+
+EXTRA = {'hive-recovery': lambda: still('hive-recovery', 'public/projects/hive-recovery.webp'), 'refined-kollective': lambda: still('refined-kollective', 'public/projects/refined-kollective.webp', True), 'about': about, 'contact': contact, 'thumbs': thumbs, 'reel': reel, 'web-design': web}
 for n in sys.argv[2:] or [*SHOTS, *EXTRA]:
     print(n); EXTRA[n]() if n in EXTRA else film(n)
