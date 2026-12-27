@@ -91,6 +91,8 @@ export function Flagger() {
     v.setAttribute('playsinline', '');
     const tick = () => {
       frame = seen ? requestAnimationFrame(tick) : 0;
+      // A browser can drop a play() asked for while the clip was still on its way: ask again.
+      if (v.paused && v.readyState >= 3) v.play().catch(() => {});
       const n = Math.floor(v.currentTime * 12 + 0.01);
       if (v.readyState < 2 || v.seeking || n === last) return;
       last = n;

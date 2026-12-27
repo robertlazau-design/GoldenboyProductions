@@ -488,9 +488,10 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     const up_ = cut > 0.94 ? i + 1 : cut > 0.015 ? -1 : i; // the page's words leave before the big word arrives
     if (up_ !== shown) {
       shown = up_;
-      if (up_ < 0) stage.removeAttribute('data-cursor');
-      else if (up_ === 2) stage.dataset.cursor = 'Flick';
+      if (up_ === 2) stage.dataset.cursor = 'Flick';
+      else stage.removeAttribute('data-cursor');
       stage.dataset.scene = `${up_}`;
+      window.dispatchEvent(new Event('gb:cursor')); // the word on the cursor changes even if the mouse is still
       on.scene(up_);
     }
     steps.forEach((el, n) => {
@@ -531,7 +532,10 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
       } else if (cut > 0 && i === 2) {
         goal = Math.round(goal);
         flick += (goal - flick) * (1 - Math.exp(-step * 26));
-      } else flick += (goal - flick) * (1 - Math.exp(-step * (held >= 0 ? 30 : 9.5)));
+      } else {
+        const rest = goal - flick, go = rest * (1 - Math.exp(-step * (held >= 0 ? 30 : 9.5)));
+        flick += held >= 0 ? go : Math.sign(rest) * Math.min(Math.abs(rest), Math.max(Math.abs(go), step * 0.5)); // never crawls: it lands
+      }
       if (Math.abs(goal - flick) < 0.0006) flick = goal;
       speed = step ? (flick - was) / step : speed;
       const fast = Math.abs(speed) > 1.1 && held < 0 ? Math.min(0.3, (Math.abs(speed) - 1.1) * 0.045) : 0;

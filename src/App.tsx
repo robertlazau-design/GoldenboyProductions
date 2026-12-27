@@ -199,7 +199,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
       if (!isCursorVisible) setIsCursorVisible(true);
     };
 
-    const handleMouseOver = (e: MouseEvent) => {
+    const handleMouseOver = (e: { target: EventTarget | null }) => {
       const target = e.target as HTMLElement;
       const isClickable = target.closest('button, a, input, select, textarea, [role="button"], .cursor-pointer');
       setIsHovered(!!isClickable);
@@ -207,17 +207,24 @@ export default function App({ initialPath }: { initialPath?: string }) {
       setCursorLabel(target.closest('[data-cursor]')?.getAttribute('data-cursor') ?? null);
     };
 
+    // What's under a mouse that hasn't moved can change too: the homepage says so (src/gold.tsx).
+    const lookAgain = () => {
+      const el = document.elementFromPoint(cursorX.get(), cursorY.get());
+      if (el) handleMouseOver({ target: el });
+    };
     const handleMouseLeave = () => setIsCursorVisible(false);
 
     window.addEventListener('mousemove', moveCursor);
     window.addEventListener('mouseover', handleMouseOver);
     document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('gb:cursor', lookAgain);
 
     return () => {
       window.removeEventListener('resize', checkIsDesktop);
       window.removeEventListener('mousemove', moveCursor);
       window.removeEventListener('mouseover', handleMouseOver);
       document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('gb:cursor', lookAgain);
     };
   }, [cursorX, cursorY, isCursorVisible]);
 
