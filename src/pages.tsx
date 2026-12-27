@@ -9,6 +9,7 @@ import { biography, business, clientApproach, currentProjects, featuredExtras, f
 import { ABOUT_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
+import { carried, fills, snap, warm } from './carry';
 import { NextFilm, Opening } from './cut';
 import { SunMark, finePointer, reducedMotion, saveData } from './effects';
 import { LastScene } from './scene';
@@ -92,16 +93,31 @@ function Tile({ job, link, eager, bare }: { job: JobPoster; link: LinkTo; eager?
     return () => io.disconnect();
   }, []);
   const can = () => job.clip && !reducedMotion() && !saveData();
-  const to = isInternal(job.to) ? link(job.to) : { href: job.to, target: '_blank', rel: 'noopener' };
+  // A film's tile grows into its page: from the shot in the tile to the page's opening shot.
+  const shot = job.slug && job.to.startsWith(WORK_PATH) ? shots[job.slug] : undefined;
+  const from = () => {
+    const pic = box.current?.querySelector<HTMLElement>('.tile-pic'), el = pic?.querySelector('video') ?? pic?.querySelector('img');
+    if (!pic || !el || !shot) return null;
+    const rect = (e: Element) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+    const b = rect(pic);
+    return { box: b, pic: fills(shot, b), radius: parseFloat(getComputedStyle(pic).borderRadius) || 0, first: snap(el, b, rect(el)) ?? snap(pic.querySelector('img'), b) };
+  };
+  const to = isInternal(job.to) ? carried(link(job.to), shot, from) : { href: job.to, target: '_blank', rel: 'noopener' };
   return (
     <a
       ref={box}
       {...to}
       className="tile"
       data-cursor={job.cursor}
-      onPointerEnter={e => e.pointerType === 'mouse' && can() && setPlay(true)}
+      onPointerEnter={e => {
+        warm(shot);
+        if (e.pointerType === 'mouse' && can()) setPlay(true);
+      }}
       onPointerLeave={e => e.pointerType === 'mouse' && setPlay(false)}
-      onFocus={e => e.currentTarget.matches(':focus-visible') && can() && setPlay(true)}
+      onFocus={e => {
+        warm(shot);
+        if (e.currentTarget.matches(':focus-visible') && can()) setPlay(true);
+      }}
       onBlur={() => finePointer() && setPlay(false)}
     >
       <span className={`tile-pic ${site ? 'is-site' : ''}`}>
