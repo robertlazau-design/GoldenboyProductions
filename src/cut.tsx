@@ -5,6 +5,8 @@
 //   <Opening>  a full-screen picture behind the page's first words. Arriving from
 //              another page it starts solid gold and resolves into the shot, so a
 //              click feels like a cut. As the page slides up over it, it turns gold.
+//              Coming from a film's own frame there's no gold: that frame grows into
+//              the shot, and the clip carries on (src/carry.ts).
 //   <NextFilm> a link that is already gold. Its page opens on the same frame.
 //
 // The first page someone lands on doesn't play the opening: the picture and the
@@ -13,6 +15,7 @@
 // Pictures, clips and shapes: public/cuts, made by scripts/gold/cuts.py.
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { carried, carrying, lands, type From } from './carry';
 import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
 
@@ -114,7 +117,11 @@ function setWord(canvas: HTMLCanvasElement, word: string, tall: boolean, lift = 
 
 type Look = () => { gold: number; word: number; say?: string } | null; // null: nothing to draw right now
 
-function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement, shot: Shot, look: Look, onReady: () => void) {
+type Shown = { stop: () => void; hand: () => { film: HTMLVideoElement | null; push: number } };
+
+// `onUp`: the picture is on screen (or never will be). `carry`: the same picture is on its way here from the page
+// before (src/carry.ts), maybe with the clip already playing. Until it's down, this one keeps still underneath.
+function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElement, shot: Shot, look: Look, onUp: () => void, carry: ReturnType<typeof carrying> = null): Shown | null {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
   if (!gl || gl.isContextLost()) return null;
   const prog = gl.createProgram()!;
@@ -169,14 +176,10 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     }
   };
 
-  let film: HTMLVideoElement | null = null;
-  const roll = () => {
-    if (!shot.clip || film || saveData()) return;
-    film = document.createElement('video');
-    Object.assign(film, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `/cuts/${shot.art}.mp4` });
-    film.setAttribute('muted', '');
-    film.setAttribute('playsinline', '');
-    const v = film;
+  const lent = carry?.film ?? null, coming = () => !!carry && !carry.down;
+  let film: HTMLVideoElement | null = null, given = false;
+  const watch = (v: HTMLVideoElement) => {
+    film = v;
     if ('requestVideoFrameCallback' in v) {
       const next = () => {
         fresh = true;
@@ -185,6 +188,18 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
       v.requestVideoFrameCallback(next);
     } else (v as HTMLVideoElement).ontimeupdate = () => { fresh = true; };
   };
+  const roll = () => {
+    if (!shot.clip || film || given || saveData()) return;
+    const v = document.createElement('video');
+    Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto', src: `/cuts/${shot.art}.mp4` });
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    watch(v);
+  };
+  if (lent) {
+    watch(lent);
+    fresh = true; // start on the frame it's showing
+  }
 
   const draw = (now: number) => {
     frame = near ? requestAnimationFrame(draw) : 0;
@@ -193,14 +208,14 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
       if (film && !film.paused) film.pause();
       return;
     }
-    if (!from) from = now;
+    if (!from || coming()) from = now;
     if (to.say && to.say !== said && tall !== null) {
       said = to.say;
       setWord(words, said, tall, lift());
       upload(2, words);
     }
     if (film) {
-      if (film.paused) film.play().catch(() => {});
+      if (film.paused && (film === lent || !coming())) film.play().catch(() => {});
       else if (fresh && film.readyState >= 2 && film.currentTime > 0) {
         fresh = false;
         upload(0, film);
@@ -217,7 +232,10 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     gl.uniform1f(U.uAr, img.naturalWidth / img.naturalHeight);
     gl.uniform1f(U.uTime, (now / 1000) % 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!stage.classList.contains('is-live')) stage.classList.add('is-live');
+    if (!stage.classList.contains('is-live')) {
+      stage.classList.add('is-live');
+      onUp();
+    }
   };
 
   const io = new IntersectionObserver(([e]) => {
@@ -236,23 +254,35 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, img: HTMLImageElemen
     upload(1, mask);
     ready = true;
     measure();
-    onReady();
     if (near && !frame) frame = requestAnimationFrame(draw);
-  }).catch(onReady);
+  }).catch(onUp);
   measure();
   io.observe(stage);
   ro.observe(stage);
-  return () => {
-    gone = true;
-    near = false;
-    cancelAnimationFrame(frame);
-    io.disconnect();
-    ro.disconnect();
-    film?.pause();
-    film?.removeAttribute('src');
-    stage.classList.remove('is-live');
-    // Let go of the graphics memory once the page is really gone.
-    setTimeout(() => { if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext(); }, 200);
+  return {
+    stop: () => {
+      gone = true;
+      near = false;
+      cancelAnimationFrame(frame);
+      io.disconnect();
+      ro.disconnect();
+      if (film !== lent) { // a lent clip goes when its carry does
+        film?.pause();
+        film?.removeAttribute('src');
+      }
+      stage.classList.remove('is-live');
+      // Let go of the graphics memory once the page is really gone.
+      setTimeout(() => { if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext(); }, 200);
+    },
+    // Someone clicked: the clip goes with them to the next page.
+    hand: () => {
+      const v = clip && film ? film : null;
+      if (v) {
+        film = null;
+        given = true;
+      }
+      return { film: v, push: from ? 1 - Math.exp(-(performance.now() - from) / 9000) : 0 };
+    },
   };
 }
 
@@ -276,17 +306,19 @@ export function Opening({ shot, children, className = '', say = '' }: { shot?: S
       const t = requestAnimationFrame(() => setArriving(false));
       return () => cancelAnimationFrame(t);
     }
-    const born = performance.now();
-    let told = !arriving;
+    const born = performance.now(), carry = carrying(shot.art); // carry: this shot is already on screen, growing
+    let told = !arriving || !!carry;
     let turned = 0, line = '', clock = born;
-    let start = arriving ? 0 : -1; // when the gold lets go; 0: not yet, -1: it never held
+    let start = arriving && !carry ? 0 : -1; // when the gold lets go; 0: not yet, -1: it never held
     // Slow connection: show the words, and skip the gold.
     const lateBy = setTimeout(() => {
       if (!start) start = -1;
       told = true;
       setArriving(false);
-    }, 1600);
-    const stop = run(st, canvas.current, img.current, shot, () => {
+      carry?.arrive();
+    }, carry ? 2600 : 1600);
+    carry?.landed.then(() => setArriving(false));
+    const shown = run(st, canvas.current, img.current, shot, () => {
       const now = performance.now();
       // How far the page has slid up over the picture.
       const under = el.nextElementSibling?.getBoundingClientRect().top ?? innerHeight;
@@ -313,11 +345,15 @@ export function Opening({ shot, children, className = '', say = '' }: { shot?: S
       const gold = Math.max(held, away, smooth(0, 0.8, turned));
       st.style.setProperty('--gold', gold.toFixed(3));
       return turned > 0 ? { gold, word: smooth(0.45, 1, turned), say: line } : { gold, word };
-    }, () => {});
-    if (!stop) setArriving(false);
+    }, () => carry?.arrive(), carry);
+    if (!shown) {
+      carry?.arrive();
+      setArriving(false);
+    }
     return () => {
       clearTimeout(lateBy);
-      stop?.();
+      shown?.stop();
+      setTimeout(() => { if (!st.isConnected) carry?.drop(); });
     };
   }, []);
   return (
@@ -340,20 +376,29 @@ export function NextFilm({ shot, title, to, link }: { shot: Shot; title: string;
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const img = React.useRef<HTMLImageElement>(null);
   const peek = React.useRef(false);
+  const shown = React.useRef<Shown | null>(null);
+  const gold = React.useRef(1);
   React.useEffect(() => {
     if (!stage.current || !canvas.current || !img.current || !canMove()) return;
-    let gold = 1, last = performance.now();
-    return run(stage.current, canvas.current, img.current, shot, () => {
+    let last = performance.now();
+    shown.current = run(stage.current, canvas.current, img.current, shot, () => {
       const now = performance.now(), step = Math.min(0.05, (now - last) / 1000) / 0.55;
       last = now;
-      gold = Math.min(1, Math.max(0, gold + (peek.current ? -step : step)));
-      const g = smooth(0, 1, gold);
-      return { gold: g, word: smooth(0.5, 1, gold) };
-    }, () => {}) ?? undefined;
+      const g = gold.current = Math.min(1, Math.max(0, gold.current + (peek.current ? -step : step)));
+      return { gold: smooth(0, 1, g), word: smooth(0.5, 1, g) };
+    }, () => {});
+    return () => shown.current?.stop();
   }, []);
+  // The gold has let go: its page picks up the picture right where it is.
+  const from = (): From | null => {
+    const r = stage.current?.getBoundingClientRect();
+    if (!r || !shown.current || gold.current > 0.02) return null;
+    const { film, push } = shown.current.hand(), pic = lands(shot, r.width, r.height, push);
+    return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, pic: { ...pic, x: pic.x + r.x, y: pic.y + r.y }, film };
+  };
   const set = (on: boolean) => () => { peek.current = on; };
   return (
-    <a {...link(to)} className="next-film" data-cursor="Watch" onPointerEnter={e => e.pointerType === 'mouse' && (peek.current = true)} onPointerLeave={set(false)} onFocus={e => e.currentTarget.matches(':focus-visible') && (peek.current = true)} onBlur={set(false)}>
+    <a {...carried(link(to), shot, from)} className="next-film" data-cursor="Watch" onPointerEnter={e => e.pointerType === 'mouse' && (peek.current = true)} onPointerLeave={set(false)} onFocus={e => e.currentTarget.matches(':focus-visible') && (peek.current = true)} onBlur={set(false)}>
       <div ref={stage} className="open-stage">
         <img ref={img} src={`/cuts/${shot.art}.webp`} alt="" width={1600} height={900} loading="lazy" style={{ '--at': `${(shot.at?.[0] ?? 0.5) * 100}%`, '--at-tall': `${(shot.at?.[1] ?? 0.5) * 100}%` } as React.CSSProperties} />
         <canvas ref={canvas} aria-hidden="true" />

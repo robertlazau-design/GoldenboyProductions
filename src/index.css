@@ -532,6 +532,13 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .film-player > div { max-width: calc((100svh - 90px) * 16 / 9); margin-inline: auto; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; background: #111; }
 
 /* the next film: already gold */
+/* A film's frame on its way to being that film's opening shot (src/carry.ts). Under the header, over everything else. */
+.carry { position: fixed; inset: 0 0 auto; z-index: 29; height: 100svh; }
+.carry-dark { position: absolute; inset: 0 0 auto; height: 100lvh; background: #0b0b0a; opacity: 0; }
+.carry-box, .carry-pic { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.carry-pic > *, .carry-box > canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.carry-pic > video { height: 200%; object-fit: fill; } /* the clip has its cutout under the picture */
+.carry-foot { position: absolute; inset: 0; opacity: 0; background: linear-gradient(rgb(11 11 10 / 0) 40%, rgb(11 11 10 / 0.16) 46.4%, rgb(11 11 10 / 0.5) 52.8%, rgb(11 11 10 / 0.84) 59.1%, #0b0b0a 65.5%); }
 .next-film { position: relative; z-index: 2; display: block; overflow: hidden; background: var(--dark); }
 .next-film .open-stage { height: 100svh; margin: 0; }
 .next-film .open-stage:not(.is-live) > img { filter: brightness(0.6); }

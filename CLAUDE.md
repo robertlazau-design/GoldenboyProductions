@@ -52,6 +52,7 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | `src/gold.tsx` | The homepage |
 | `src/spool.tsx` | The film reel on the homepage ("The work") |
 | `src/cut.tsx` | The opening shot of every inner page, and the "next film" link |
+| `src/carry.ts` | The frame you click grows into that film's page |
 | `src/scene.tsx` | The last scene, at the bottom of every page but Contact and Privacy |
 | `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
 | `src/data.ts` | All content |
@@ -139,7 +140,12 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 
 ### Inner pages (`src/pages.tsx`, `src/cut.tsx`; Contact is in `src/App.tsx`)
 
-- **The opening** (`Opening`) is a full-screen shot from `shots` in `data.ts`. Coming from another page it starts solid gold and resolves into the shot, so a click reads as a cut. It doesn't play on the first page someone lands on. The picture stays put while the page slides up over it, and turns gold on the way.
+- **The opening** (`Opening`) is a full-screen shot from `shots` in `data.ts`. Coming from another page it starts solid gold and resolves into the shot, so a click reads as a cut (unless you clicked a film's own frame, below). It doesn't play on the first page someone lands on. The picture stays put while the page slides up over it, and turns gold on the way.
+- **The frame you click goes with you** (`src/carry.ts`, Robert said yes to it on Dec 27; the idea is Exo Ape's page carry, on the workbench). Click a film on the homepage's reel, on a Work tile or on a "Next film" that has let go of its gold: the page around it goes dark and the frame grows into the film's opening shot. Everything else (menu, buttons, websites, tiles without a film page) still cuts through gold.
+  - On the reel and "Next film" it's the same clip as the opening, so the clip itself is handed over and never stops. That's why a film's reel picture (`r-<slug>.webp`) and its opening have to come from the same shot. A Work tile is another shot from the film, so the frame cuts to the opening's shot as it starts to grow.
+  - It's one layer over both pages, moved with `transform` and `opacity` only. The page changes when the dark is complete, and the layer leaves when the new page is showing the same picture in the same place. `lands()` has to match `on()` in the shader in `cut.tsx`: change them together.
+  - `DARK` and `GROW` are how long it takes. A picture that isn't there in 0.45 seconds: the page arrives through gold. No carry with reduced motion.
+  - Back from a film's page, the reel is still on the frame you left (`left` in `spool.tsx`).
 - **Phones:** the shot takes the top two thirds and the words sit on black under it. `at` in `shots` is where to look, on wide screens and on phones: check both.
 - **A film's page** ends on the next film, already gold. Pointing at it lets go of the gold; clicking opens on the same frame.
 - **Work:** the filter is the headline. Tiles are the client's own footage, or their homepage on a phone. With a mouse the clip plays while you point at it; on a phone, while it's mid-screen. Nothing downloads before that. "Yours next" is always last.

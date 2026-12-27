@@ -12,6 +12,7 @@
 // Pictures: public/cuts/r-*.webp, made by scripts/gold/cuts.py reel.
 import React from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { carried, snap, warm, type From } from './carry';
 import { frameOf, shots, wallWork } from './data';
 import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
@@ -166,7 +167,10 @@ void main(){
   o = c;
 }`;
 
-type Reel = { go: (i: number) => void; by: (n: number) => void; stop: () => void };
+type Reel = { go: (i: number) => void; by: (n: number) => void; hand: (i: number) => From | null; stop: () => void };
+
+// The frame that was in the light when someone left the page: that's where they come back to.
+let left: number | null = null;
 
 function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, onFrame: (i: number) => void): Reel | null {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -381,7 +385,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
     return ((2 * pitch) / k) * (full - Math.sqrt(Math.max(core * core, full * full - k * Math.min(LEN, p + 3)))) + (p + 3 < 0 ? ((p + 3) * pitch) / full : 0);
   };
 
-  let p = -3, target = -3, v = 0, slack = 0, slackV = 0, last = 0, held = false, shown = -99, hot = -9, lamp = 0;
+  let p = left ?? -3, target = p, v = 0, slack = 0, slackV = 0, last = 0, held = false, shown = -99, hot = -9, lamp = 0;
   const pts = new Float32Array(201 * 3), dist = new Float32Array(201);
   const path = () => {
     const r = rollAt(p), a = [C[0], C[1] + r, C[2]], b = [join, mid, 0];
@@ -568,7 +572,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
     wake();
   };
   const by = (n: number) => go(Math.round(Math.max(0, target)) + n);
-  let timers: number[] = [], opened = false;
+  let timers: number[] = [], opened = left !== null;
   const open = () => {
     if (opened) return;
     opened = true;
@@ -643,6 +647,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
       hot = i;
       wake();
     }
+    warm(shots[wallWork[Math.round(target)]?.slug ?? '']); // close to a click: get its page's picture ready
   };
   const on = <K extends keyof HTMLElementEventMap>(t: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => stage.addEventListener(t, f as EventListener, o);
   on('pointerdown', down);
@@ -675,7 +680,18 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
   return {
     go,
     by,
+    // Someone's opening frame i: where it is on screen, and its clip if that's playing.
+    hand: i => {
+      const j = wallWork[i];
+      if (held || !j?.slug || Math.abs(p - i) > 0.4) return null;
+      const r = stage.getBoundingClientRect(), bw = 1.096 * H, bh = 0.686 * H, box = { x: r.x + gate + (i - p) * pitch - bw / 2, y: r.y + mid - bh / 2, w: bw, h: bh };
+      const clipped = playing === i && mix && clipOf(i)?.half ? video : null;
+      if (clipped) video = null;
+      // The frame shows the middle nine tenths of the picture.
+      return { box, pic: { x: box.x - bw / 18, y: box.y, w: bw / 0.9, h: bh }, radius: 0.012 * H, film: clipped, first: clipped ? null : snap(film.querySelector<HTMLImageElement>(`[data-i="${i}"] img`), box) };
+    },
     stop: () => {
+      if (opened && !gone) left = Math.max(0, Math.min(N, Math.round(target)));
       gone = true;
       near = false;
       cancelAnimationFrame(frame);
@@ -723,8 +739,9 @@ export function Spool({ link }: { link: LinkTo }) {
     };
   }, []);
   const job = wallWork[cur];
-  const to = (t: string) => (isOut(t) ? { href: t, target: '_blank', rel: 'noopener' } : link(t));
-  const cta = job ? { ...to(job.to), text: job.cta, out: isOut(job.to) } : { ...link('/contact'), text: 'Start a project', out: false };
+  // A film's frame grows into its page (src/carry.ts).
+  const to = (t: string, i: number) => (isOut(t) ? { href: t, target: '_blank', rel: 'noopener' } : carried(link(t), shots[wallWork[i].slug ?? ''], () => reel.current?.hand(i) ?? null));
+  const cta = job ? { ...to(job.to, cur), text: job.cta, out: isOut(job.to) } : { ...link('/contact'), text: 'Start a project', out: false };
   // Arrow keys move the film; tabbing to a frame brings it to the light.
   const keys = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, li = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
@@ -751,7 +768,7 @@ export function Spool({ link }: { link: LinkTo }) {
           <ul ref={film} className="spool-film" onKeyDown={keys}>
             {wallWork.map((j, i) => (
               <li key={j.art} data-i={i} style={{ '--i': i } as React.CSSProperties} data-now={cur === i || undefined} onFocus={focus(i)}>
-                <a {...to(j.to)} draggable={false} data-cursor={cur === i ? j.cursor : 'Pull'}>
+                <a {...to(j.to, i)} draggable={false} data-cursor={cur === i ? j.cursor : 'Pull'}>
                   <img src={frameOf(j)} alt="" width={800} height={500} loading="lazy" decoding="async" draggable={false} />
                   <span><b>{j.title}</b><span className="sr-only">: </span><span>{j.meta}</span></span>
                 </a>
