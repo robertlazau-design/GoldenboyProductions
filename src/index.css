@@ -604,9 +604,9 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
     html.js .shades:not(.is-still) .shade-you .shade-title { font-size: calc(min(100cqw - 2 * clamp(16px, 3.4cqw, 56px), 210cqh - 590px) / var(--fit)); }
     @media (max-aspect-ratio: 1/1) {
       /* tall screens: a word a line, big enough for the shadow to reach */
-      html.js .shades:not(.is-still) .shade-title > span { display: block; font-size: calc((100cqw - 2 * clamp(16px, 3.4cqw, 56px)) / var(--fit)); }
+      html.js .shades:not(.is-still) .shade-title > span { display: block; font-size: calc(min(100cqw - 2 * clamp(16px, 3.4cqw, 56px), 108cqh - 260px) / var(--fit)); } /* the second part keeps it off the credits */
       html.js .shades:not(.is-still) [data-art="emopi"] .shade-title > span { transform: scaleY(2.5); transform-origin: 0 12%; }
-      @media (min-width: 700px) { html.js .shades:not(.is-still) [data-art="emopi"] .shade-title > span { transform: scaleY(1.8); } }
+      @media (min-width: 480px) { html.js .shades:not(.is-still) [data-art="emopi"] .shade-title > span { transform: scaleY(1.8); } }
       html.js .shades:not(.is-still) .shade-you .lead-text { position: static; width: auto; max-width: 30em; margin-top: 14px; font-size: clamp(16.5px, 4.5cqw, 24px); line-height: 1.38; }
       html.js .shades:not(.is-still) .shade-you .lead-text p + p { position: absolute; left: clamp(16px, 3.4cqw, 56px); bottom: clamp(24px, 5cqh, 56px); margin: 0; }
     }
