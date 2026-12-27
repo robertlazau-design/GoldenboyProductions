@@ -136,7 +136,7 @@ void main(){
     float solid = still * smoothstep(.80, 1., rim) * step(.001, abs(ma - mb) + ma + whole);
     float gold = mix(DISC(.74 * g), whole, solid);
     // the word swaps the two colors: dark on the gold, gold on the dark
-    float k = smoothstep(.20, .36, d - .04 * far) * (1. - smoothstep(.64, .80, d - .04 * far)), L = k >= 1. ? word(p) : k > 0. ? DISC(.74 * k * word(mid)) : 0.;
+    float k = smoothstep(.24, .38, d - .04 * far) * (1. - smoothstep(.62, .76, d - .04 * far)), L = k >= 1. ? word(p) : k > 0. ? DISC(.74 * k * word(mid)) : 0.;
     gold = gold * (1. - L) + (1. - gold) * L;
     c = mix(c, GOLD * (1.05 - .14 * p.y / uRes.y), gold);
     hole = b > 0. ? DISC(.74 * b) : 0.;
@@ -305,7 +305,7 @@ function run(section: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement
     const into = s - START[i]; // screens into this scene, counting the cut after it
     const last = i === START.length - 1;
     const cut = last ? 0 : Math.min(1, Math.max(0, (into - HOLD[i]) / CUT));
-    const on = cut > 0.86 ? i + 1 : cut > 0.1 ? -1 : i;
+    const on = cut > 0.94 ? i + 1 : cut > 0.015 ? -1 : i; // the page's words leave before the big word arrives
     if (on !== shown) {
       shown = on;
       onScene(on);

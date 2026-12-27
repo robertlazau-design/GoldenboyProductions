@@ -991,8 +991,8 @@ html:has(.gold) ::-webkit-scrollbar-thumb { background: rgb(245 243 236 / 0.4); 
     html.js .gold-reel:not(.is-still) .gold-scene h2 { margin-bottom: -4px; }
     html.js .gold-reel:not(.is-still) .gold-mark { margin: 0; }
     html.js .gold-reel:not(.is-still) .gold-mark p { margin-bottom: 0; padding-right: 0.06em; }
-    html.js .gold-reel:not(.is-still) .gold-scene :is(h1, h2, p) > span { display: block; transform: translateY(112%); transition: transform 0.45s var(--ease-cut); }
-    html.js .gold-reel:not(.is-still) .gold-scene .gold-pill { opacity: 0; transition: opacity 0.3s, background-color 0.25s, color 0.25s; }
+    html.js .gold-reel:not(.is-still) .gold-scene :is(h1, h2, p) > span { display: block; transform: translateY(112%); transition: transform 0.28s var(--ease-cut); }
+    html.js .gold-reel:not(.is-still) .gold-scene .gold-pill { opacity: 0; transition: opacity 0.18s, background-color 0.25s, color 0.25s; }
     html.js .gold-reel:not(.is-still) .gold-scene[data-on] :is(h1, h2, p) > span { transform: none; transition: transform 0.9s var(--ease-cinematic); }
     html.js .gold-reel:not(.is-still) .gold-scene[data-on] p > span { transition-delay: 0.08s; }
     html.js .gold-reel:not(.is-still) .gold-scene[data-on] .gold-pill { opacity: 1; transition-delay: 0.18s, 0s, 0s; }
