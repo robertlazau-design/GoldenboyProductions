@@ -182,6 +182,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
   const [isHovered, setIsHovered] = useState(false);
   // Word shown inside the cursor over films ("Play", "Watch") and websites ("View"); see data-cursor.
   const [cursorLabel, setCursorLabel] = useState<string | null>(null);
+  const [isOnGold, setIsOnGold] = useState(false); // on a gold block the cursor is dark: blended with gold it came out blue
   const [isCursorVisible, setIsCursorVisible] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
 
@@ -198,24 +199,32 @@ export default function App({ initialPath }: { initialPath?: string }) {
       if (!isCursorVisible) setIsCursorVisible(true);
     };
 
-    const handleMouseOver = (e: MouseEvent) => {
+    const handleMouseOver = (e: { target: EventTarget | null }) => {
       const target = e.target as HTMLElement;
       const isClickable = target.closest('button, a, input, select, textarea, [role="button"], .cursor-pointer');
       setIsHovered(!!isClickable);
+      setIsOnGold(!!target.closest('.gold-block, .is-gold'));
       setCursorLabel(target.closest('[data-cursor]')?.getAttribute('data-cursor') ?? null);
     };
 
+    // What's under a mouse that hasn't moved can change too: the homepage says so (src/gold.tsx).
+    const lookAgain = () => {
+      const el = document.elementFromPoint(cursorX.get(), cursorY.get());
+      if (el) handleMouseOver({ target: el });
+    };
     const handleMouseLeave = () => setIsCursorVisible(false);
 
     window.addEventListener('mousemove', moveCursor);
     window.addEventListener('mouseover', handleMouseOver);
     document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('gb:cursor', lookAgain);
 
     return () => {
       window.removeEventListener('resize', checkIsDesktop);
       window.removeEventListener('mousemove', moveCursor);
       window.removeEventListener('mouseover', handleMouseOver);
       document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('gb:cursor', lookAgain);
     };
   }, [cursorX, cursorY, isCursorVisible]);
 
@@ -382,7 +391,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
         <>
           {/* Outer Ring */}
           <motion.div
-            className="fixed top-0 left-0 w-8 h-8 border-2 border-overcast mix-blend-difference rounded-full pointer-events-none z-[99999] -translate-x-1/2 -translate-y-1/2"
+            className={`fixed top-0 left-0 w-8 h-8 border-2 border-overcast rounded-full pointer-events-none z-[99999] -translate-x-1/2 -translate-y-1/2 ${isOnGold ? "" : "mix-blend-difference"}`}
             style={{
               x: cursorXSpring,
               y: cursorYSpring,
@@ -390,8 +399,8 @@ export default function App({ initialPath }: { initialPath?: string }) {
             animate={{
               scale: cursorLabel ? 0.4 : isHovered ? 1.6 : 1,
               opacity: cursorLabel ? 0 : 1,
-              borderColor: isHovered ? "rgba(236, 235, 230, 1)" : "rgba(236, 235, 230, 0.8)",
-              backgroundColor: isHovered ? "rgba(236, 235, 230, 0.25)" : "rgba(236, 235, 230, 0)",
+              borderColor: isOnGold ? "rgba(25, 26, 23, 0.9)" : isHovered ? "rgba(236, 235, 230, 1)" : "rgba(236, 235, 230, 0.8)",
+              backgroundColor: isOnGold ? `rgba(25, 26, 23, ${isHovered ? 0.14 : 0})` : isHovered ? "rgba(236, 235, 230, 0.25)" : "rgba(236, 235, 230, 0)",
             }}
             transition={{ type: "tween", ease: "backOut", duration: 0.25 }}
           />
@@ -411,7 +420,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
           </motion.div>
           {/* Inner Dot */}
           <motion.div
-            className="fixed top-0 left-0 w-1.5 h-1.5 bg-overcast mix-blend-difference rounded-full pointer-events-none z-[99999] -translate-x-1/2 -translate-y-1/2"
+            className={`fixed top-0 left-0 w-1.5 h-1.5 rounded-full pointer-events-none z-[99999] -translate-x-1/2 -translate-y-1/2 ${isOnGold ? "bg-asphalt" : "bg-overcast mix-blend-difference"}`}
             style={{
               x: cursorX,
               y: cursorY,

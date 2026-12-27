@@ -58,7 +58,7 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | `src/seo.ts` | Routes and meta tags |
 | `src/effects.tsx` | The sun mark, and the effects from the last design |
 | `src/index.css` | Brand tokens, and the look of every page (`.gold`) |
-| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `cuts.py` for inner pages). Not part of the build |
+| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages). Not part of the build |
 | `scripts/posters/` | Prints the film posters from the last design. Not used on the site now |
 
 ## Brand (the one place for the look)
@@ -94,7 +94,7 @@ Also `overcast`, `asphalt`, `aluminum`, `slate`, `hi-vis` as fixed palette color
 - **Text:** keep all of it in the prerendered HTML. Never hide content until JavaScript runs.
 - **Libraries:** don't add animation libraries. `motion` is already in the bundle.
 - **Phones:** check that nothing makes the page scroll sideways (`scrollWidth` must equal the viewport width).
-- **Intro card:** `index.html` shows it once per browser session; after that `html.intro-seen` is set. The same head script sets `html.js`, which the homepage header needs before first paint.
+- **The opening** plays once per browser session; after that `html.intro-seen` is set. On the homepage it's the sun charging up and going off (below); on any other page it's the title card in `index.html`. Add `?intro` to the address to see it again. The same head script sets `html.js`, which the homepage header needs before first paint.
 
 ## "Everyone turns gold" (Dec 26, 2026)
 
@@ -102,8 +102,8 @@ The look of the whole site. Robert asked for "a more autopilot version of the we
 
 What came over from Autopilot is the idea: one dark screen, one plain line at a time. What's ours: Robert's own films, and at every cut whoever is on screen turns solid October Gold with a word running through them, swapping the two colors where they cross.
 
-- **Keep it clean.** No paint, paper, grain or texture. Dots only show while the gold is arriving or leaving; while it's solid the edge comes from the cutout. One accent: gold. Hi-vis shows once, on the sweeper's vest.
-- **Every page is dark, top to bottom** (Robert, Dec 27: "there is a lot of white"). Opening shot, black page carried by the clients' pictures, one solid gold stretch (`.gold-block`), last scene. No white sections. Don't fill space with plain lists: put the job's own picture beside its name (`thumbOf`).
+- **Keep it clean.** No paint, paper, grain or texture. Dots only show while the gold is arriving or leaving; while it's solid the edge comes from the cutout. One accent: gold. (The photos and films keep their own colors.)
+- **Every page is dark, top to bottom** (Robert, Dec 27: "there is a lot of white"). Opening shot, black page carried by the clients' pictures, one solid gold stretch (`.gold-block`; the homepage has none until its open spot is filled), last scene. No white sections. Don't fill space with plain lists: put the job's own picture beside its name (`thumbOf`).
 - **What the page says:** the client is the star. Never lean on Robert's gear or crew.
 - **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with").
 - **Reduce motion, no WebGL2 or no JavaScript:** stills, no canvas. All words are plain HTML; the canvases are decoration.
@@ -111,18 +111,30 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 ### The homepage (`src/gold.tsx`)
 
 - **H1:** "Robert Lazau makes films, photos and websites for the people who run Portland.", visible on load.
-- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand), Websites (four client sites on phones), then: about, the work on a film reel, Coming in 2027 (the gold block), website prices, the FAQ (kept for its structured data), Your turn, the last scene.
+- **The opening** (Robert, Dec 27: "i want it to charge up and explode leading into the revolving videos around me"). The sun starts small and turning, on black. It swells into a halo behind Robert's head while light runs in from the edges, trembles, draws in for a tenth of a second and goes off: one flash, a ring of solid gold in dots, and the films fly out past the camera and settle into orbit. Robert is solid gold, then the gold leaves him.
+  - It's `opening()` in `gold.tsx`, once in the shader (what it looks like) and once in `run()` (when, and where the films are). `CHARGE` is how long it charges, 1.55 seconds; it also waits for the pictures, 5 seconds at most. Any key, tap or scroll sets it off early.
+  - The first paint is an SVG sun in `index.html`, so something moves before the script is in. The words are painted under it from the start (Google measures that), and rise when it goes off.
+  - If the script never comes, the cover lets go by itself after 6 seconds. No opening with reduced motion, data saver or no WebGL2.
+  - Keep it to one flash. No sound.
+- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand and Matman, to flick through), Websites (six, on phones that turn as you scroll), then: about, the work on a film reel, website prices, the FAQ (kept for its structured data), Your turn, the last scene.
 - **Words** are `goldAbout` and `goldScenes` in `data.ts`. Prices come from `packages`, the list from `wallWork`.
 - **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens. If a screen can't keep up, `tune()` draws fewer pixels, and only switches in the middle of a cut.
 - **No jitter when a scene takes over** (Robert hit this Dec 27). Two rules: anything that moves with the scroll needs its own clock per scene (`push()`), because one shared clock restarts at the takeover and the picture snaps. And nothing big is copied to the graphics chip mid-scroll: pictures and words are made ahead (`whenStill`). To check, step the scroll evenly across each `START` and compare neighboring frames: the change should stay flat.
+- **Photos you flick through** (Robert, Dec 27: "flick through all the photos and put matman trucking photos in there as well"). Twelve, the two jobs taking turns (`goldPhotos`). Drag, swipe, tap, swipe sideways on a trackpad, or use the arrows; a fast flick smears like a whip pan. Up and down still scrolls the page.
+  - A small copy of all twelve loads first (`photos/small.webp`), so a fast flick never shows a hole. The full ones load as you get near, and only six stay in memory.
+  - Each photo has its own cutout in `photos/shapes.webp`, so whichever one is up turns gold at the cut to Websites.
+  - To add one: put the 1800 x 1200 file in `<models folder>/photos`, add it to `PHOTOS` in `scripts/gold/photos.py`, run it (`--look` shows the cutouts), and add the same line to `goldPhotos`. The grid is 4 x 3: more than twelve needs `cell()` in the shader changed too. No behind-the-scenes photos with crew or gear.
+- **Websites turn sideways as you scroll, then the page moves on** (same message). `STAY` and `FLIP` are how long each one faces you and how long the turn takes, in screens. The page inside each phone scrolls along. The names between the arrows link to the real sites (`goldSites`).
+  - The screenshots are two phone screens tall, taken from each site's own build (`sites.py`, then `build.py phones`). Retake them when a client's homepage changes. All six are from Dec 27, 2026.
 - **The work is one reel of film** (`src/spool.tsx`, Dec 27). Robert found the list of names "a bit messy" and asked for Kyree's logo case, but as "a film reel where you can unspool the film for more of my work". One real object with every job on it, and a label for the one in the light.
   - The reel is the sun star: its six petals are the spokes. It's drawn in a shader, so it turns under real light. The roll gets smaller as film comes off and is nearly bare at the end.
   - Pull the film, swipe, scroll sideways, click the reel or the loop, use the arrows, or tab through the frames. The frame in the light opens its job; any other frame comes to the light first.
   - It opens on a 3, 2, 1 leader, once, when it's on screen. The last frame is always "Yours next."
   - The links are real HTML on top of the canvas, frame for frame. With reduce motion or no WebGL2 they're a strip that scrolls sideways, with the names under it.
   - It only draws when something moves. While a clip plays, only that frame is redrawn.
+- **On a gold block the custom cursor is dark** (`isOnGold` in `App.tsx`). Blended with gold it came out blue.
 - **The lamp** on the wall behind Robert follows the mouse. Keep it low: it lifts the noise in the photo.
-- **Coming in 2027:** `wallSoon`. Only a project Robert says can be announced. The sweeper is drawn first, then his vest arrives in dots.
+- **An open spot between the reel and the prices** (Robert, Dec 27: "omit the flagger and the people whor un portland from the website, we will pick something else"). The gold "Coming in 2027" block for the documentary The People Who Run Portland was here, with a street sweeper, then an animated road flagger. Don't bring the project or the flagger back, and don't fill the spot until Robert picks something. Only a project he says can be announced. The flagger's last version and its Blender scripts are in git history (commit 07a0572).
 - **Your turn:** the business name someone types stays in the field. Nothing sends or saves it, and the privacy page says so. Keep that true.
 
 ### Inner pages (`src/pages.tsx`, `src/cut.tsx`; Contact is in `src/App.tsx`)
@@ -141,7 +153,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 2. Add its line to `shots` in `data.ts` (word, where to look, alt text).
 3. For its tile: `film-<name>.mp4` and a first-frame `.webp` in `public/home/wall/` (2:3, no audio), or `under-<name>.webp` for a photo. Then a line in `wallWork`.
 4. Every job also needs its small picture for the Work page (`thumbOf`) and its frame for the homepage reel (`frameOf`, 800 x 500): add it to `THUMBS` in `scripts/gold/cuts.py` (a website goes in `reel()` too, with a 1440 x 900 screenshot of its homepage), then `python3 scripts/gold/cuts.py <models folder> thumbs reel`.
-5. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (Royal Brand, Tow Guys, Kyree Films and Pasture & Paw are from Dec 26, 2026; FX4 and Maple from Dec 22). `phones.webp` and `web-design.webp` show four of them too.
+5. **A website:** a phone screenshot, 480 wide, as `public/cuts/site-<name>.webp`, the name in `SITE_ART` in `pages.tsx`, and a line in `wallWork`. Take new screenshots when a client's homepage changes (FX4 is from Dec 27, 2026, Royal Brand, Tow Guys, Kyree Films and Pasture & Paw from Dec 26, Maple from Dec 22). `web-design.webp` shows four of them too. For the homepage, add it to `SITES` in `sites.py`, to the `phones` line in `build.py` and to `goldSites`; the shader draws six.
 
 The clips are cut from the 720p to 900p files on the site; the camera originals would be sharper full screen.
 

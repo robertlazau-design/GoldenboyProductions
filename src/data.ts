@@ -1067,15 +1067,6 @@ export const wallFilms: WallPoster[] = [
   { art: 'hive', under: 'hive', clip: false, title: 'Hive Recovery Collective', meta: 'Website film, Gresham, 2025', cta: 'See the project', to: '/work/hive-recovery', cursor: 'View' },
 ];
 
-// Coming soon: jobs that aren't out yet. Add one here and its poster and note
-// show up by themselves. Only projects Robert has said can be announced.
-export const wallSoon: Array<WallPoster & { about: string; ask: string }> = [
-  {
-    art: 'portland', clip: false, title: 'The People Who Run Portland', meta: 'Documentary, 2027', cta: 'Ask about it', to: '/contact', cursor: 'Ask',
-    about: 'A documentary about the people who keep Portland running and get taken for granted.',
-    ask: 'Ask Robert about it',
-  },
-];
 export const wallDoor: WallPoster = {
   art: 'door', under: 'door', clip: false, title: 'Royal Brand Woodworking', meta: 'Photo shoot and website, Portland, 2026', cta: 'See the website', to: 'https://www.royalbrandwoodworking.com', cursor: 'View',
 };
@@ -1121,7 +1112,7 @@ export const posterOfSite = (url: string): JobPoster | undefined => {
 // The "everyone turns gold" homepage (src/gold.tsx): one line per scene, in order.
 export const goldAbout =
   'Robert Lazau runs a video production and web design studio in Portland, Oregon. He directs, produces and shoots, so the person you meet on day one is the same person behind the camera and in the edit.';
-export const goldScenes: Array<{ step: string; title: string; text: string; cta: string; to: string; still: string; alt: string }> = [
+export const goldScenes: Array<{ step: string; title: string; text: string; cta: string; to: string; still?: string; alt?: string }> = [
   {
     step: 'Films', title: 'Films about the people who do the work.',
     text: 'Commercials, nonprofit films, PSAs and website videos. This one is for Hayes Hustle, a nonprofit that gets kids around horses, nature and wildlife.',
@@ -1129,14 +1120,44 @@ export const goldScenes: Array<{ step: string; title: string; text: string; cta:
   },
   {
     step: 'Photos', title: 'Photos of how it gets made.',
-    text: 'One cabinet door at Royal Brand Woodworking, from the first cut to the finish. Photos by Grant Pauli. Book them with a film day, or on their own.',
-    cta: 'Book photos', to: '/contact', still: 'still-royal.webp', alt: 'Red work gloves guiding a board through a machine at Royal Brand Woodworking',
+    text: 'A cabinet door at Royal Brand Woodworking and a day in the yard with Matman Trucking. Photos by Grant Pauli. Book them with a film day, or on their own.',
+    cta: 'Book photos', to: '/contact',
   },
   {
     step: 'Websites', title: 'Websites to put them on.',
-    text: 'Robert designs and builds them. These are Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw.',
-    cta: 'See websites and prices', to: '/services/web-design', still: 'still-phones.webp', alt: 'Four client websites on phones',
+    text: 'Robert designs and builds them. These six are for a cabinet shop, a towing company, a videographer, a farm, a trucking company and a game.',
+    cta: 'See websites and prices', to: '/services/web-design',
   },
+];
+
+// The photos you flick through in the Photos scene, in order: Royal Brand Woodworking and Matman
+// Trucking take turns. Made by scripts/gold/photos.py: keep the order the same there. `at` is where
+// to look on a phone, 0 to 1 across the picture. All of them by Grant Pauli.
+const RB = 'Royal Brand Woodworking', MT = 'Matman Trucking';
+export const goldPhotos: Array<{ file: string; who: string; at: number; alt: string }> = [
+  { file: 'royal-25', who: RB, at: 0.27, alt: 'Red work gloves holding a board against a machine' },
+  { file: 'matman-175', who: MT, at: 0.27, alt: 'A driver in a hi-vis hoodie looking up as he works a long pole' },
+  { file: 'royal-04', who: RB, at: 0.46, alt: 'A hand sanding a cabinet door' },
+  { file: 'matman-146', who: MT, at: 0.78, alt: 'A driver at the door of a white Matman truck, under yellow leaves' },
+  { file: 'royal-36', who: RB, at: 0.24, alt: 'A red saw blade cutting into a board' },
+  { file: 'matman-160', who: MT, at: 0.56, alt: 'A driver connecting the hoses on a trailer' },
+  { file: 'royal-12', who: RB, at: 0.30, alt: 'Two hands and a hammer over a cabinet door' },
+  { file: 'matman-153', who: MT, at: 0.70, alt: 'A driver walking toward his truck, the Matman logo on his back' },
+  { file: 'royal-29', who: RB, at: 0.46, alt: 'Cabinet door parts stacked on a bench, their ends cut at an angle' },
+  { file: 'matman-156', who: MT, at: 0.60, alt: 'The CNG fuel tanks on a Matman truck' },
+  { file: 'royal-09', who: RB, at: 0.54, alt: 'A hand driving a nailer into a clamped cabinet door' },
+  { file: 'matman-155', who: MT, at: 0.34, alt: 'A driver at the window of his truck on the scale' },
+];
+
+// The websites that flip past in the last scene, in order. `art` is the name in public/cuts/site-<art>.webp
+// and in phones.webp (scripts/gold/sites.py takes the screenshots, build.py phones puts them together).
+export const goldSites: Array<{ art: string; name: string; url: string; tall: number }> = [
+  { art: 'royal', name: 'Royal Brand Woodworking', url: 'https://www.royalbrandwoodworking.com', tall: 1038 },
+  { art: 'towguys', name: 'Tow Guys', url: 'https://www.towguysgresham.com', tall: 1038 },
+  { art: 'kyree', name: 'Kyree Films', url: 'https://kyreefilms.com', tall: 1038 },
+  { art: 'paw', name: 'Pasture & Paw', url: 'https://www.pasturepaw.com', tall: 1038 },
+  { art: 'fx4', name: 'FX4 Logistics', url: 'https://www.fx4logistics.com', tall: 1038 },
+  { art: 'maple', name: 'Maple Classic Guide', url: 'https://mapleclassicguide.com', tall: 724 },
 ];
 
 // The opening shot of each inner page (src/cut.tsx), by project or service slug.
