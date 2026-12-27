@@ -429,7 +429,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 @media (prefers-reduced-motion: no-preference) {
   @supports (overflow: clip) {
     html.js .gold-reel:not(.is-still) { height: calc((1 + var(--len)) * 100svh); }
-    html.js .gold-reel:not(.is-still) .gold-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+    html.js .gold-reel:not(.is-still) .gold-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; container: stage / size; }
     html.js .gold-reel:not(.is-still) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
     html.js .gold-reel:not(.is-still) :is(.gold-still, .gold-strip) { display: none; }
     html.js .gold-reel:not(.is-still) .gold-stage[data-scene="2"] { touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -641,7 +641,8 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   .gold-mark p { font-size: 20.6vw; }
   .gold-scene h2, .gold-sheet h2 { font-size: 40px; }
   html.js .gold-reel:not(.is-still) .gold-scene { padding-left: var(--pad); padding-bottom: 92px; }
-  @media (max-height: 720px) { html.js .gold-reel:not(.is-still) .gold-scene:has(.gold-hands) > p { display: none; } html.js .gold-reel:not(.is-still) .gold-scene:has(.gold-hands) h2 { margin-bottom: 16px; } }
+  /* measured on the stage (100svh), so it doesn't flip when the phone's toolbar slides away */
+  @container stage (max-height: 790px) { html.js .gold-reel:not(.is-still) .gold-scene:has(.gold-hands) > p { display: none; } html.js .gold-reel:not(.is-still) .gold-scene:has(.gold-hands) h2 { margin-bottom: 16px; } }
   html.js .gold-reel:not(.is-still) .gold-hands { position: static; width: auto; justify-content: space-between; gap: 8px; margin: 0 0 16px; }
   html.js .gold-reel:not(.is-still) .gold-hands div { width: auto; padding-inline: 16px; }
   html.js .gold-reel:not(.is-still) .gold-scene[data-first] { padding-top: 0; padding-bottom: 26px; justify-content: flex-end; }

@@ -668,17 +668,17 @@ function Reel({ link }: { link: LinkTo }) {
     },
   });
   // The two arrows and the line between them: the photos here, the websites below.
-  const hands = (what: string, i: number, many: number, step: (by: number) => void, ends: boolean, line: React.ReactNode) => (
+  const hands = (what: string, i: number, many: number, step: (by: number) => void, ends: boolean, line: React.ReactNode, by = '') => (
     <div className="gold-hands" role="group" aria-label={what} data-cursor="" onKeyDown={e => {
-      const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!by) return;
+      const way = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!way) return;
       e.preventDefault();
-      step(by);
+      step(way);
     }}>
       <button type="button" className="gold-pill is-round" aria-label={`Previous ${what === 'Photos' ? 'photo' : 'website'}`} disabled={ends && i === 0} onClick={() => step(-1)}><ArrowLeft size={22} aria-hidden="true" /></button>
       <div aria-live="polite" aria-atomic="true">
         <p key={i}>{line}</p>
-        <p>{i + 1} of {many}</p>
+        <p>{i + 1} of {many}{by}</p>
       </div>
       <button type="button" className="gold-pill is-round" aria-label={`Next ${what === 'Photos' ? 'photo' : 'website'}`} disabled={ends && i === many - 1} onClick={() => step(1)}><ArrowRight size={22} aria-hidden="true" /></button>
     </div>
@@ -705,7 +705,7 @@ function Reel({ link }: { link: LinkTo }) {
                 <ul className="gold-strip" tabIndex={0} aria-label="Photos">
                   {goldPhotos.map(f => <li key={f.file}><img src={`${ART}photos/${f.file}.webp`} width={1600} height={900} alt={f.alt} loading="lazy" decoding="async" /></li>)}
                 </ul>
-                {hands('Photos', photo, goldPhotos.length, by => engine.current?.flick(by), false, <>{goldPhotos[photo].who}<span className="sr-only">: {goldPhotos[photo].alt}</span></>)}
+                {hands('Photos', photo, goldPhotos.length, by => engine.current?.flick(by), false, <>{goldPhotos[photo].who}<span className="sr-only">: {goldPhotos[photo].alt}</span></>, ', by Grant Pauli')}
               </>
             )}
             {n === 2 && (
