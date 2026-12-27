@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import emailjs from '@emailjs/browser';
 import { track } from '@vercel/analytics';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
@@ -7,7 +7,7 @@ import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPr
 import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
 import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
 import { GoldHome } from './gold';
-import { PhoneTabs } from './home';
+import { Opening, markMoved } from './cut';
 import { SunMark } from './effects';
 
 // What the contact form asks for (Nov 24, 2026): a few plain choices instead of
@@ -41,23 +41,28 @@ export default function App({ initialPath }: { initialPath?: string }) {
   const page = pageFromPath(path);
   const activeTab: Tab | null = page.kind === 'tab' ? page.tab : null;
 
+  // The new page takes the old one's place in the same frame, already at the top (or
+  // at the #anchor), so its opening shot (src/cut.tsx) reads as a cut.
+  const target = useRef<string | null>(null);
+  const settle = () => {
+    if (target.current === null) return;
+    const hash = target.current;
+    target.current = null;
+    const el = hash ? document.getElementById(hash) : null;
+    if (el) el.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  useLayoutEffect(settle, [path]);
   const navigate = (to: string) => {
     const [pathname, hash] = to.split('#');
-    setPath(normalizePath(pathname));
+    const next = normalizePath(pathname);
+    markMoved();
+    target.current = hash ?? '';
     if (window.location.pathname + window.location.hash !== to) {
       window.history.pushState(null, '', to);
     }
-    if (!hash) {
-      window.scrollTo(0, 0);
-      return;
-    }
-    // The new page mounts after the old one fades out; wait for the anchor.
-    const scrollToAnchor = (triesLeft: number) => {
-      const target = document.getElementById(hash);
-      if (target) target.scrollIntoView();
-      else if (triesLeft > 0) setTimeout(() => scrollToAnchor(triesLeft - 1), 50);
-    };
-    scrollToAnchor(30);
+    if (next === path) settle();
+    else setPath(next);
   };
 
   const link = (to: string) => ({
@@ -70,9 +75,9 @@ export default function App({ initialPath }: { initialPath?: string }) {
   });
   const tabLink = (tab: Tab) => link(TAB_ROUTES[tab].path);
 
-  // The header: a strip of paper over the top of the wall. Once you scroll,
-  // it slides away going down (so the posters get the whole screen) and comes
-  // back the moment you scroll up, anywhere on the page. State lives in
+  // The header: two dark pills. Once you scroll, it slides away going down (so
+  // the picture gets the whole screen) and comes back the moment you scroll up,
+  // anywhere on the page. State lives in
   // data-state ("top" | "shown" | "hidden"); styles: .site-header in index.css.
   const headerRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -128,7 +133,10 @@ export default function App({ initialPath }: { initialPath?: string }) {
   }, [path]);
 
   useEffect(() => {
-    const onPopState = () => setPath(normalizePath(window.location.pathname));
+    const onPopState = () => {
+      markMoved();
+      setPath(normalizePath(window.location.pathname));
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -354,7 +362,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
   };
 
   return (
-    <div className="theme-dark bg-fence relative min-h-screen overflow-x-clip text-ink font-sans selection:bg-sun selection:text-on-sun">
+    <div className="theme-dark site relative min-h-screen overflow-x-clip text-ink font-sans selection:bg-sun selection:text-on-sun">
 
       {/* Custom Mouse Cursor (Desktop Only) */}
       {isDesktop && isCursorVisible && (
@@ -403,103 +411,43 @@ export default function App({ initialPath }: { initialPath?: string }) {
 
       <div className="relative z-10">
         {/* Navigation Header */}
-        {/* A strip of paper on the wall; it hides as you scroll down and comes back when you scroll up. */}
+        {/* Two dark pills; they hide as you scroll down and come back when you scroll up. */}
         <header ref={headerRef} className="site-header">
-        <nav className="paper w-full max-w-[1400px] mx-auto flex justify-between items-center gap-6" aria-label="Main navigation">
-          <a 
-            {...tabLink('home')}
-            className="flex items-center gap-3 font-display text-ink text-xl select-none cursor-pointer hover:text-accent transition-colors group"
-          >
-            <SunMark solid className="h-9 w-9 transition-transform duration-500 group-hover:rotate-60" />
-            <span>GOLDEN BOY<span className="sr-only"> Productions</span></span>
-          </a>
-          {/* On phones: larger text and row spacing so the links are easy to tap (each link also gets a 12px invisible hit area). */}
-          <ul className="flex flex-wrap justify-center items-center gap-x-6 gap-y-6 md:gap-y-3 md:gap-x-12 text-sm md:text-[15px] uppercase font-label tracking-label text-ink-muted">
-            <li>
-              <a 
-                {...tabLink('home')}
-                aria-current={activeTab === 'home' ? 'page' : undefined}
-                className={`relative inline-block normal-case hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden ${activeTab === 'home' ? 'text-accent font-semibold border-b border-accent pb-1' : ''}`}
-              >
-                Home
-              </a>
-            </li>
-            <li>
-              <a 
-                {...link(WORK_PATH)}
-                aria-current={page.kind === 'work' ? 'page' : undefined}
-                className={`relative inline-block normal-case hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden ${(page.kind === 'work' || page.kind === 'project') ? 'text-accent font-semibold border-b border-accent pb-1' : ''}`}
-              >
-                Work
-              </a>
-            </li>
-            <li>
-              <a 
-                {...link('/services/web-design')}
-                aria-current={page.kind === 'service' && page.service.slug === 'web-design' ? 'page' : undefined}
-                className={`relative inline-block normal-case hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden ${page.kind === 'service' && page.service.slug === 'web-design' ? 'text-accent font-semibold border-b border-accent pb-1' : ''}`}
-              >
-                Websites
-              </a>
-            </li>
-            {isTabShown('movies') && (
-            <li>
-              <a 
-                {...tabLink('movies')}
-                aria-current={activeTab === 'movies' ? 'page' : undefined}
-                className={`relative inline-block normal-case hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden ${activeTab === 'movies' ? 'text-accent font-semibold border-b border-accent pb-1' : ''}`}
-              >
-                Favorite Movies
-              </a>
-            </li>
-            )}
-            {isTabShown('recaps') && (
-            <li>
-              <a 
-                {...tabLink('recaps')}
-                aria-current={activeTab === 'recaps' || page.kind === 'recap' ? 'page' : undefined}
-                className={`relative inline-block normal-case hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden ${activeTab === 'recaps' || page.kind === 'recap' ? 'text-accent font-semibold border-b border-accent pb-1' : ''}`}
-              >
-                Project Recaps
-              </a>
-            </li>
-            )}
-            <li>
-              <a 
-                {...tabLink('contact')}
-                aria-current={activeTab === 'contact' ? 'page' : undefined}
-                className={`relative inline-block normal-case hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden ${activeTab === 'contact' ? 'text-accent font-semibold border-b border-accent pb-1' : ''}`}
-              >
-                Contact
-              </a>
-            </li>
-            <li>
-              <a
-                href={business.phoneHref}
-                className="relative inline-flex items-center gap-2 normal-case whitespace-nowrap hover:text-ink transition-all duration-300 cursor-pointer before:absolute before:-inset-3 before:content-[''] md:before:hidden"
-              >
-                <Phone size={11} className="text-accent" aria-hidden="true" />
-                <span className="sr-only">Call </span>{business.phone}
-              </a>
-            </li>
-          </ul>
-        </nav>
+          <nav aria-label="Main navigation">
+            <a {...tabLink('home')} className="group">
+              <SunMark solid className="transition-transform duration-500 group-hover:rotate-60" />
+              <span>GOLDEN BOY<span className="sr-only"> Productions</span></span>
+            </a>
+            <ul>
+              {([
+                ['Home', tabLink('home'), activeTab === 'home', activeTab === 'home'],
+                ['Work', link(WORK_PATH), page.kind === 'work', page.kind === 'work' || page.kind === 'project'],
+                ['Websites', link('/services/web-design'), page.kind === 'service' && page.service.slug === 'web-design', page.kind === 'service' && page.service.slug === 'web-design'],
+                ...(isTabShown('movies') ? [['Favorite Movies', tabLink('movies'), activeTab === 'movies', activeTab === 'movies']] : []),
+                ...(isTabShown('recaps') ? [['Project Recaps', tabLink('recaps'), activeTab === 'recaps', activeTab === 'recaps' || page.kind === 'recap']] : []),
+                ['Contact', tabLink('contact'), activeTab === 'contact', activeTab === 'contact'],
+              ] as Array<[string, ReturnType<typeof link>, boolean, boolean]>).map(([label, to, here, lit]) => (
+                <li key={label}>
+                  <a {...to} aria-current={here ? 'page' : undefined} className={lit ? 'is-lit' : undefined}>{label}</a>
+                </li>
+              ))}
+              <li>
+                <a href={business.phoneHref}>
+                  <Phone size={13} aria-hidden="true" />
+                  <span className="sr-only">Call </span>{business.phone}
+                </a>
+              </li>
+            </ul>
+          </nav>
         </header>
 
         <main className="w-full">
           
-          <AnimatePresence mode="wait" initial={false}>
             {activeTab === 'home' && (
-              <motion.div
-                key="home"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
-                {/* "Everyone turns gold" (src/gold.tsx). The poster wall is still in src/home.tsx. */}
+              <div key="home">
+                {/* "Everyone turns gold" (src/gold.tsx) */}
                 <GoldHome link={link}>
-                  <section id="faq" className="paper faq-sheet scroll-mt-12" aria-label="Frequently Asked Questions">
+                  <section id="faq" className="faq-sheet scroll-mt-12" aria-label="Frequently Asked Questions">
                     <h2>Questions</h2>
                     <div>
                       {faqs.map((faq, index) => (
@@ -508,19 +456,13 @@ export default function App({ initialPath }: { initialPath?: string }) {
                     </div>
                   </section>
                 </GoldHome>
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'movies' && (
-              <motion.div
-                key="movies"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
+              <div key="movies">
                 {/* Favorite Movies / Blog Reviews Section */}
-                <div className="wall"><div className="wall-sec wall-top wall-end"><section id="favorite-movies" className="paper sheet scroll-mt-12">
+                <article className="gold page"><div className="gold-sheet is-top"><section id="favorite-movies" className="gold-sec page-first scroll-mt-12">
                   <div className="flex justify-between items-end mb-16 border-b border-line pb-6">
                     <div>
                       <span className="text-[13px] text-ink-muted tracking-label uppercase font-label mb-2 block">FILM DIARY & REVIEWS</span>
@@ -766,30 +708,18 @@ export default function App({ initialPath }: { initialPath?: string }) {
                       ))
                     )}
                   </div>
-                </section></div></div>
-              </motion.div>
+                </section></div></article>
+              </div>
             )}
 
             {activeTab === 'recaps' && (
-              <motion.div
-                key="recaps"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
+              <div key="recaps">
                 <RecapsPage link={link} />
-              </motion.div>
+              </div>
             )}
 
             {page.kind !== 'tab' && (
-              <motion.div
-                key={path}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
+              <div key={path}>
                 {page.kind === 'about' && <AboutPage link={link} />}
                 {page.kind === 'work' && <WorkPage link={link} />}
                 {page.kind === 'trades' && <TradesPage link={link} />}
@@ -797,42 +727,32 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 {page.kind === 'project' && <ProjectPage project={page.project} link={link} />}
                 {page.kind === 'recap' && <RecapPage recap={page.recap} link={link} />}
                 {page.kind === 'service' && <ServicePage service={page.service} link={link} quote={quoteLink(page.service.slug)} />}
-              </motion.div>
+              </div>
             )}
 
             {activeTab === 'contact' && (
-              <motion.div
-                key="contact"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
-                {/* Contact: a flyer to fill in, and the number to tear off it */}
-                <div className="wall">
-                  <section id="contact-page" className="wall-sec wall-top contact" aria-label="Contact Robert Lazau">
+              <div key="contact">
+                <article className="gold page">
+                  <Opening className="contact-open">
                     <div className="contact-side">
-                      <h1 className="painted flat">Contact Robert</h1>
-                      <div className="service-intro">
-                        <p>Films, photos and websites for businesses, nonprofits and cities in Portland, Gresham and across Oregon.</p>
-                        <p>{replyPromise}</p>
-                        <p>
-                          <a href={business.phoneHref} className="contact-big"><span className="sr-only">Call </span>{business.phone}</a>
-                          <br />
-                          <a href="mailto:robertlazau@gmail.com" className="contact-big">robertlazau@gmail.com</a>
-                        </p>
-                      </div>
+                      <h1>Contact Robert</h1>
+                      <p className="open-lede">Films, photos and websites for businesses, nonprofits and cities in Portland, Gresham and across Oregon.</p>
+                      <p>{replyPromise}</p>
+                      <p className="contact-direct">
+                        <a href={business.phoneHref}><span className="sr-only">Call </span>{business.phone}</a>
+                        <a href="mailto:robertlazau@gmail.com">robertlazau@gmail.com</a>
+                      </p>
                       <ul className="contact-links">
-                        <li><a href={business.googleReview} target="_blank" rel="noopener" className="wall-link">Worked with Robert? Leave a Google review</a></li>
-                        <li><a href={business.instagram} target="_blank" rel="noopener" className="wall-link">Golden Boy on Instagram</a></li>
-                        <li><a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer" className="wall-link">Robert on Instagram</a></li>
-                        <li><a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noreferrer" className="wall-link">IMDb</a></li>
+                        <li><a href={business.googleReview} target="_blank" rel="noopener" className="gold-link">Worked with Robert? Leave a Google review</a></li>
+                        <li><a href={business.instagram} target="_blank" rel="noopener" className="gold-link">Golden Boy on Instagram</a></li>
+                        <li><a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer" className="gold-link">Robert on Instagram</a></li>
+                        <li><a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noreferrer" className="gold-link">IMDb</a></li>
                       </ul>
                     </div>
 
-                    <div className="paper flyer contact-flyer" style={{ '--paper': '#fff6e2' } as React.CSSProperties}>
-                      <div className="flyer-body">
-                      <h2>Send a message</h2>
+                    {/* Everyone turns gold: the form does too, once it's sent. */}
+                    <div className={`contact-card ${contactStatus === 'sent' ? 'is-sent' : ''}`}>
+                        {contactStatus !== 'sent' && <h2>Send a message</h2>}
                       {contactStatus === 'sent' ? (
                         <div role="status" className="contact-sent">
                           <p>Got it. Thank you.</p>
@@ -914,69 +834,49 @@ export default function App({ initialPath }: { initialPath?: string }) {
                         </p>
                       </form>
                       )}
-                      </div>
-                      <PhoneTabs label={`Call ${business.phoneBare}`} torn={[2, 6]} tabs={9} />
                     </div>
-                  </section>
+                  </Opening>
 
-                  <section className="wall-sec wall-gap wall-end" aria-labelledby="next-h">
-                    <h2 id="next-h" className="painted flat">What happens next</h2>
-                    <NextSteps />
-                  </section>
-                </div>
-              </motion.div>
+                  <div className="gold-sheet">
+                    <section className="gold-sec page-first" aria-labelledby="next-h">
+                      <h2 id="next-h">What happens next</h2>
+                      <NextSteps />
+                    </section>
+                  </div>
+                </article>
+              </div>
             )}
-          </AnimatePresence>
 
         </main>
 
         
         {/* Footer */}
-        <footer className="theme-dark bg-ground" role="contentinfo">
-          <div className="w-full max-w-[1400px] mx-auto px-4 md:px-8 py-16">
-          <nav aria-label="Site pages" className="flex flex-wrap justify-center md:justify-start gap-x-8 gap-y-3 mb-10 text-[13px] uppercase font-label tracking-label text-ink-muted">
-            <a {...link(WORK_PATH)} className="hover:text-accent transition-colors">Work</a>
-            <a {...link(ABOUT_PATH)} className="hover:text-accent transition-colors">About</a>
-            {services.map(s => (
-              <a key={s.slug} {...link(servicePath(s))} className="hover:text-accent transition-colors">{s.name}</a>
-            ))}
-            <a {...link(TRADES_PATH)} className="hover:text-accent transition-colors">Trucking, Towing &amp; Trades</a>
-            {isTabShown('recaps') && (
-              <a {...tabLink('recaps')} className="hover:text-accent transition-colors">Project Recaps</a>
-            )}
-            <a {...tabLink('contact')} className="hover:text-accent transition-colors">Contact</a>
-            <a {...link(PRIVACY_PATH)} className="hover:text-accent transition-colors">Privacy</a>
+        <footer className="site-footer" role="contentinfo">
+          <nav aria-label="Site pages">
+            <a {...link(WORK_PATH)}>Work</a>
+            <a {...link(ABOUT_PATH)}>About</a>
+            {services.map(s => <a key={s.slug} {...link(servicePath(s))}>{s.name}</a>)}
+            <a {...link(TRADES_PATH)}>Trucking, Towing &amp; Trades</a>
+            {isTabShown('recaps') && <a {...tabLink('recaps')}>Project Recaps</a>}
+            <a {...tabLink('contact')}>Contact</a>
+            <a {...link(PRIVACY_PATH)}>Privacy</a>
           </nav>
-          <div className="flex flex-col md:flex-row md:justify-between items-center gap-6 mb-10 pt-10 border-t border-line">
-            <div className="flex flex-col sm:flex-row items-center gap-x-8 gap-y-4 text-[13px] uppercase font-label tracking-label">
-              <a href={business.phoneHref} className="inline-flex items-center gap-2 text-ink hover:text-accent transition-colors whitespace-nowrap">
-                <Phone size={12} className="text-accent" aria-hidden="true" />
-                <span className="sr-only">Call </span>{business.phone}
-              </a>
-              <a href={business.googleReview} target="_blank" rel="noopener" className="text-accent hover:text-ink transition-colors whitespace-nowrap">
-                Leave a Google review
-              </a>
-            </div>
-            <nav aria-label="Social and business profiles" className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-3 text-[13px] uppercase font-label tracking-label text-ink-muted">
-              <a href={business.instagram} target="_blank" rel="noopener" className="hover:text-accent transition-colors">Golden Boy on Instagram</a>
-              <a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">Robert on Instagram</a>
-              <a href={business.linkedIn} target="_blank" rel="noopener" className="hover:text-accent transition-colors">LinkedIn</a>
-              <a href={business.googleProfile} target="_blank" rel="noopener" className="hover:text-accent transition-colors">Google profile</a>
-              <a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">IMDb</a>
-              <a href="mailto:robertlazau@gmail.com" className="hover:text-accent transition-colors">Email</a>
-            </nav>
+          <nav aria-label="Social and business profiles">
+            <a href={business.instagram} target="_blank" rel="noopener">Golden Boy on Instagram</a>
+            <a href="https://www.instagram.com/robertrgb/?hl=en" target="_blank" rel="noopener noreferrer">Robert on Instagram</a>
+            <a href={business.linkedIn} target="_blank" rel="noopener">LinkedIn</a>
+            <a href={business.googleProfile} target="_blank" rel="noopener">Google profile</a>
+            <a href="https://www.imdb.com/name/nm14415874/" target="_blank" rel="noopener noreferrer">IMDb</a>
+          </nav>
+          <div>
+            <a href={business.phoneHref}><span className="sr-only">Call </span>{business.phone}</a>
+            <a href="mailto:robertlazau@gmail.com">Email</a>
+            <a href={business.googleReview} target="_blank" rel="noopener">Leave a Google review</a>
           </div>
-          <div className="flex flex-col md:flex-row justify-between items-center text-[13px] text-ink-muted uppercase font-label tracking-label">
-            <p className="text-center">© {new Date().getFullYear()} Golden Boy Productions, Robert Lazau</p>
-            <a
-              {...tabLink('home')}
-              className="mt-4 md:mt-0 inline-flex items-center gap-3 font-display text-xl normal-case tracking-normal text-ink cursor-pointer hover:text-accent transition-colors"
-            >
-              <SunMark solid className="h-8 w-8 text-sun" />
-              GOLDEN BOY<span className="sr-only"> Productions, home</span>
-            </a>
-          </div>
-          </div>
+          <p>
+            <a {...tabLink('home')}><SunMark solid /> GOLDEN BOY<span className="sr-only"> Productions, home</span></a>
+            <span>© {new Date().getFullYear()} Golden Boy Productions, Robert Lazau</span>
+          </p>
         </footer>
       </div>
 
