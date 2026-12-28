@@ -941,6 +941,7 @@ type Start = (business: string) => ReturnType<LinkTo>;
 
 export function GoldHome({ link, start, was, children }: { link: LinkTo; start: Start; was?: string; children?: React.ReactNode }) {
   const packages = services.find(s => s.slug === 'web-design')?.packages ?? [];
+  const video = services.find(s => s.start)?.start;
   return (
     <div className="gold">
       <Reel link={link} />
@@ -963,6 +964,13 @@ export function GoldHome({ link, start, was, children }: { link: LinkTo; start: 
               </li>
             ))}
           </ul>
+          {video && (
+            <a {...link('/services/video-production#packages')} className="gold-video">
+              <span>Video starts at</span>
+              <b>${video.price.toLocaleString('en-US')}</b>
+              <span>A half-day shoot, with a short film and photos.</span>
+            </a>
+          )}
         </section>
         {children}
       </div>

@@ -508,6 +508,13 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .open > .gold-link:hover { color: var(--color-sun); }
 .open-lede { max-width: 33em; margin-top: 26px; font-size: clamp(19px, 1.5vw, 27px); line-height: 1.36; }
 .open-kicker { margin-bottom: 18px; font-weight: 500; }
+/* "Text Robert" is for phones: a computer may have nothing to open it with */
+.is-text.is-text { display: none; }
+@media (hover: none) and (pointer: coarse) { .gold-pill.is-text.is-text { display: inline-flex; } .site-footer .is-text.is-text { display: inline; } .contact-texts { display: none; } }
+.contact-texts { margin-top: 12px; color: var(--color-ink-muted); }
+.gold-close .open-row { margin-top: 0; }
+.gold-close .gold-pill.is-text { background: rgb(245 243 236 / 0.12); color: var(--word); box-shadow: inset 0 0 0 1px rgb(245 243 236 / 0.22); }
+.contact-side > .is-text { margin-top: 24px; }
 .open-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .film-title { display: flex; flex-wrap: wrap; align-items: center; gap: 20px clamp(20px, 2.4vw, 40px); }
 .film-title h1 { max-width: none; margin-left: -0.045em; font-size: min(calc((100vw - 2 * var(--pad)) / var(--em)), 34svh); line-height: 0.9; letter-spacing: -0.065em; }
@@ -624,6 +631,8 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .gold-prices li:first-child a { padding-left: 0; }
 .gold-prices a > span:first-child { font-size: 22px; font-weight: 500; }
 .gold-prices b { font-size: clamp(54px, 8.4vw, 150px); line-height: 0.86; letter-spacing: -0.065em; }
+.gold-prices .gold-video { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; height: auto; padding: clamp(36px, 3.6vw, 62px) 0 clamp(30px, 2.6vw, 44px); border-bottom: 1px solid var(--color-line); }
+.gold-video > :nth-child(n+2) { padding-left: clamp(16px, 2vw, 34px); }
 .gold-prices a:hover b { text-decoration: underline; text-decoration-thickness: 0.035em; text-underline-offset: 0.12em; }
 .faq-sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 20px 60px; max-width: 2100px; margin: clamp(80px, 9vw, 160px) auto 0; padding: 0 var(--pad); }
 
@@ -674,10 +683,14 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   html.js .gold-reel:not(.is-still) .gold-steps { grid-auto-flow: column; bottom: 24px; }
   .faq-sheet { grid-template-columns: minmax(0, 1fr); }
   .gold-close .gold-slug { font-size: 15px; }
+  .gold-close .open-row { gap: 8px; }
+  .gold-close .open-row .gold-pill { gap: 8px; padding: 0 1.05em; }
   .gold-prices ul { grid-template-columns: minmax(0, 1fr); }
   .gold-prices li + li { border-left: 0; border-top: 1px solid var(--color-line); }
   .gold-prices a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px 0; align-items: end; }
   .gold-prices a b { grid-area: 1 / 2 / span 2 / auto; font-size: 68px; }
+  .gold-prices .gold-video { grid-template-columns: 1fr auto; padding: 20px 0; }
+  .gold-video > :nth-child(n) { padding-left: 0; }
   .gold-close > img { right: -34vw; height: 64%; }
   .site-header nav { gap: 8px; }
   .site-header nav > a { padding: 0 9px; }
@@ -769,6 +782,15 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 .plan-sum { max-width: 20em; margin-top: 18px; font-size: clamp(20px, 1.6vw, 28px); line-height: 1.24; letter-spacing: -0.02em; }
 .plans ul { width: 100%; margin: 26px 0 0; }
 .plans ul li { padding: 10px 0; border-top: 1px solid var(--color-line); color: var(--color-ink-muted); }
+/* the starting price of a service (video) */
+.from { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 44px clamp(40px, 7vw, 140px); padding-block: 26px 40px; border-block: 1px solid var(--color-line); }
+.from h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+.from .plan-price { margin-bottom: 30px; font-size: clamp(84px, 14vw, 250px); color: var(--color-sun); }
+.from .gold-pill { margin-top: 32px; }
+.from ul { margin: 12px 0 34px; }
+.from ul:last-child { margin-bottom: 0; }
+.from li { padding: 10px 0; border-top: 1px solid var(--color-line); color: var(--color-ink-muted); }
+.from + .page-intro { margin-top: 40px; }
 .plan-note { margin-top: 14px; font-weight: 500; }
 .plans .gold-pill { margin-top: auto; translate: 0 6px; }
 .plans > li > :nth-last-child(2) { margin-bottom: 30px; }
@@ -894,6 +916,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   .programme > li > p { grid-area: 2 / 2; }
   .programme > li > div { grid-area: 1 / 3 / span 2 / auto; }
   .programme .gold-link { grid-column: 3; justify-self: start; }
+  .from { grid-template-columns: minmax(0, 1fr); }
   .plans { grid-template-columns: minmax(0, 1fr); }
   .plans > li:nth-child(n) { padding-inline: 0; border-left: 0; }
   .plans > li + li { border-top: 1px solid var(--color-line); }
@@ -925,6 +948,7 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
   .card .tile-pic.is-yours { aspect-ratio: 16 / 10; font-size: 21vw; }
   .photos > div { gap: 10px; }
   .story .photos > div, .page-sec > .photos > div { grid-template-columns: minmax(0, 1fr); }
+  .from { grid-template-columns: minmax(0, 1fr); }
   .plans { grid-template-columns: minmax(0, 1fr); }
   .plans > li:nth-child(n) { padding: 22px 0 34px; border-left: 0; }
   .plans > li + li { border-top: 1px solid var(--color-line); }

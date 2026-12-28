@@ -1,6 +1,6 @@
 // The last scene, at the bottom of the homepage and every inner page.
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageSquare } from 'lucide-react';
 import { business, replyPromise } from './data';
 import { reducedMotion } from './effects';
 import type { LinkTo } from './pages';
@@ -46,7 +46,10 @@ export function LastScene({ link, heading, cta }: { link: LinkTo; heading?: stri
         {heading && <h2 id="last-h">{heading}</h2>}
         <a href={business.phoneHref} className="gold-phone" aria-label={`Call ${business.phoneBare}`}>{business.phoneBare}</a>
         <p>{now ? `Robert reads every message himself. Write now and you'll hear back by ${now.reply}.` : replyPromise} Then a 15-minute call, and a written plan and price.</p>
-        <a {...(cta ? { href: cta.href, onClick: cta.onClick } : link('/contact'))} className="gold-pill">{cta?.label ?? 'Start a project'} <ArrowRight size={20} aria-hidden="true" /></a>
+        <div className="open-row">
+          <a {...(cta ? { href: cta.href, onClick: cta.onClick } : link('/contact'))} className="gold-pill">{cta?.label ?? 'Start a project'} <ArrowRight size={20} aria-hidden="true" /></a>
+          <a href={business.textHref} className="gold-pill is-text">Text Robert <MessageSquare size={18} aria-hidden="true" /></a>
+        </div>
       </div>
     </section>
   );

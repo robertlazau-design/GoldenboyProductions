@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import emailjs from '@emailjs/browser';
 import { track } from '@vercel/analytics';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
-import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone } from 'lucide-react';
+import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone, MessageSquare } from 'lucide-react';
 import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services, shots } from './data';
 import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
 import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
@@ -780,6 +780,8 @@ export default function App({ initialPath }: { initialPath?: string }) {
                         <a href={business.phoneHref}><span className="sr-only">Call </span>{business.phone}</a>
                         <a href="mailto:robertlazau@gmail.com">robertlazau@gmail.com</a>
                       </p>
+                      <p className="contact-texts">Call or text, whichever is easier.</p>
+                      <a href={business.textHref} className="gold-pill is-gold is-text">Text Robert <MessageSquare size={18} aria-hidden="true" /></a>
                     </div>
 
                     {/* Everyone turns gold. Here it's Robert, with the sender's name, once the message is sent. */}
@@ -797,6 +799,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                           <p>
                             Next: {nextSteps[2].title.toLowerCase()}, then {nextSteps[3].title.toLowerCase()}.
                           </p>
+                          <p>In a hurry? Call or text <a href={business.phoneHref} className="underline">{business.phone}</a>.</p>
                           <button type="button" onClick={() => setContactStatus('idle')} className="underline underline-offset-4 decoration-2 cursor-pointer">
                             Send another message
                           </button>
@@ -856,7 +859,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
 
                         {contactStatus === 'error' && (
                           <p role="alert" className="contact-error">
-                            That didn't go through. Please call Robert at{' '}
+                            That didn't go through. Please call or text Robert at{' '}
                             <a href={business.phoneHref} className="underline">{business.phone}</a> or email{' '}
                             <a href="mailto:robertlazau@gmail.com" className="underline">robertlazau@gmail.com</a>.
                           </p>
@@ -913,6 +916,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
           </nav>
           <div>
             <a href={business.phoneHref}><span className="sr-only">Call </span>{business.phone}</a>
+            <a href={business.textHref} className="is-text">Text</a>
             <a href="mailto:robertlazau@gmail.com">Email</a>
             <a href={business.googleReview} target="_blank" rel="noopener">Leave a Google review</a>
           </div>

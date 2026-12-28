@@ -318,6 +318,15 @@ export const pageJsonLd = (page: Page): object[] => {
                 description: pk.summary,
                 itemOffered: { '@type': 'Service', name: `${pk.name} website`, description: pk.items.join('; ') },
               })),
+              ...(s.start
+                ? [{
+                    '@type': 'Offer',
+                    name: s.start.name,
+                    priceSpecification: { '@type': 'PriceSpecification', minPrice: s.start.price, priceCurrency: 'USD' },
+                    description: s.start.summary,
+                    itemOffered: { '@type': 'Service', name: s.start.name, description: s.start.items.join('; ') },
+                  }]
+                : []),
               ...s.offerings.map(o => ({
                 '@type': 'Offer',
                 itemOffered: { '@type': 'Service', name: o.title, description: o.desc },
