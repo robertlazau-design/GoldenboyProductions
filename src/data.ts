@@ -36,6 +36,7 @@ export const business = {
   phone: '(503) 863-8966',
   phoneBare: '503 863-8966', // the way it's painted and printed on tabs; labels have to match it
   phoneHref: 'tel:+15038638966',
+  textHref: 'sms:+15038638966?&body=Hi%20Robert%2C%20', // the same number takes texts (Robert, Dec 27, 2026). "?&body" is the form iPhones and Androids both read
   googleProfile: 'https://maps.google.com/?cid=2653123704889832847',
   googleReview: 'https://g.page/r/CY91IOfzydEkECE/review',
   linkedIn: 'https://www.linkedin.com/company/golden-boy-productions/',
@@ -544,7 +545,7 @@ export const faqs = [
   },
   {
     question: "How much does a video cost?",
-    answer: "It depends on the job: how many shoot days, how big a crew and how many versions you need. After a 15-minute call, Robert sends a written plan and price, so you know the number before anything is filmed."
+    answer: "A video starts at $2,800. That's a half-day shoot, with a short film and real photos. More days, a bigger crew or extra versions cost more. After a 15-minute call, Robert sends a written plan and price, so you know the number before anything is filmed."
   },
   {
     question: "What happens after I get in touch?",
@@ -791,6 +792,8 @@ export type Service = {
   sites?: Array<{ name: string; type: string; location: string; url: string; desc: string; result?: string }>;
   steps?: Array<{ title: string; desc: string }>;
   packages?: Package[];
+  // The lowest price for the service, with what's in it and what makes it cost more.
+  start?: { price: number; name: string; summary: string; items: string[]; more: string[]; bundle: string };
   films?: string[]; // project slugs shown one by one, with their descriptions
   offeringsHeading?: string;
   faqs?: Array<{ question: string; answer: string }>;
@@ -819,6 +822,16 @@ export const services: Service[] = [
       { title: "Fashion films", desc: "Films for collections, lookbooks and brand campaigns." },
     ],
     projectSlugs: ["disaster-preparedness", "emopi", "hayes-hustle", "hive-recovery", "refined-kollective", "valentines-model-mash"],
+    // $2,800 is Robert's own price for the shoot: the site and the shoot are $4,300 separately and a
+    // Standard site is $1,500. If a package price changes, work this out again (and the FAQ below).
+    start: {
+      price: 2800,
+      name: "Half-day shoot",
+      summary: "A short film of your crew and your work, with real photos from the same day.",
+      items: ["Half a day of filming, directed by Robert", "One short film, edited and ready to post", "Photos for your website and social media"],
+      more: ["More days of filming", "A bigger crew", "Extra versions, like short cuts for ads or social media"],
+      bundle: "Need a website too? The Signature package puts the shoot and the site together for $3,800. That's $500 less than booking them separately.",
+    },
   },
   {
     slug: "nonprofit-video",
@@ -1204,7 +1217,7 @@ export const privacy: {
       title: 'Messages',
       text: [
         'The contact form asks for your name, your email, the kind of project and your message. Robert uses them to answer you, and to plan the project if you hire him.',
-        'Web3Forms delivers the form. It emails your message to Robert and keeps a copy in his account, along with your IP address, your browser type, the time and the page you sent it from. That helps it block spam.',
+        'Web3Forms delivers the form. It emails your message to Robert, may email you a short note to say it arrived, and keeps a copy in his account, along with your IP address, your browser type, the time and the page you sent it from. That helps it block spam.',
       ],
       links: [{ label: 'Web3Forms privacy policy', href: 'https://web3forms.com/privacy' }],
     },
@@ -1212,7 +1225,7 @@ export const privacy: {
       title: 'Visits',
       text: [
         "Vercel hosts this site, so its servers see your IP address when they send you a page. Vercel also counts visits for Robert: the page, the site that sent you, your city, your device and your browser, plus how fast the page loaded. The count uses no cookies, and Vercel says it drops a visitor's session after 24 hours.",
-        'Taps on the phone, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
+        'Taps on the phone, text, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
         "Your browser remembers that the opening title has played so you don't see it twice. That stays on your device and clears when you close the tab.",
         "The business name you type on the homepage stays on your screen. If you press the button under it, the name is put in your message on the contact form, and it's only sent if you send that message. It's gone when you close the tab.",
       ],

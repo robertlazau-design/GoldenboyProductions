@@ -303,7 +303,7 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
         <p className="open-lede">{lede}</p>
         <p className="open-row">
           <a {...(quote ?? link(TAB_ROUTES.contact.path))} className="gold-pill is-gold">Get a quote <ArrowRight size={20} aria-hidden="true" /></a>
-          {service.packages && <a href="#packages" className="gold-pill">Prices</a>}
+          {(service.packages || service.start) && <a href="#packages" className="gold-pill">Prices</a>}
           {seen && <a href="#results" className="gold-pill">{service.sites ? 'Client websites' : service.films ? 'See the films' : 'See the work'}</a>}
         </p>
       </Opening>
@@ -384,6 +384,28 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
             <div className="tiles is-row is-six" id="results">{work.map(p => <Tile key={p.art} job={p} link={link} />)}</div>
             <TextLink link={link} to={WORK_PATH}>See all the work</TextLink>
           </Sec>
+        )}
+
+        {service.start && (
+          <section className="gold-sec page-sec" id="packages" aria-labelledby="price-h">
+            <h2 id="price-h">What a video costs</h2>
+            <div className="from">
+              <div>
+                <h3>{service.start.name}, from</h3>
+                <p className="plan-price">{usd(service.start.price)}</p>
+                <p className="plan-sum">{service.start.summary}</p>
+                <a {...(quote ?? link(TAB_ROUTES.contact.path))} className="gold-pill is-gold">Get a quote <ArrowRight size={18} aria-hidden="true" /></a>
+              </div>
+              <div>
+                <h3>What you get</h3>
+                <ul>{service.start.items.map(i => <li key={i}>{i}</li>)}</ul>
+                <h3>What adds to the price</h3>
+                <ul>{service.start.more.map(i => <li key={i}>{i}</li>)}</ul>
+              </div>
+            </div>
+            <p className="page-intro">After a 15-minute call, Robert sends a written plan and price, so you know the number before anything is filmed.</p>
+            <p className="page-intro">{service.start.bundle} <TextLink link={link} to="/services/web-design#packages">See website prices</TextLink></p>
+          </section>
         )}
 
         <GoldBlock><Sec id="how-h" title="How it works"><Steps items={service.steps ?? clientApproach.points} /></Sec></GoldBlock>
