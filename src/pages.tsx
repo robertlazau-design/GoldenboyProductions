@@ -388,7 +388,7 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
 
         {service.start && (
           <section className="gold-sec page-sec" id="packages" aria-labelledby="price-h">
-            <h2 id="price-h">What a video costs</h2>
+            <h2 id="price-h">{service.films ? 'What a nonprofit video costs' : 'What a video costs'}</h2>
             <div className="from">
               <div>
                 <h3>{service.start.name}, from</h3>

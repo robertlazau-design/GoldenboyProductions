@@ -854,6 +854,15 @@ export const services: Service[] = [
     ],
     projectSlugs: [],
     films: ["hayes-hustle", "emopi", "disaster-preparedness"],
+    // The same price as every other video: Robert doesn't charge nonprofits differently (Dec 27, 2026).
+    start: {
+      price: 2800,
+      name: "Half-day shoot",
+      summary: "A short film of your people and your work, with real photos from the same day.",
+      items: ["Half a day of filming, directed by Robert", "One short film, edited and ready to share", "Photos for your website, reports and social media"],
+      more: ["More days of filming", "A bigger crew", "Extra versions, like short cuts for social media or email"],
+      bundle: "Need a website too? The Signature package puts the shoot and the site together for $3,800. That's $500 less than booking them separately.",
+    },
     steps: [
       { title: "Start with who you serve", desc: "A 15-minute call about who you help, what the film has to do and when you need it." },
       { title: "Decide who's on camera", desc: "You and Robert agree on who to film, who to leave out and what shouldn't be shown, before anyone brings a camera." },
@@ -861,7 +870,7 @@ export const services: Service[] = [
       { title: "Cut it for where it's going", desc: "Robert edits the main film and any shorter versions, and works on the cut with you until it's ready to share." },
     ],
     faqs: [
-      { question: "How much does a nonprofit video cost?", answer: "It depends on how many days of filming you need and how many versions. After a 15-minute call you get a written plan and price, so you have a real number to take to your board." },
+      { question: "How much does a nonprofit video cost?", answer: "Videos start at $2,800 for a half-day shoot, with a short film and real photos. Everyone pays the same price. More days, a bigger crew or extra versions cost more. After a 15-minute call you get a written plan and price, so you have a real number to take to your board." },
       { question: "Can you work from a grant budget?", answer: "Yes. Tell Robert what the grant allows for video and when it has to be spent, and he'll tell you what fits." },
       { question: "Can we get more than one video from a shoot?", answer: "Usually. Say where you'll use it before the shoot, and Robert will film with each version in mind." },
       { question: "What if some of the people we serve can't be shown?", answer: "Say so on the first call. The film can be built around staff, hands, places and voices." },
