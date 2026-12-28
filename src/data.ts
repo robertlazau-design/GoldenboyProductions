@@ -114,6 +114,8 @@ export type Project = {
   image: string;
   description: string;
   video: string;
+  uploaded?: string; // when the video went up (Google Drive's or YouTube's own date). Without it the page isn't labelled as a video
+  length?: string; // PT4M34S is 4 minutes 34 seconds
 };
 
 // Clients Robert has confirmed. Only these may be named on the site; his own
@@ -158,7 +160,9 @@ export const finishedProjects: Project[] = [
     role: "Director / Producer",
     image: "/work/strain-1.webp",
     description: "A 4/20 dark comedy about a man who tries to end his life every April 20 and fails every time because he gets way too high. Made in 48 hours.",
-    video: strainVideo
+    video: strainVideo,
+    uploaded: '2026-11-09T09:21:11-08:00',
+    length: 'PT4M34S'
   },
   {
     id: 1,
@@ -169,7 +173,8 @@ export const finishedProjects: Project[] = [
     role: "Production House / Director",
     image: "/projects/valentines-model-mash.webp",
     description: "A Valentine's shoot that brought models, photographers and videographers together to make new photos and video for brand partners.",
-    video: projVideo6
+    video: projVideo6,
+    uploaded: '2026-07-15T07:07:44Z'
   },
   {
     id: 2,
@@ -182,7 +187,8 @@ export const finishedProjects: Project[] = [
     role: "Producer / Director",
     image: "/projects/disaster-preparedness.webp",
     description: "A public service campaign for the City of Fairview. It promotes the city's disaster preparedness course and helps residents get ready before an emergency.",
-    video: projVideo1
+    video: projVideo1,
+    uploaded: '2026-07-15T06:48:16Z'
   },
   {
     id: 3,
@@ -195,7 +201,8 @@ export const finishedProjects: Project[] = [
     role: "Visual Director",
     image: "/projects/hive-recovery.webp",
     description: "A website film and promo loop for Hive Recovery Collective in Gresham. It shows how calm and hands-on their space is.",
-    video: projVideo4
+    video: projVideo4,
+    uploaded: '2026-07-15T07:03:45Z'
   },
   {
     id: 4,
@@ -208,7 +215,8 @@ export const finishedProjects: Project[] = [
     role: "Co-Director / Video Producer",
     image: "/projects/emopi.webp",
     description: "A community profile of the people behind the EMOPI program in Gresham and the work they do.",
-    video: projVideo2
+    video: projVideo2,
+    uploaded: '2026-07-15T06:52:47Z'
   },
   {
     id: 5,
@@ -220,7 +228,8 @@ export const finishedProjects: Project[] = [
     role: "Director / Cinematographer",
     image: "/projects/refined-kollective.webp",
     description: "A fashion film for a Refined Kollective collection.",
-    video: projVideo5
+    video: projVideo5,
+    uploaded: '2026-07-15T07:04:51Z'
   },
   {
     id: 6,
@@ -232,7 +241,8 @@ export const finishedProjects: Project[] = [
     role: "Production House / Director",
     image: "/projects/hayes-hustle.webp",
     description: "A film about Hayes Hustle, a nonprofit that gets kids around nature, horses and wildlife and teaches them hands-on skills like podcasting and sewing.",
-    video: projVideo3
+    video: projVideo3,
+    uploaded: '2026-07-15T07:02:40Z'
   }
 ];
 
@@ -1187,7 +1197,7 @@ export const privacy: {
   intro: string;
   sections: Array<{ title: string; text: string[]; links?: Array<{ label: string; href: string }>; contact?: boolean }>;
 } = {
-  updated: 'December 26, 2026',
+  updated: 'December 27, 2026',
   intro: 'What robertlazau.com collects, who else sees it, and how to have it fixed or deleted.',
   sections: [
     {
@@ -1204,7 +1214,7 @@ export const privacy: {
         "Vercel hosts this site, so its servers see your IP address when they send you a page. Vercel also counts visits for Robert: the page, the site that sent you, your city, your device and your browser, plus how fast the page loaded. The count uses no cookies, and Vercel says it drops a visitor's session after 24 hours.",
         'Taps on the phone, email, review and social links are counted too, along with the kind of project picked when someone sends the form. Names, emails and messages stay out of those counts.',
         "Your browser remembers that the opening title has played so you don't see it twice. That stays on your device and clears when you close the tab.",
-        "The name you type on the homepage stays on your screen. It isn't sent or saved anywhere, and it's gone when you leave the page.",
+        "The business name you type on the homepage stays on your screen. If you press the button under it, the name is put in your message on the contact form, and it's only sent if you send that message. It's gone when you close the tab.",
       ],
       links: [{ label: 'How Vercel counts visits', href: 'https://vercel.com/docs/analytics/privacy-policy' }],
     },

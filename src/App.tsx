@@ -164,6 +164,23 @@ export default function App({ initialPath }: { initialPath?: string }) {
   const [contactEmail, setContactEmail] = useState('');
   const [contactType, setContactType] = useState(CONTACT_TYPES[0]);
   const [contactMessage, setContactMessage] = useState('');
+  // The business name from the homepage's "Your turn". The button under it opens the contact form with
+  // the name in the message (unless there's a message already), and it runs through the gold on the way.
+  const [visitor, setVisitor] = useState('');
+  const lineFor = (n: string) => (n ? `This is for ${n.replace(/\.$/, '')}.\n\n` : '');
+  const startFor = (business: string) => {
+    const base = tabLink('contact');
+    return {
+      href: base.href,
+      onClick: (e: React.MouseEvent) => {
+        if (isPlainClick(e)) {
+          setVisitor(business);
+          if (!contactMessage.trim() || contactMessage === lineFor(visitor)) setContactMessage(lineFor(business));
+        }
+        base.onClick(e);
+      },
+    };
+  };
   // idle -> sending -> sent | error. Shown on the page, never in a pop-up.
   const [contactThanks, setContactThanks] = useState('');
   // How much of the form is filled in, 0 to 3: the light on Robert comes up with it.
@@ -468,7 +485,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
             {activeTab === 'home' && (
               <div key="home">
                 {/* "Everyone turns gold" (src/gold.tsx) */}
-                <GoldHome link={link}>
+                <GoldHome link={link} start={startFor} was={visitor}>
                   <section id="faq" className="faq-sheet scroll-mt-12" aria-label="Frequently Asked Questions">
                     <h2>Questions</h2>
                     <div>
@@ -755,7 +772,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
             {activeTab === 'contact' && (
               <div key="contact">
                 <article className="gold page contact-page" data-lit={contactStatus === 'sent' ? 3 : contactLit}>
-                  <Opening shot={shots.contact} className="contact-open" say={contactStatus === 'sent' ? contactThanks : ''}>
+                  <Opening shot={visitor ? { ...shots.contact, word: visitor } : shots.contact} className="contact-open" say={contactStatus === 'sent' ? contactThanks : ''}>
                     <div className="contact-side">
                       <h1>Contact Robert</h1>
                       <p className="open-lede">Films, photos and websites for businesses, nonprofits and cities in Portland, Gresham and across Oregon.</p>
