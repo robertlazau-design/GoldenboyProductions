@@ -5,8 +5,8 @@
 // src/scene.tsx, styles under "Inner pages" in index.css, words in data.ts.
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
-import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, nextSteps, posterOf, posterOfSite, privacy, recentWork, services, shots, sunStar, thumbOf, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
-import { ABOUT_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
+import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, gresham, nextSteps, posterOf, posterOfSite, privacy, recentWork, services, shots, sunStar, thumbOf, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
+import { ABOUT_PATH, GRESHAM_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
 import { carried, fills, snap, warm } from './carry';
@@ -419,6 +419,7 @@ export function ServicePage({ service, link, quote }: { service: Service; link: 
         <MoreLinks label="Other services">
           {others.map(s => <TextLink key={s.slug} link={link} to={servicePath(s)}>{s.name}</TextLink>)}
           <TextLink link={link} to={TRADES_PATH}>Trucking, towing &amp; trades</TextLink>
+          <TextLink link={link} to={GRESHAM_PATH}>Work made in Gresham</TextLink>
           <TextLink link={link} to={ABOUT_PATH}>About Robert</TextLink>
         </MoreLinks>
       </div>
@@ -498,6 +499,64 @@ export function TradesPage({ link }: { link: LinkTo }) {
       </div>
 
       <LastScene link={link} heading="Tell Robert what you haul, fix or build." />
+    </article>
+  );
+}
+
+// ── Gresham ────────────────────────────────────────────────────────────────
+
+// /gresham: the jobs made there, opening on the model of the city up close
+// (scripts/gold/town.py gresham). Content in `gresham`, data.ts.
+export function GreshamPage({ link }: { link: LinkTo }) {
+  const video = services.find(s => s.slug === 'video-production')!, web = services.find(s => s.slug === 'web-design')!;
+  const pk = web.packages ?? [], starter = pk[0], standard = pk.find(p => p.tag)!, both = pk[pk.length - 1], shoot = video.start!.price;
+  const card = (k: string) => {
+    const job = wallWork.find(w => (w.slug ?? w.art) === k)!, film = finishedProjects.find(p => p.slug === k), site = trades.work.find(w => w.name === job.title);
+    return film
+      ? <Card key={k} job={job} link={link} name={film.title} kind={`${film.type}, ${film.year}`} desc={film.description} to={job.to} label={job.cta} />
+      : <Card key={k} job={posterOfSite(job.to) ?? job} link={link} name={job.title} kind={site?.what ?? 'Website'} desc={site?.desc ?? ''} to={job.to} label={job.cta} />;
+  };
+  return (
+    <article className="gold page">
+      <Opening shot={shots.gresham} className="service-open gresham-open">
+        <h1>{gresham.heading}</h1>
+        <p className="open-lede">{gresham.lede}</p>
+        <p className="open-row">
+          <a {...link(TAB_ROUTES.contact.path)} className="gold-pill is-gold">Start a project <ArrowRight size={20} aria-hidden="true" /></a>
+          <a href="#price-h" className="gold-pill">Prices</a>
+        </p>
+      </Opening>
+
+      <div className="gold-sheet">
+        <section className="gold-sec page-first" aria-label="Working in Gresham"><p className="statement">{gresham.intro}</p></section>
+
+        <Sec id="work-h" title="The Gresham jobs">
+          <div className="cards">
+            {gresham.jobs.map(card)}
+            <OpenSpot text="Based in Gresham? Tell Robert what you have in mind, and you'll see a plan and price in writing first." link={link} />
+          </div>
+        </Sec>
+
+        <Sec id="near-h" title="And right next door" intro="One in Fairview and one in Wood Village."><div className="cards">{gresham.nearby.map(card)}</div></Sec>
+
+        <Sec id="price-h" title="What it costs">
+          <Rows items={[
+            { title: `A film with photos, from ${usd(shoot)}`, desc: 'A half-day shoot with a short film and photos.' },
+            { title: `A website, from ${usd(starter.price)}`, desc: `That's up to three pages. Most clients start with ${standard.name} at ${usd(standard.price)}: a page for every service and a quote form.` },
+            { title: `Both together, ${usd(both.price)}`, desc: `The ${both.name} package: a half-day shoot, and a website built around it. Booked separately, the two cost ${usd(standard.price + shoot)}.` },
+          ]} />
+        </Sec>
+
+        <GoldBlock><Sec id="next-h" title="What happens next"><NextSteps /></Sec></GoldBlock>
+
+        <MoreLinks label="More about each service">
+          <TextLink link={link} to={servicePath(video)}>Video production</TextLink>
+          <TextLink link={link} to={servicePath(web)}>Web design in Portland and Gresham</TextLink>
+          <TextLink link={link} to={WORK_PATH}>All the work</TextLink>
+        </MoreLinks>
+      </div>
+
+      <LastScene link={link} heading="Yours could be the next one in Gresham." />
     </article>
   );
 }

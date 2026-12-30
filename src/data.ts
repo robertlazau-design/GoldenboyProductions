@@ -1058,6 +1058,16 @@ export const trades = {
   ] as Story[],
 };
 
+// /gresham: the work made for Gresham, on one page. Only jobs with that town on this site.
+// Names, words and years come from finishedProjects and trades.work, so there's one place to change them.
+export const gresham = {
+  heading: 'Films, photos and websites made in Gresham',
+  lede: 'Three films, a set of photos and a website so far, all for clients in Gresham.',
+  intro: 'Golden Boy Productions is based in Portland, Oregon, and works in Gresham too. Robert comes to you, so the people and places on screen are your own.',
+  jobs: ['emopi', 'hive-recovery', 'towguys', 'matman-trucking'],
+  nearby: ['disaster-preparedness', 'fx4'],
+};
+
 // About page: the story behind the Golden Boy Productions mark.
 export const sunStar = {
   title: "The sun star",
@@ -1162,6 +1172,53 @@ export const goldScenes: Array<{ step: string; title: string; text: string; cta:
   },
 ];
 
+// The spot between the reel and the prices: Portland as a black model, the rivers in gold, and
+// a screen for every job with a town on this site, standing in that town (never at an address).
+export type TownBox = [number, number, number, number];
+type TownSpot = { light: TownBox; screen: TownBox };
+type TownJob = { job: string; town: string; wide: TownSpot; phone: TownSpot };
+export const goldTown = {
+  title: 'Made right around here.',
+  text: 'Eight of the jobs, in the towns they came from: two in Portland, four in Gresham, one in Fairview and one in Wood Village.',
+  cta: 'See all the work', to: '/work',
+  // The screens, in the order they come on. `job` is its slug (or art) in wallWork; the positions are
+  // the `spots` lines scripts/gold/town.py prints: x, y, width, height in percent of the picture.
+  jobs: [
+    { job: 'door', town: 'Portland',
+      wide: { light: [5.72, 37.59, 38.39, 58.82], screen: [18.73, 44.51, 12.38, 15.23] },
+      phone: { light: [37.56, 48.77, 61.78, 41.2], screen: [58.52, 53.61, 19.9, 10.69] } },
+    { job: 'kyree', town: 'Portland',
+      wide: { light: [15.22, 18.69, 33.33, 50.37], screen: [26.52, 24.62, 10.74, 13.05] },
+      phone: { light: [0.0, 46.95, 56.67, 42.75], screen: [15.48, 51.94, 20.07, 11.09] } },
+    { job: 'emopi', town: 'Gresham',
+      wide: { light: [45.94, 31.36, 35.78, 53.33], screen: [58.07, 37.62, 11.53, 13.82] },
+      phone: { light: [43.22, 28.26, 52.44, 35.19], screen: [61.0, 32.41, 16.86, 9.12] } },
+    { job: 'hive-recovery', town: 'Gresham',
+      wide: { light: [50.83, 44.98, 39.78, 55.02], screen: [64.3, 52.11, 12.82, 15.61] },
+      phone: { light: [31.89, 16.32, 44.11, 28.71], screen: [46.84, 19.73, 14.2, 7.44] } },
+    { job: 'towguys', town: 'Gresham',
+      wide: { light: [58.39, 30.2, 36.94, 56.6], screen: [70.92, 36.89, 11.89, 14.67] },
+      phone: { light: [28.22, 28.44, 49.22, 31.18], screen: [44.9, 32.15, 15.85, 8.08] } },
+    { job: 'disaster-preparedness', town: 'Fairview',
+      wide: { light: [55.28, 18.27, 33.61, 51.11], screen: [66.68, 24.25, 10.83, 13.25] },
+      phone: { light: [12.44, 22.61, 48.44, 32.09], screen: [28.83, 26.39, 15.6, 8.32] } },
+    { job: 'fx4', town: 'Wood Village',
+      wide: { light: [66.83, 18.16, 33.17, 53.85], screen: [78.64, 24.48, 11.22, 13.96] },
+      phone: { light: [16.33, 14.68, 44.56, 29.63], screen: [31.46, 18.18, 14.33, 7.67] } },
+    { job: 'matman-trucking', town: 'Gresham',
+      wide: { light: [71.0, 30.94, 29.0, 60.51], screen: [84.09, 38.08, 12.45, 15.68] },
+      phone: { light: [45.44, 15.04, 46.56, 31.54], screen: [61.25, 18.8, 15.0, 8.16] } },
+  ] as TownJob[],
+  // Where each name sits on the picture, in percent from the left and top: wide screens, then phones.
+  tags: [
+    { name: 'Portland', wide: [18.9, 39.6], phone: [37.6, 56] },
+    { name: 'Gresham', wide: [58.1, 52.6], phone: [61, 42.8], to: '/gresham' },
+    { name: 'Fairview', wide: [66.7, 19], phone: [9.5, 28.8] },
+    { name: 'Wood Village', wide: [78.7, 19], phone: [5, 20.2] },
+  ] as Array<{ name: string; wide: [number, number]; phone: [number, number]; to?: string }>,
+  alt: 'A dark model of Portland at night with the Columbia and Willamette rivers in gold. Eight lit screens stand in Portland, Gresham, Fairview and Wood Village, each showing a job from that town.',
+};
+
 // The photos you flick through in the Photos scene, in order: Royal Brand Woodworking and Matman
 // Trucking take turns. Made by scripts/gold/photos.py: keep the order the same there. `at` is where
 // to look on a phone, 0 to 1 across the picture. All of them by Grant Pauli.
@@ -1208,6 +1265,7 @@ export const shots: Record<string, Shot> = {
   'nonprofit-video': { art: 'nonprofit', word: 'Nonprofits', clip: true, at: [0.5, 0.5], alt: 'A man in a yellow shirt talking outdoors, from the film Hayes Hustle' },
   'web-design': { art: 'web-design', word: 'Websites', at: [0.5, 0.7], alt: 'Four client websites on phones: Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw' },
   trades: { art: 'trades', word: 'Haul, tow, build', clip: true, at: [0.5, 0.44], alt: 'A Matman Trucking driver in a hi-vis jacket working on a trailer' },
+  gresham: { art: 'gresham', word: 'Gresham', at: [0.5, 0.7], alt: 'A dark model of Gresham at night with the Columbia River in gold, and four lit screens showing EMOPI, Hive Recovery, Tow Guys and Matman Trucking' },
   contact: { art: 'contact', word: 'Contact', at: [0.5, 0.26], alt: 'Robert Lazau in the light of a projector, looking up' },
   about: { art: 'about', word: 'Robert Lazau', at: [0.5, 0.76], alt: 'Robert Lazau in the light of a projector' },
 };

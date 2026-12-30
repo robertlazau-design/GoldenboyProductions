@@ -51,15 +51,16 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | `src/App.tsx` | App shell, header, footer, routes, Contact page and custom cursor |
 | `src/gold.tsx` | The homepage |
 | `src/spool.tsx` | The film reel on the homepage ("The work") |
+| `src/town.tsx` | Portland as a model at night, with jobs lit up in their towns (homepage) |
 | `src/cut.tsx` | The opening shot of every inner page, and the "next film" link |
 | `src/carry.ts` | The frame you click grows into that film's page |
 | `src/scene.tsx` | The last scene, at the bottom of every page but Contact and Privacy |
-| `src/pages.tsx` | Work, project, service, trades, about and privacy pages |
+| `src/pages.tsx` | Work, project, service, trades, Gresham, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
 | `src/effects.tsx` | The sun mark, and the effects from the last design |
 | `src/index.css` | Brand tokens, and the look of every page (`.gold`) |
-| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages, `share.py` for the share pictures). Not part of the build |
+| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages, `town.py` for the model of Portland (Blender), `share.py` for the share pictures). Not part of the build |
 | `scripts/posters/` | Prints the film posters from the last design. Not used on the site now |
 
 ## Brand (the one place for the look)
@@ -104,7 +105,7 @@ The look of the whole site. Robert asked for "a more autopilot version of the we
 What came over from Autopilot is the idea: one dark screen, one plain line at a time. What's ours: Robert's own films, and at every cut whoever is on screen turns solid October Gold with a word running through them, swapping the two colors where they cross.
 
 - **Keep it clean.** No paint, paper, grain or texture. Dots only show while the gold is arriving or leaving; while it's solid the edge comes from the cutout. One accent: gold. (The photos and films keep their own colors.)
-- **Every page is dark, top to bottom** (Robert, Dec 27: "there is a lot of white"). Opening shot, black page carried by the clients' pictures, one solid gold stretch (`.gold-block`; the homepage has none until its open spot is filled), last scene. No white sections. Don't fill space with plain lists: put the job's own picture beside its name (`thumbOf`).
+- **Every page is dark, top to bottom** (Robert, Dec 27: "there is a lot of white"). Opening shot, black page carried by the clients' pictures, one solid gold stretch (`.gold-block`; the homepage has none), last scene. No white sections. Don't fill space with plain lists: put the job's own picture beside its name (`thumbOf`).
 - **What the page says:** the client is the star. Never lean on Robert's gear or crew.
 - **Don't lean on trucking** (Robert, Dec 2026: "It's just a client that i worked with").
 - **Reduce motion, no WebGL2 or no JavaScript:** stills, no canvas. All words are plain HTML; the canvases are decoration.
@@ -117,7 +118,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
   - The first paint is an SVG sun in `index.html`, so something moves before the script is in. The words are painted under it from the start (Google measures that), and rise when it goes off.
   - If the script never comes, the cover lets go by itself after 6 seconds. No opening with reduced motion, data saver or no WebGL2.
   - Keep it to one flash. No sound.
-- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand and Matman, to flick through), Websites (six, on phones that turn as you scroll), then: about, the work on a film reel, website prices, the FAQ (kept for its structured data), Your turn, the last scene.
+- **Order:** Robert under the projector, Films (Hayes Hustle), Photos (Royal Brand and Matman, to flick through), Websites (six, on phones that turn as you scroll), then: about, the work on a film reel, Portland at night, website prices, the FAQ (kept for its structured data), Your turn, the last scene.
 - **Words** are `goldAbout` and `goldScenes` in `data.ts`. Prices come from `packages`, the list from `wallWork`.
 - **Scroll:** `HOLD` is how long each scene stays and `CUT` how long a cut takes, in screens. If a screen can't keep up, `tune()` draws fewer pixels, and only switches in the middle of a cut.
 - **No jitter when a scene takes over** (Robert hit this Dec 27). Two rules: anything that moves with the scroll needs its own clock per scene (`push()`), because one shared clock restarts at the takeover and the picture snaps. And nothing big is copied to the graphics chip mid-scroll: pictures and words are made ahead (`whenStill`). To check, step the scroll evenly across each `START` and compare neighboring frames: the change should stay flat.
@@ -135,7 +136,12 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
   - It only draws when something moves. While a clip plays, only that frame is redrawn.
 - **On a gold block the custom cursor is dark** (`isOnGold` in `App.tsx`). Blended with gold it came out blue.
 - **The lamp** on the wall behind Robert follows the mouse. Keep it low: it lifts the noise in the photo.
-- **An open spot between the reel and the prices** (Robert, Dec 27: "omit the flagger and the people whor un portland from the website, we will pick something else"). The gold "Coming in 2027" block for the documentary The People Who Run Portland was here, with a street sweeper, then an animated road flagger. Don't bring the project or the flagger back, and don't fill the spot until Robert picks something. Only a project he says can be announced. The flagger's last version and its Blender scripts are in git history (commit 07a0572).
+- **Portland at night, between the reel and the prices** (`src/town.tsx`, Robert picked it on Dec 30, 2026: "Go with the city"). A black model of the city with the rivers in gold, and eight jobs standing in their towns like drive-in screens. They switch on one by one as the model scrolls up and stay on. Each screen opens its job.
+  - Only jobs with a town on this site are on it. A screen marks a town, never an address. Don't guess a town: ask Robert.
+  - The dark city is one picture and each screen's light is another, laid over it with `mix-blend-mode: screen`. With reduce motion, data saver or no JavaScript it's one picture with every screen on.
+  - `scripts/gold/town.py` makes all of it in Blender (`wide`, `phone`; add `draft` for a quick look, `keep` to redo the pictures without rendering). Rivers, bridges, islands and hills are at their real places, checked against USGS map tiles on Dec 30, 2026. The rivers are drawn a little wide, the hills and downtown tall, and the blocks are made up.
+  - To add or change a job: put it in `JOBS` in `town.py` (both views), run both, and copy the `spots` lines it prints into `goldTown` in `data.ts`. The words there count the jobs: change them too. A new picture for a job (`r-<name>.webp`) means running it again.
+  - This spot was open for three days. Before that it had the gold "Coming in 2027" block for the documentary The People Who Run Portland, with a street sweeper, then an animated road flagger (Robert, Dec 27: "omit the flagger and the people whor un portland from the website"). Don't bring the project or the flagger back. Only a project he says can be announced.
 - **Your turn** (the button is from Dec 27, 2026): type a business name and "Start a project for <name>" appears under it. It opens the contact form with "This is for <name>." in the message, and the name runs through the gold as the page opens. It never writes over a message someone has started. The name is only in the page's memory: nothing is stored, it's not in the address or in an event, and it's only sent if they send the form. The privacy page says exactly that. Keep it true.
 
 ### Inner pages (`src/pages.tsx`, `src/cut.tsx`; Contact is in `src/App.tsx`)
@@ -155,7 +161,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 
 ### Share pictures and the video label (Dec 27, 2026)
 
-- **The picture people see when a link is shared** is `public/share/<name>.jpg` (1200 x 630, under 200 KB): one for the site, one per film, and one each for video production, nonprofit video, web design and the trades page. `shareOf` in `src/seo.ts` picks it, and the build stops if one is missing. `public/og-image.jpg` is a copy of the site's, for old links.
+- **The picture people see when a link is shared** is `public/share/<name>.jpg` (1200 x 630, under 200 KB): one for the site, one per film, and one each for video production, nonprofit video, web design, the trades page and Gresham. `shareOf` in `src/seo.ts` picks it, and the build stops if one is missing. `public/og-image.jpg` is a copy of the site's, for old links.
 - **Real people, all their detail** (Robert, Dec 27, about a first version with everyone turned solid gold: "the pictures have the yellow silhouette instead of detail, don't really like that"). A real frame, the name in white under the people, and gold only on the logo's sun. Pick a frame with a face or a clear action, eyes open, and keep the name off faces.
 - `python3 scripts/gold/share.py` makes them from the films and pictures on the site; `--look` writes them all to one sheet, `/tmp/share.png`. A picture from a different shot than the page's opening needs its own words in `SHARED_ALT` in `src/seo.ts`.
 - Apps keep an old picture for a while. To refresh one, paste the page's address into Facebook's Sharing Debugger or LinkedIn's Post Inspector.
@@ -189,6 +195,7 @@ Robert asked for an SEO pass with the redesign: "make sure all the right things 
 | `/services/nonprofit-video` | nonprofit video production (590, difficulty 14), nonprofit video production company (320), video production for nonprofits (140), fundraising video production (140) |
 | `/services/web-design` | portland web design (1,000), web design portland (880), web design gresham oregon (40, the easiest) |
 | `/trucking-towing-trades` | trucking website design (140), towing website design (110) |
+| `/gresham` | video production in Gresham (volume not checked). It leads with film on purpose: `/services/web-design` already answers "web design gresham", and this page links to it |
 
 - Keep the city and the service in the H1 and title of the service pages. Titles stay at 60 characters or less, descriptions at 155.
 - Say "film" or "video", never "visual". Say "Robert", not "we", for what he does himself.
@@ -210,6 +217,7 @@ Robert asked for an SEO pass with the redesign: "make sure all the right things 
 - **Video starts at $2,800** (Robert, Dec 27, 2026: "work out the numbers for the video work based on my prices from the price jump on my website delivery"). It's `start` on the video production service: a half-day shoot with a short film and photos. The sum: site and shoot are $4,300 separately, a Standard site is $1,500, so the shoot is $2,800. It shows on `/services/video-production#packages`, under the website prices on the homepage, in the homepage `faqs` and as a minimum price in the Service JSON-LD. The nonprofit page shows the same price, because Robert charges everyone the same (Dec 27, 2026: "I don't charge people different even non profits"). If a package price changes, do the sum again, in both services.
 - **"You'll always know where your project stands"** (`hub` on the same service) shows a phone screenshot of the made-up sample client page, `https://clients.robertlazau.com/sample-8r83` ("Example Roofing Co.", in the Golden-Boy-Clients repo). Never show a real client's hub. Re-shoot `public/work/hub-sample.webp` (540 px wide) if the hub's look changes.
 - **`/trucking-towing-trades`** (`TradesPage` in `src/pages.tsx`, content in `trades` in `src/data.ts`): the niche page for "the people who run Portland". It names only clients in `clientNames` and links from the footer, the web design packages and every service page.
+- **`/gresham`** (Dec 30, 2026; `GreshamPage` in `src/pages.tsx`, content in `gresham` in `src/data.ts`): the jobs made in Gresham, then the two next door in Fairview and Wood Village. Names, words and prices come from the jobs and packages, so there's nothing to keep in step but the count in `lede`. It opens on the model of the city up close (`town.py gresham` in Blender). It links from the footer, every service page and the "Gresham" tag on the homepage's city. Another town gets a page only when there are enough real jobs there to fill one.
 - **Project stories** (`trades.stories`): Matman Trucking and Royal Brand Woodworking, with real behind-the-scenes photos in `public/work/stories/` (1200 px webp from Robert's Desktop folder "Golden Boy BTS and Port", shot by Grant Pauli). The slug lines use the photos' own capture times. A story with a `project` slug also shows on that project page as "Behind the scenes". Add a story only from real photos and facts Robert has confirmed.
 
 ## Contact form and the reply promise

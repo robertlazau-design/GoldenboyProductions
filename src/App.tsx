@@ -4,8 +4,8 @@ import { track } from '@vercel/analytics';
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react';
 import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone, MessageSquare } from 'lucide-react';
 import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services, shots } from './data';
-import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
-import { AboutPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
+import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, GRESHAM_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
+import { AboutPage, GreshamPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
 import { GoldHome } from './gold';
 import { Opening, markMoved } from './cut';
 import { SunMark } from './effects';
@@ -762,6 +762,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 {page.kind === 'about' && <AboutPage link={link} />}
                 {page.kind === 'work' && <WorkPage link={link} />}
                 {page.kind === 'trades' && <TradesPage link={link} />}
+                {page.kind === 'gresham' && <GreshamPage link={link} />}
                 {page.kind === 'privacy' && <PrivacyPage />}
                 {page.kind === 'project' && <ProjectPage project={page.project} link={link} />}
                 {page.kind === 'recap' && <RecapPage recap={page.recap} link={link} />}
@@ -903,6 +904,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
             <a {...link(ABOUT_PATH)}>About</a>
             {services.map(s => <a key={s.slug} {...link(servicePath(s))}>{s.name}</a>)}
             <a {...link(TRADES_PATH)}>Trucking, Towing &amp; Trades</a>
+            <a {...link(GRESHAM_PATH)}>Gresham</a>
             {isTabShown('recaps') && <a {...tabLink('recaps')}>Project Recaps</a>}
             <a {...tabLink('contact')}>Contact</a>
             <a {...link(PRIVACY_PATH)}>Privacy</a>
