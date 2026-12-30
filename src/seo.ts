@@ -1,6 +1,6 @@
 // Routing and per-page search metadata. Used by the app when navigating and
 // by scripts/prerender.mjs when it writes a static HTML file for each page.
-import { faqs, finishedProjects, recentWork, services, shots, biography, trades, type Project, type Service } from './data';
+import { faqs, finishedProjects, recentWork, services, shots, biography, gresham, trades, wallWork, type Project, type Service } from './data';
 import { recaps, type Recap } from './recaps';
 
 export const SITE_URL = 'https://www.robertlazau.com';
@@ -43,6 +43,7 @@ export const TAB_ROUTES: Record<Tab, { path: string; title: string; description:
 export const ABOUT_PATH = '/about';
 export const WORK_PATH = '/work';
 export const TRADES_PATH = '/trucking-towing-trades';
+export const GRESHAM_PATH = '/gresham';
 export const PRIVACY_PATH = '/privacy';
 export const projectPath = (p: Project) => `/work/${p.slug}`;
 export const servicePath = (s: Service) => `/services/${s.slug}`;
@@ -53,6 +54,7 @@ export type Page =
   | { kind: 'about' }
   | { kind: 'work' }
   | { kind: 'trades' }
+  | { kind: 'gresham' }
   | { kind: 'privacy' }
   | { kind: 'project'; project: Project }
   | { kind: 'service'; service: Service }
@@ -65,6 +67,7 @@ export const pageFromPath = (pathname: string): Page => {
   if (path === ABOUT_PATH) return { kind: 'about' };
   if (path === WORK_PATH) return { kind: 'work' };
   if (path === TRADES_PATH) return { kind: 'trades' };
+  if (path === GRESHAM_PATH) return { kind: 'gresham' };
   if (path === PRIVACY_PATH) return { kind: 'privacy' };
   const project = finishedProjects.find(p => projectPath(p) === path);
   if (project) return { kind: 'project', project };
@@ -83,6 +86,7 @@ export const ALL_PATHS: string[] = [
   ABOUT_PATH,
   ...services.map(servicePath),
   TRADES_PATH,
+  GRESHAM_PATH,
   ...finishedProjects.map(projectPath),
   ...(isTabShown('recaps') ? [TAB_ROUTES.recaps.path, ...recaps.map(recapPath)] : []),
   TAB_ROUTES.contact.path,
@@ -128,6 +132,14 @@ export const pageMeta = (page: Page): { path: string; title: string; description
           'Website design, film and photos for towing companies, haulers and contractors in Portland and Gresham. Clients include Tow Guys and FX4 Logistics.',
           'Website design, film and photos for towing companies, haulers and contractors in Portland and Gresham.'),
       };
+    case 'gresham':
+      // The web design page already answers "web design gresham": this one leads with film.
+      return {
+        path: GRESHAM_PATH,
+        title: 'Gresham Video Production & Websites | Golden Boy',
+        description:
+          'Films, photos and websites made in Gresham, Oregon: EMOPI, Hive Recovery, Tow Guys and Matman Trucking. Video from $2,800, websites from $950.',
+      };
     case 'privacy':
       return {
         path: PRIVACY_PATH,
@@ -159,7 +171,7 @@ const SHARED_ALT: Record<string, string> = {
   'video-production': 'A person beside a white horse in a barn, from the film Hayes Hustle',
 };
 export const shareOf = (page: Page): { src: string; alt: string } => {
-  const own = page.kind === 'project' ? page.project.slug : page.kind === 'trades' ? 'trucking-towing-trades' : page.kind === 'service' && SHARED.includes(page.service.slug) ? page.service.slug : '';
+  const own = page.kind === 'project' ? page.project.slug : page.kind === 'trades' ? 'trucking-towing-trades' : page.kind === 'gresham' ? 'gresham' : page.kind === 'service' && SHARED.includes(page.service.slug) ? page.service.slug : '';
   const shot = own && shots[page.kind === 'trades' ? 'trades' : own];
   return shot
     ? { src: `/share/${own}.jpg`, alt: `${SHARED_ALT[own] ?? shot.alt}.` }
@@ -291,6 +303,25 @@ export const pageJsonLd = (page: Page): object[] => {
           },
         },
         breadcrumbs([['Home', '/'], ['Trucking, Towing & Trades', TRADES_PATH]]),
+      ];
+    case 'gresham':
+      return [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: gresham.heading,
+          url: canonicalUrl(GRESHAM_PATH),
+          about: { '@type': 'City', name: 'Gresham', containedInPlace: { '@type': 'State', name: 'Oregon' } },
+          provider: ORG,
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: gresham.jobs.map((k, i) => {
+              const j = wallWork.find(w => (w.slug ?? w.art) === k)!;
+              return { '@type': 'ListItem', position: i + 1, name: j.title, url: j.to.startsWith('/') ? canonicalUrl(j.to) : j.to };
+            }),
+          },
+        },
+        breadcrumbs([['Home', '/'], ['Gresham', GRESHAM_PATH]]),
       ];
     case 'privacy':
       return [breadcrumbs([['Home', '/'], ['Privacy', PRIVACY_PATH]])];

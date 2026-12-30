@@ -13,6 +13,7 @@ import { goldAbout, goldPhotos, goldScenes, goldSites, services } from './data';
 import { finePointer, reducedMotion, saveData, SUN_SOLID } from './effects';
 import { LastScene } from './scene';
 import { Spool } from './spool';
+import { Town } from './town';
 import type { LinkTo } from './pages';
 
 const ART = '/home/gold/';
@@ -951,6 +952,7 @@ export function GoldHome({ link, start, was, children }: { link: LinkTo; start: 
           <a {...link('/about')} className="gold-link">More about Robert</a>
         </section>
         <Spool link={link} />
+        <Town link={link} />
         <section id="websites" className="gold-sec gold-prices" data-spot="home-websites" aria-labelledby="sites-h">
           <h2 id="sites-h">What a website costs</h2>
           <ul>
