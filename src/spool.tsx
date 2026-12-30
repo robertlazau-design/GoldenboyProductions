@@ -13,7 +13,7 @@
 import React from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { carried, snap, warm, type From } from './carry';
-import { frameOf, shots, wallWork } from './data';
+import { frameOf, shotOf, shots, wallWork } from './data';
 import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
 
@@ -647,7 +647,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
       hot = i;
       wake();
     }
-    warm(shots[wallWork[Math.round(target)]?.slug ?? '']); // close to a click: get its page's picture ready
+    warm(shotOf(wallWork[Math.round(target)])); // close to a click: get its page's picture ready
   };
   const on = <K extends keyof HTMLElementEventMap>(t: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => stage.addEventListener(t, f as EventListener, o);
   on('pointerdown', down);
@@ -683,7 +683,7 @@ function run(stage: HTMLElement, canvas: HTMLCanvasElement, film: HTMLElement, o
     // Someone's opening frame i: where it is on screen, and its clip if that's playing.
     hand: i => {
       const j = wallWork[i];
-      if (held || !j?.slug || Math.abs(p - i) > 0.4) return null;
+      if (held || !shotOf(j) || Math.abs(p - i) > 0.4) return null;
       const r = stage.getBoundingClientRect(), bw = 1.096 * H, bh = 0.686 * H, box = { x: r.x + gate + (i - p) * pitch - bw / 2, y: r.y + mid - bh / 2, w: bw, h: bh };
       const clipped = playing === i && mix && clipOf(i)?.half ? video : null;
       if (clipped) video = null;
@@ -740,7 +740,7 @@ export function Spool({ link }: { link: LinkTo }) {
   }, []);
   const job = wallWork[cur];
   // A film's frame grows into its page (src/carry.ts).
-  const to = (t: string, i: number) => (isOut(t) ? { href: t, target: '_blank', rel: 'noopener' } : carried(link(t), shots[wallWork[i].slug ?? ''], () => reel.current?.hand(i) ?? null));
+  const to = (t: string, i: number) => (isOut(t) ? { href: t, target: '_blank', rel: 'noopener' } : carried(link(t), shotOf(wallWork[i]), () => reel.current?.hand(i) ?? null));
   const cta = job ? { ...to(job.to, cur), text: job.cta, out: isOut(job.to) } : { ...link('/contact'), text: 'Start a project', out: false };
   // Arrow keys move the film; tabbing to a frame brings it to the light.
   const keys = (e: React.KeyboardEvent) => {

@@ -5,7 +5,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from 'motion/react
 import { ArrowLeft, Plus, Minus, Camera, X, Send, Phone, MessageSquare } from 'lucide-react';
 import { business, favoriteMovies, faqs, nextSteps, recommendableMovies, replyPromise, services, shots } from './data';
 import { TAB_ROUTES, isTabShown, pageFromPath, pageMeta, normalizePath, canonicalUrl, projectPath, servicePath, ABOUT_PATH, GRESHAM_PATH, PRIVACY_PATH, TRADES_PATH, WORK_PATH, type Tab } from './seo';
-import { AboutPage, GreshamPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, ServicePage, TradesPage, WorkPage } from './pages';
+import { AboutPage, GreshamPage, NextSteps, PrivacyPage, ProjectPage, RecapPage, RecapsPage, RoyalBrandPage, ServicePage, TradesPage, WorkPage } from './pages';
 import { GoldHome } from './gold';
 import { Opening, markMoved } from './cut';
 import { SunMark } from './effects';
@@ -460,7 +460,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
             <ul>
               {([
                 ['Home', tabLink('home'), activeTab === 'home', activeTab === 'home'],
-                ['Work', link(WORK_PATH), page.kind === 'work', page.kind === 'work' || page.kind === 'project'],
+                ['Work', link(WORK_PATH), page.kind === 'work', page.kind === 'work' || page.kind === 'project' || page.kind === 'royal'],
                 ['Websites', link('/services/web-design'), page.kind === 'service' && page.service.slug === 'web-design', page.kind === 'service' && page.service.slug === 'web-design'],
                 ...(isTabShown('movies') ? [['Favorite Movies', tabLink('movies'), activeTab === 'movies', activeTab === 'movies']] : []),
                 ...(isTabShown('recaps') ? [['Project Recaps', tabLink('recaps'), activeTab === 'recaps', activeTab === 'recaps' || page.kind === 'recap']] : []),
@@ -763,6 +763,7 @@ export default function App({ initialPath }: { initialPath?: string }) {
                 {page.kind === 'work' && <WorkPage link={link} />}
                 {page.kind === 'trades' && <TradesPage link={link} />}
                 {page.kind === 'gresham' && <GreshamPage link={link} />}
+                {page.kind === 'royal' && <RoyalBrandPage link={link} />}
                 {page.kind === 'privacy' && <PrivacyPage />}
                 {page.kind === 'project' && <ProjectPage project={page.project} link={link} />}
                 {page.kind === 'recap' && <RecapPage recap={page.recap} link={link} />}

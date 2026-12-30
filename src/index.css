@@ -556,6 +556,42 @@ html.js .site-header { position: fixed; transition: transform 0.35s var(--ease-c
 
 /* the page under the opening: the same black, so the pictures carry it */
 .gold-sheet { position: relative; z-index: 2; margin-top: -28px; padding-bottom: clamp(90px, 10vw, 170px); border-radius: 28px 28px 0 0; color: var(--word); background: var(--dark); --color-ink: #f5f3ec; --color-ink-muted: #b8b5a9; --color-line: rgb(245 243 236 / 0.18); --color-accent: var(--color-sun); --color-ground: #0b0b0a; --color-ground-raised: #181715; }
+/* Royal Brand's page: the door through the shop, each photo sliding over the last */
+.door-steps { margin-top: clamp(40px, 5vw, 90px); }
+.door-steps > li { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #000; }
+.door-steps img { width: 100%; height: 100%; object-fit: cover; }
+.door-steps p { position: absolute; inset: auto 0 0; padding: 34svh var(--pad) clamp(26px, 4.4svh, 46px); font-size: clamp(21px, 1.7vw, 34px); line-height: 1.2; background: linear-gradient(transparent, rgb(0 0 0 / 0.82)); }
+.door-steps time { display: block; margin: 0 0 0.12em -0.04em; font-size: min(17vw, 30svh); line-height: 0.86; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; }
+/* then the door opens (src/door.tsx). This is it without motion: words and a phone, on gold */
+.door-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 50px; padding: clamp(80px, 9vw, 150px) var(--pad) 0; color: var(--color-on-sun); background: var(--color-sun); --color-ink: #191a17; --color-ink-muted: #2f2b1c; }
+.door-way { display: none; }
+.door-phone { justify-self: center; height: min(82svh, 760px); aspect-ratio: 480 / 1038; padding: 7px; border-radius: 34px; background: #0b0b0a; }
+.door-phone img { width: 100%; height: 100%; border-radius: 27px; object-fit: cover; object-position: 50% 0; }
+.door-words { order: -1; max-width: 640px; }
+.door-words p { max-width: 27em; margin: 24px 0 30px; color: var(--color-ink-muted); }
+.door-words .gold-pill { color: #f5f3ec; background: #191a17; }
+.gold .door-after { margin-top: 0; }
+@media (max-aspect-ratio: 1/1) { .door-stage { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .door { height: 340svh; background: var(--dark); }
+  html.js .door-stage { --dw: min(53svh, 66vw); --small: 0.72; --x: 23vw; --y: 0svh; position: sticky; top: 0; display: block; height: 100svh; padding: 0; overflow: hidden; background: var(--dark); }
+  html.js .door-way { display: block; position: absolute; left: calc(50% - var(--dw) / 2); top: calc(50% - var(--dw) * 0.6755); width: var(--dw); height: calc(var(--dw) * 1.351); background: var(--color-sun); transform: scale(var(--zoom, 9)); }
+  html.js .door-way:not(.is-leaf) { clip-path: inset(0.4%); } /* or a hairline of gold shows around the closed door */
+  html.js .door-way.is-leaf { background: none; perspective: calc(var(--dw) * 4); }
+  html.js .door[data-through] .is-leaf { visibility: hidden; }
+  .door-leaf { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 0 50%; transform: rotateY(calc(var(--open, 1) * -88deg)); }
+  .door-leaf > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .door-leaf > img + img { left: 100%; width: 5.6%; transform-origin: 0 50%; transform: rotateY(90deg); }
+  .door-leaf > b { background: #000; opacity: calc(var(--open, 1) * 0.42); }
+  html.js .door-phone { position: absolute; left: 50%; top: 50%; height: 82svh; transform: translate(-50%, -50%) translate(calc(var(--out, 1) * var(--x)), calc(var(--out, 1) * var(--y))) scale(calc(var(--small) + (1 - var(--small)) * var(--out, 1))); }
+  html.js .door-words { position: absolute; left: var(--pad); top: 50%; width: 44vw; transform: translateY(-50%); opacity: var(--words, 1); }
+  html.js .door:not([data-words]) .door-words { pointer-events: none; }
+  @media (max-aspect-ratio: 1/1) {
+    html.js .door-stage { --small: 0.5; --x: 0vw; --y: 35svh; }
+    html.js .door-phone { height: 64svh; }
+    html.js .door-words { top: clamp(80px, 11svh, 130px); width: calc(100% - 2 * var(--pad)); transform: none; }
+  }
+}
 /* one solid gold stretch per page */
 .gold-block, .gold-sheet.is-gold { color: var(--color-on-sun); background: var(--color-sun); --color-ink: #191a17; --color-ink-muted: #2f2b1c; --color-line: rgb(25 26 23 / 0.32); --color-accent: #191a17; }
 .gold-block { margin-top: clamp(80px, 8vw, 150px); padding-block: clamp(64px, 6.6vw, 124px); }
