@@ -294,6 +294,7 @@ export type RecentWork = {
   role: string;
   description: string;
   url: string;
+  page?: string; // its own page on this site, if it has one
 };
 
 export const recentWork: RecentWork[] = [
@@ -305,6 +306,7 @@ export const recentWork: RecentWork[] = [
     role: "Photo shoot / Website build",
     description: "Photographer Grant Pauli followed one cabinet door through Robert Burlacu's Portland shop. The new site is built around those photos.",
     url: "https://www.royalbrandwoodworking.com",
+    page: "/work/royal-brand",
   },
   {
     title: "Maple Classic Guide",
@@ -1014,7 +1016,7 @@ export const trades = {
     { name: "Matman Trucking", what: "Commercial film + photo set", where: "Gresham, OR", desc: "Oregon's first natural gas garbage transfer trucks, on film.", to: "/work/matman-trucking", label: "Watch the film" },
     { name: "Tow Guys", what: "Website", where: "Gresham, OR", desc: "A call-first site for a 24/7 towing company, with a page for every service and every town they cover.", to: "https://www.towguysgresham.com", label: "Visit the site" },
     { name: "FX4 Logistics", what: "Website", where: "Wood Village, OR", desc: "Flatbed, step deck, dry van and warehousing, with pages for trucking, warehousing and driver jobs.", to: "https://www.fx4logistics.com", label: "Visit the site" },
-    { name: "Royal Brand Woodworking", what: "Photo shoot + website", where: "Portland, OR", desc: "Custom cabinets and kitchen and bathroom remodels, with photos shot in the client's own shop.", to: "https://www.royalbrandwoodworking.com", label: "Visit the site" },
+    { name: "Royal Brand Woodworking", what: "Photo shoot + website", where: "Portland, OR", desc: "Custom cabinets and kitchen and bathroom remodels, with photos shot in the client's own shop.", to: "/work/royal-brand", label: "See the project" },
     { name: "Armadas Exterior", what: "Commercial", where: "", desc: "Cousin Jerry versus the gutter: a short commercial where the gutter wins.", to: "", label: "" },
   ] as Array<{ name: string; what: string; where: string; desc: string; to: string; label: string }>,
   stories: [
@@ -1053,7 +1055,7 @@ export const trades = {
         { src: "/work/stories/royal-step-4.webp", alt: "The finished cabinet door" },
       ],
       credit: "Photos: Grant Pauli Photography",
-      link: { label: "Visit royalbrandwoodworking.com", to: "https://www.royalbrandwoodworking.com" },
+      link: { label: "Follow the door, photo by photo", to: "/work/royal-brand" },
     },
   ] as Story[],
 };
@@ -1110,14 +1112,15 @@ export const wallFilms: WallPoster[] = [
 ];
 
 export const wallDoor: WallPoster = {
-  art: 'door', under: 'door', clip: false, title: 'Royal Brand Woodworking', meta: 'Photo shoot and website, Portland, 2026', cta: 'See the website', to: 'https://www.royalbrandwoodworking.com', cursor: 'View',
+  art: 'door', under: 'door', clip: false, title: 'Royal Brand Woodworking', meta: 'Photo shoot and website, Portland, 2026', cta: 'See the project', to: '/work/royal-brand', cursor: 'View',
 };
 
 // One poster per job, in the order they hang on the Work page. The films reuse the
 // posters above; `slug` ties a poster to its project page, where the fence is painted
 // to match (`data-paint` in index.css) and the title is set in that film's typeface.
 // `em` is how wide the title is in that face, whole and by its longest word, in ems.
-export type JobPoster = WallPoster & { kinds: WorkKind[]; slug?: string };
+// `page` is the same for a job whose page isn't a film's (its opening shot is `shots[page]`), and `site` is its website.
+export type JobPoster = WallPoster & { kinds: WorkKind[]; slug?: string; page?: string; site?: string };
 const job = (p: WallPoster, kinds: WorkKind[], more: Partial<JobPoster> = {}): JobPoster => ({ ...p, kinds, ...more });
 const film = (art: string) => wallFilms.find(p => p.art === art) as WallPoster;
 const site = (art: string, title: string, meta: string, to: string, under = art): JobPoster => ({
@@ -1125,7 +1128,7 @@ const site = (art: string, title: string, meta: string, to: string, under = art)
 });
 export const wallWork: JobPoster[] = [
   job(wallHero.strain, ['film'], { slug: 'strain' }),
-  job(wallDoor, ['photo', 'website']),
+  job(wallDoor, ['photo', 'website'], { page: 'royal-brand', site: 'https://www.royalbrandwoodworking.com' }),
   job(film('hayes'), ['film'], { slug: 'hayes-hustle' }),
   site('kyree', 'Kyree Films', 'Website, Portland', 'https://kyreefilms.com'),
   job(film('dis'), ['film'], { slug: 'disaster-preparedness' }),
@@ -1144,11 +1147,48 @@ export const wallWork: JobPoster[] = [
 export const thumbOf = (p: JobPoster) => `/cuts/t-${p.slug ?? p.art}.webp`;
 // Its frame on the homepage's film reel (made by scripts/gold/cuts.py reel).
 export const frameOf = (p: JobPoster) => `/cuts/r-${p.slug ?? p.art}.webp`;
+// The opening shot of a job's own page. None: it has no page here.
+export const shotOf = (p?: JobPoster) => shots[p?.slug ?? p?.page ?? ''];
 export const posterOf = (slug: string) => wallWork.find(p => p.slug === slug);
 // Client websites, by address: the photo under the poster is the real homepage.
 export const posterOfSite = (url: string): JobPoster | undefined => {
-  const p = wallWork.find(w => w.to === url);
+  const p = wallWork.find(w => w.to === url || w.site === url);
   return p?.art === 'door' ? { ...p, under: 'royal', cta: 'Visit the site' } : p;
+};
+
+// /work/royal-brand: one cabinet door, from the first cut to the website. The times are the photos' own
+// capture times. What the site does was read off royalbrandwoodworking.com on Dec 30, 2026.
+export const royalBrand = {
+  title: 'Royal Brand Woodworking',
+  site: 'https://www.royalbrandwoodworking.com',
+  intro: "Robert Burlacu builds custom cabinets in his own Portland shop. Photographer Grant Pauli followed one door through it in a single morning, and Robert Lazau built the shop's website around the photos.",
+  facts: [
+    ['Client', 'Royal Brand Woodworking'],
+    ['Where', 'Portland, Oregon'],
+    ['Work', 'Photo shoot and website'],
+    ['Photos', 'Grant Pauli Photography, September 26, 2026'],
+    ['Website', 'Designed and built by Robert Lazau'],
+    ['Live since', 'October 2026'],
+  ] as Array<[string, string]>,
+  steps: [
+    { time: '10:40', art: '1-cut', text: 'Cutting the wood to size on the miter saw.', alt: 'A miter saw cutting a board for a cabinet door' },
+    { time: '10:51', art: '2-shape', text: 'Shaping the edges, so every piece matches.', alt: 'A hand guiding a long strip of wood past a red saw blade' },
+    { time: '11:05', art: '3-machine', text: 'Machining a rail.', alt: 'A red work glove holding a door rail against a machine' },
+    { time: '11:14', art: '4-join', text: 'Tapping the frame together by hand.', alt: 'Two hands and a hammer over a cabinet door' },
+    { time: '11:46', art: '5-clamp', text: 'Glued, and clamped square.', alt: 'A cabinet door held square in bar clamps' },
+    { time: '11:49', art: '6-sand', text: 'Sanded smooth, ready for a finish.', alt: 'A hand sanding the finished cabinet door' },
+  ],
+  behind: {
+    title: 'Behind it, a website that sells doors.',
+    text: 'Customers can order custom cabinet doors right on it. They pick a style, a wood and a color and type in the sizes, and Burlacu comes back with a price.',
+    alt: 'The Royal Brand Woodworking homepage on a phone: Custom cabinets and furniture, built by hand',
+  },
+  does: [
+    { title: 'An order form for doors', desc: 'Five short steps. Burlacu checks the measurements and sends a price, and nothing is made or charged until the customer says yes.' },
+    { title: 'Estimates, booked online', desc: 'Someone planning a kitchen can book a visit to their home without calling first.' },
+    { title: 'A page for each kind of work', desc: 'Kitchen cabinets, bathroom vanities, and custom cabinets and built-ins.' },
+    { title: 'His own shop, all the way through', desc: "The photos of the door run through the site, so people see Burlacu's own hands and his own work." },
+  ],
 };
 
 // The "everyone turns gold" homepage (src/gold.tsx): one line per scene, in order.
@@ -1266,6 +1306,7 @@ export const shots: Record<string, Shot> = {
   'web-design': { art: 'web-design', word: 'Websites', at: [0.5, 0.7], alt: 'Four client websites on phones: Royal Brand Woodworking, Tow Guys, Kyree Films and Pasture & Paw' },
   trades: { art: 'trades', word: 'Haul, tow, build', clip: true, at: [0.5, 0.44], alt: 'A Matman Trucking driver in a hi-vis jacket working on a trailer' },
   gresham: { art: 'gresham', word: 'Gresham', at: [0.5, 0.7], alt: 'A dark model of Gresham at night with the Columbia River in gold, and four lit screens showing EMOPI, Hive Recovery, Tow Guys and Matman Trucking' },
+  'royal-brand': { art: 'royal-brand', word: 'Royal Brand', at: [0.5, 0.27], alt: 'Red work gloves holding a piece of a cabinet door against a machine' },
   contact: { art: 'contact', word: 'Contact', at: [0.5, 0.26], alt: 'Robert Lazau in the light of a projector, looking up' },
   about: { art: 'about', word: 'Robert Lazau', at: [0.5, 0.76], alt: 'Robert Lazau in the light of a projector' },
 };

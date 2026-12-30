@@ -35,6 +35,7 @@ PICS={
  'nonprofit-video':('home/hayes.mp4',42,'Nonprofit video',138,.5,.35,1.0,1.0),
  'web-design':('cuts/web-design.webp',None,'Websites',170,.5,.5,1.0,1.0),
  'gresham':('cuts/gresham.webp',None,'Gresham',170,.62,.4,1.25,1.0),   # the one there now was drawn in Chrome, to the same sums
+ 'royal-brand':('work/royal-brand/4-join.webp',None,'Royal Brand Woodworking',108,.5,.44,1.0,1.0),   # drawn in Chrome too
  'trucking-towing-trades':('home/hero.mp4',194,'Trucking, towing, trades',110,.45,.2,1.05,1.0),
 }
 def shot(f,k):

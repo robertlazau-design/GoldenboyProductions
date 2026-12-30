@@ -11,7 +11,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { carried, fills, warm } from './carry';
-import { goldTown, shots, wallWork, type TownBox } from './data';
+import { goldTown, shotOf, wallWork, type TownBox } from './data';
 import { reducedMotion, saveData } from './effects';
 import type { LinkTo } from './pages';
 
@@ -84,7 +84,7 @@ export function Town({ link }: { link: LinkTo }) {
         })}
         <ul>
           {goldTown.jobs.map(j => {
-            const job = wallWork.find(w => (w.slug ?? w.art) === j.job)!, shot = shots[job.slug ?? ''];
+            const job = wallWork.find(w => (w.slug ?? w.art) === j.job)!, shot = shotOf(job);
             const ready = () => warm(shot);
             const from = (e: Element | null) => {
               const r = e?.getBoundingClientRect();
@@ -92,7 +92,7 @@ export function Town({ link }: { link: LinkTo }) {
               const box = { x: r.x, y: r.y, w: r.width, h: r.height };
               return { box, pic: fills(shot, box) };
             };
-            const go = job.slug
+            const go = shot
               ? carried(link(job.to), shot, () => from(map.current?.querySelector(`[data-job="${j.job}"]`) ?? null))
               : { href: job.to, target: '_blank', rel: 'noopener' };
             return (

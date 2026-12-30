@@ -53,14 +53,15 @@ These match Golden Boy Productions' verified Google Business Profile. Use them e
 | `src/spool.tsx` | The film reel on the homepage ("The work") |
 | `src/town.tsx` | Portland as a model at night, with jobs lit up in their towns (homepage) |
 | `src/cut.tsx` | The opening shot of every inner page, and the "next film" link |
+| `src/door.tsx` | The cabinet door that opens on Royal Brand's page |
 | `src/carry.ts` | The frame you click grows into that film's page |
 | `src/scene.tsx` | The last scene, at the bottom of every page but Contact and Privacy |
-| `src/pages.tsx` | Work, project, service, trades, Gresham, about and privacy pages |
+| `src/pages.tsx` | Work, project, service, trades, Gresham, Royal Brand, about and privacy pages |
 | `src/data.ts` | All content |
 | `src/seo.ts` | Routes and meta tags |
 | `src/effects.tsx` | The sun mark, and the effects from the last design |
 | `src/index.css` | Brand tokens, and the look of every page (`.gold`) |
-| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages, `town.py` for the model of Portland (Blender), `share.py` for the share pictures). Not part of the build |
+| `scripts/gold/` | Makes the pictures, clips and cutouts (`build.py` for the homepage, `photos.py` for its photos, `sites.py` for its phone screenshots, `cuts.py` for inner pages, `town.py` for the model of Portland (Blender), `door.py` for Royal Brand's door (Blender), `share.py` for the share pictures). Not part of the build |
 | `scripts/posters/` | Prints the film posters from the last design. Not used on the site now |
 
 ## Brand (the one place for the look)
@@ -147,13 +148,20 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 ### Inner pages (`src/pages.tsx`, `src/cut.tsx`; Contact is in `src/App.tsx`)
 
 - **The opening** (`Opening`) is a full-screen shot from `shots` in `data.ts`. Coming from another page it starts solid gold and resolves into the shot, so a click reads as a cut (unless you clicked a film's own frame, below). It doesn't play on the first page someone lands on. The picture stays put while the page slides up over it, and turns gold on the way.
-- **The frame you click goes with you** (`src/carry.ts`, Robert said yes to it on Dec 27; the idea is Exo Ape's page carry, on the workbench). Click a film on the homepage's reel, on a Work tile or on a "Next film" that has let go of its gold: the page around it goes dark and the frame grows into the film's opening shot. Everything else (menu, buttons, websites, tiles without a film page) still cuts through gold.
+- **The frame you click goes with you** (`src/carry.ts`, Robert said yes to it on Dec 27; the idea is Exo Ape's page carry, on the workbench). Click a film (or Royal Brand) on the homepage's reel, on a Work tile or on a "Next film" that has let go of its gold: the page around it goes dark and the frame grows into the film's opening shot. Everything else (menu, buttons, websites, tiles without a film page) still cuts through gold.
   - On the reel and "Next film" it's the same clip as the opening, so the clip itself is handed over and never stops. That's why a film's reel picture (`r-<slug>.webp`) and its opening have to come from the same shot. A Work tile is another shot from the film, so the frame cuts to the opening's shot as it starts to grow.
   - It's one layer over both pages, moved with `transform` and `opacity` only. The page changes when the dark is complete, and the layer leaves when the new page is showing the same picture in the same place. `lands()` has to match `on()` in the shader in `cut.tsx`: change them together.
   - `DARK` and `GROW` are how long it takes. A picture that isn't there in 0.45 seconds: the page arrives through gold. No carry with reduced motion.
   - Back from a film's page, the reel is still on the frame you left (`left` in `spool.tsx`).
 - **Phones:** the shot takes the top two thirds and the words sit on black under it. `at` in `shots` is where to look, on wide screens and on phones: check both.
 - **A film's page** ends on the next film, already gold. Pointing at it lets go of the gold; clicking opens on the same frame.
+- **Royal Brand's page** (`/work/royal-brand`, Dec 30, 2026; `RoyalBrandPage` in `pages.tsx`, words in `royalBrand` in `data.ts`): the first job page that isn't a film's. One cabinet door goes through the shop in six full-screen photos, each sliding over the last, then the finished door swings open (`src/door.tsx`), you go through it into solid gold, and the shop's website is behind it.
+  - **The times on the photos are real**, read from Grant Pauli's files (his numbers 50, 38, 24, 12, 7 and 4; the lower the number, the later the photo). Numbers 27 to 30 show other parts, not this door. Never make up a time or a step.
+  - Two Roberts: always write "Robert Burlacu" or "Burlacu" for the client and "Robert Lazau" here.
+  - What the site does (the order form, booking, the pages) was read off royalbrandwoodworking.com. Check it there when that site changes.
+  - The door is two pictures turned with CSS, front and edge, from `scripts/gold/door.py`. Its corner joints stay closed: gold showing through them made the real joints look bad. With reduce motion or no JavaScript there's no door, just the words and the phone on gold.
+  - The photos are in `public/work/royal-brand/`: 1800 x 1200, and `-tall` (900 x 1350) for phones. The opening's cutout is the first one in `photos/shapes.webp`.
+- **A job page that isn't a film's:** give the job `page` in `wallWork` (and `site` if it has a website), with its opening in `shots[page]`. The reel, the city and the Work tiles then grow into it like a film (`shotOf`). `slug` is only for films: "More films" and "Next film" use it.
 - **Work:** the filter is the headline. Tiles are the client's own footage, or their homepage on a phone. With a mouse the clip plays while you point at it; on a phone, while it's mid-screen. Nothing downloads before that. "Yours next" is always last.
 - **Contact:** opens on Robert (`shots.contact`), looking at the form. The light comes up on him as the form fills in (`data-lit`, 0 to 3). When a message is sent he turns gold with "Thanks, <first name>" running through him (`say` on `Opening`); with reduce motion the card turns gold instead. The page scrolls to the thank-you, because the form is gone and the page gets shorter. The name is only drawn on the visitor's screen.
 - **The last scene** (`src/scene.tsx`): a scene heading with Portland's real day and light, and the one-business-day promise turned into the day itself ("you'll hear back by Monday"). It skips weekends and six holidays (`HOLIDAY`). Without JavaScript it's `replyPromise`, word for word.
@@ -161,7 +169,7 @@ What came over from Autopilot is the idea: one dark screen, one plain line at a 
 
 ### Share pictures and the video label (Dec 27, 2026)
 
-- **The picture people see when a link is shared** is `public/share/<name>.jpg` (1200 x 630, under 200 KB): one for the site, one per film, and one each for video production, nonprofit video, web design, the trades page and Gresham. `shareOf` in `src/seo.ts` picks it, and the build stops if one is missing. `public/og-image.jpg` is a copy of the site's, for old links.
+- **The picture people see when a link is shared** is `public/share/<name>.jpg` (1200 x 630, under 200 KB): one for the site, one per film, and one each for video production, nonprofit video, web design, the trades page, Gresham and Royal Brand. `shareOf` in `src/seo.ts` picks it, and the build stops if one is missing. `public/og-image.jpg` is a copy of the site's, for old links.
 - **Real people, all their detail** (Robert, Dec 27, about a first version with everyone turned solid gold: "the pictures have the yellow silhouette instead of detail, don't really like that"). A real frame, the name in white under the people, and gold only on the logo's sun. Pick a frame with a face or a clear action, eyes open, and keep the name off faces.
 - `python3 scripts/gold/share.py` makes them from the films and pictures on the site; `--look` writes them all to one sheet, `/tmp/share.png`. A picture from a different shot than the page's opening needs its own words in `SHARED_ALT` in `src/seo.ts`.
 - Apps keep an old picture for a while. To refresh one, paste the page's address into Facebook's Sharing Debugger or LinkedIn's Post Inspector.

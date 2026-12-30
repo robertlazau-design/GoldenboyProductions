@@ -5,7 +5,8 @@
 // src/scene.tsx, styles under "Inner pages" in index.css, words in data.ts.
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
-import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, gresham, nextSteps, posterOf, posterOfSite, privacy, recentWork, services, shots, sunStar, thumbOf, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
+import { DoorStage } from './door';
+import { biography, business, clientApproach, currentProjects, featuredExtras, finishedProjects, gresham, nextSteps, posterOf, posterOfSite, privacy, recentWork, royalBrand, services, shotOf, shots, sunStar, thumbOf, trades, wallWork, type JobPoster, type Package, type Project, type Service, type StoryPhoto, type WorkKind } from './data';
 import { ABOUT_PATH, GRESHAM_PATH, TAB_ROUTES, TRADES_PATH, WORK_PATH, projectPath, recapPath, servicePath } from './seo';
 import { formatRecapDate, recaps, type Recap } from './recaps';
 import { isDriveVideo, isYouTubeEmbed } from './media';
@@ -93,8 +94,8 @@ function Tile({ job, link, eager, bare }: { job: JobPoster; link: LinkTo; eager?
     return () => io.disconnect();
   }, []);
   const can = () => job.clip && !reducedMotion() && !saveData();
-  // A film's tile grows into its page: from the shot in the tile to the page's opening shot.
-  const shot = job.slug && job.to.startsWith(WORK_PATH) ? shots[job.slug] : undefined;
+  // A tile grows into its job's page: from the shot in the tile to the page's opening shot. Not from a phone.
+  const shot = !site && job.to.startsWith(WORK_PATH) ? shotOf(job) : undefined;
   const from = () => {
     const pic = box.current?.querySelector<HTMLElement>('.tile-pic'), el = pic?.querySelector('video') ?? pic?.querySelector('img');
     if (!pic || !el || !shot) return null;
@@ -563,6 +564,57 @@ export function GreshamPage({ link }: { link: LinkTo }) {
 
 // ── About ──────────────────────────────────────────────────────────────────
 
+// /work/royal-brand: the door through the shop, photo by photo, then through the door to the website.
+export function RoyalBrandPage({ link }: { link: LinkTo }) {
+  const web = services.find(s => s.slug === 'web-design')!, rb = royalBrand, visit = { href: rb.site, target: '_blank', rel: 'noopener', 'data-cursor': 'View' };
+  return (
+    <article className="gold page">
+      <Opening shot={shots['royal-brand']} className="film-open">
+        <TextLink link={link} to={WORK_PATH}>All work</TextLink>
+        <div className="film-title">
+          <h1 style={titleSize(rb.title)}>{rb.title}</h1>
+          <a {...visit} className="gold-pill is-gold">Visit the site <ArrowRight size={20} aria-hidden="true" /></a>
+        </div>
+      </Opening>
+
+      <div className="gold-sheet">
+        <section className="gold-sec film-about" aria-label="About the project">
+          <p className="statement">{rb.intro}</p>
+          <dl className="facts">{rb.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </section>
+
+        <Sec id="door-h" title="One door, one morning" intro="The time on each photo is when it was taken.">{null}</Sec>
+        <ol className="door-steps">
+          {rb.steps.map(s => (
+            <li key={s.art}>
+              <picture>
+                <source media="(max-aspect-ratio: 1/1)" srcSet={`/work/royal-brand/${s.art}-tall.webp`} width={900} height={1350} />
+                <img src={`/work/royal-brand/${s.art}.webp`} alt={s.alt} width={1800} height={1200} loading="lazy" decoding="async" />
+              </picture>
+              <p><time dateTime={`2026-09-26T${s.time}`}>{s.time}</time> {s.text}</p>
+            </li>
+          ))}
+        </ol>
+
+        <DoorStage phone="/cuts/site-royal.webp" alt={rb.behind.alt} labelledBy="site-h">
+          <h2 id="site-h">{rb.behind.title}</h2>
+          <p>{rb.behind.text}</p>
+          <a {...visit} className="gold-pill">Visit the site <ArrowRight size={20} aria-hidden="true" /></a>
+        </DoorStage>
+        <div className="gold-block door-after"><Sec id="does-h" title="What's on the site"><Rows items={rb.does} /></Sec></div>
+
+        <MoreLinks label="More like this">
+          <TextLink link={link} to={servicePath(web)}>Web design in Portland and Gresham</TextLink>
+          <TextLink link={link} to={TRADES_PATH}>Work for the trades</TextLink>
+          <TextLink link={link} to={WORK_PATH}>All the work</TextLink>
+        </MoreLinks>
+      </div>
+
+      <LastScene link={link} heading="Want your work shown like this?" />
+    </article>
+  );
+}
+
 // The sun star turns as you scroll past it.
 function BigSun() {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -683,7 +735,7 @@ const ENTRIES: Entry[] = ([
     to: projectPath(p),
     label: 'Watch the film',
   })),
-  ...recentWork.map(r => ({ title: r.title, kinds: r.kinds, what: r.label, date: r.date, role: r.role, desc: r.description, to: r.url, label: 'Visit the site' })),
+  ...recentWork.map(r => ({ title: r.title, kinds: r.kinds, what: r.label, date: r.date, role: r.role, desc: r.description, to: r.page ?? r.url, label: r.page ? 'See the project' : 'Visit the site' })),
   ...(armadas ? [{ title: armadas.name, kinds: ['film'] as WorkKind[], what: armadas.what, date: '', desc: armadas.desc, to: TAB_ROUTES.contact.path, label: 'Get a commercial' }] : []),
 ] as Entry[]).map(e => ({ ...e, job: wallWork.find(w => w.to === e.to) }));
 
